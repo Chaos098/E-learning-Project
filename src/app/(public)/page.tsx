@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
-import { checkDatabase } from "@/lib/health";
+import { checkDatabase } from "@/server/system/service";
 import { listPublishedCourses } from "@/server/courses/queries";
 
 // Trang đọc CSDL nên luôn render theo từng request.

@@ -88,8 +88,11 @@ export const openClassSchema = classFields
 /** Sửa thông tin lớp khi lớp còn `UPCOMING` (không đổi môn học). */
 export const updateClassSchema = classFields.superRefine(refineClass);
 
+/** Mã lớp nhận từ form hoặc đường dẫn; không hợp lệ thì báo lỗi dữ liệu, không để lọt lỗi CSDL. */
+export const classIdSchema = z.coerce.number({ error: "Mã lớp không hợp lệ." }).int().positive();
+
 export const changeTeacherSchema = z.object({
-  classId: z.coerce.number().int().positive(),
+  classId: classIdSchema,
   teacherId: z.coerce
     .number({ error: "Hãy chọn giảng viên." })
     .int()

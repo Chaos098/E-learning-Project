@@ -51,7 +51,7 @@ export default async function AdminClassDetailPage({ params }: PageProps<"/admin
             <Link href={`/admin/courses/${item.course.id}`} className="underline">
               {item.course.name}
             </Link>
-            · mở ngày {formatDateTime(item.dateCreated)} bởi {item.admin.user.name}
+            · mở ngày {formatDateTime(item.dateCreated)} bởi {item.adminName}
           </span>
         }
       />
@@ -80,7 +80,7 @@ export default async function AdminClassDetailPage({ params }: PageProps<"/admin
           ) : (
             <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
               <dt className="text-neutral-500">Giảng viên</dt>
-              <dd>{item.teacher.user.name}</dd>
+              <dd>{item.teacherName}</dd>
               <dt className="text-neutral-500">Học phí</dt>
               <dd>{formatVnd(item.tuitionFee)}</dd>
               <dt className="text-neutral-500">Tiền cọc</dt>

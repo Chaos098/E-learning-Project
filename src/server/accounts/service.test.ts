@@ -12,7 +12,7 @@ import {
   setUserStatus,
   updateSalaryCoefficient,
 } from "@/server/accounts/service";
-import { authenticate } from "@/server/auth/authenticate";
+import { authenticate } from "@/server/auth/service";
 import type { Actor } from "@/server/auth/roles";
 import { BusinessError, ForbiddenError } from "@/server/errors";
 import { TEST_PASSWORD, TestData } from "@/test/factories";

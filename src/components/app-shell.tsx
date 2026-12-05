@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { NavLink } from "@/components/nav-link";
-import type { UserRole } from "@/generated/prisma/client";
+import type { UserRole } from "@/server/shared/enums";
 import { logoutAction } from "@/server/accounts/actions";
 import { type Actor, ROLE_LABELS } from "@/server/auth/roles";
 

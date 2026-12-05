@@ -83,7 +83,7 @@ export default async function AdminClassesPage({ searchParams }: PageProps<"/adm
                 </Link>
               </Td>
               <Td label="Môn học">{item.course.name}</Td>
-              <Td label="Giảng viên">{item.teacher.user.name}</Td>
+              <Td label="Giảng viên">{item.teacherName}</Td>
               <Td label="Thời gian">
                 {formatDate(item.startDate)} – {formatDate(item.endDate)}
               </Td>

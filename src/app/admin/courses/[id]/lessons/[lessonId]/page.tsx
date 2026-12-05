@@ -8,7 +8,7 @@ import { requireActor } from "@/server/auth/session";
 import { updateLessonAction } from "@/server/courses/actions";
 import { adminGetLesson } from "@/server/courses/queries";
 import { NotFoundError } from "@/server/errors";
-import { displayFileName, maxUploadBytes } from "@/server/files/storage";
+import { displayFileName, maxUploadBytes } from "@/server/files/rules";
 
 import { LessonForm } from "../../../_components/lesson-form";
 

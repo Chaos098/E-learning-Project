@@ -1,0 +1,188 @@
+// Lớp truy cập dữ liệu của phân hệ lớp học: bảng `classes`, `exam` (thông tin cơ bản), `teacher`.
+import type { Prisma } from "@/generated/prisma/client";
+import type {
+  AdminClassDetail,
+  ClassFields,
+  ClassListFilter,
+  ClassListItem,
+  ClassRecord,
+  TeacherClassDetail,
+  TeacherOption,
+} from "@/server/classes/dto";
+import { conn, type DbContext } from "@/server/data/client";
+import type { ClassStatus, UserStatus } from "@/server/shared/enums";
+import type { PageRequest } from "@/server/shared/paging";
+
+const listSelect = {
+  id: true,
+  name: true,
+  status: true,
+  tuitionFee: true,
+  depositAmount: true,
+  minStudents: true,
+  maxStudents: true,
+  startDate: true,
+  endDate: true,
+  course: { select: { id: true, name: true } },
+  teacher: { select: { userId: true, user: { select: { name: true } } } },
+} as const satisfies Prisma.ClassSelect;
+
+type ListRow = Prisma.ClassGetPayload<{ select: typeof listSelect }>;
+
+function toListItem({ teacher, ...row }: ListRow): Omit<ClassListItem, "studentCount"> {
+  return { ...row, teacherId: teacher.userId, teacherName: teacher.user.name };
+}
+
+/**
+ * Số học viên còn hiệu lực (đã cọc hoặc trả đủ) của từng lớp, dùng cho sĩ số và số chỗ còn lại (BR-08).
+ * Chưa có bảng đăng ký nên mọi lớp đều là 0; Sprint 3 (T-3.4, TD-09) thay bằng truy vấn bảng `study`.
+ */
+export async function countActiveStudents(classIds: number[]): Promise<Map<number, number>> {
+  return new Map(classIds.map((id) => [id, 0]));
+}
+
+export async function listClasses(
+  filter: ClassListFilter,
+  paging: PageRequest,
+): Promise<{ total: number; items: Omit<ClassListItem, "studentCount">[] }> {
+  const where: Prisma.ClassWhereInput = {
+    ...(filter.status ? { status: filter.status } : {}),
+    ...(filter.courseId ? { courseId: filter.courseId } : {}),
+  };
+  const [total, rows] = await Promise.all([
+    conn().class.count({ where }),
+    conn().class.findMany({
+      where,
+      orderBy: [{ startDate: "desc" }, { id: "desc" }],
+      skip: paging.skip,
+      take: paging.take,
+      select: listSelect,
+    }),
+  ]);
+  return { total, items: rows.map(toListItem) };
+}
+
+export async function listClassesOfTeacher(
+  teacherId: number,
+): Promise<Omit<ClassListItem, "studentCount">[]> {
+  const rows = await conn().class.findMany({
+    where: { teacherId },
+    orderBy: [{ startDate: "desc" }, { id: "desc" }],
+    select: listSelect,
+  });
+  return rows.map(toListItem);
+}
+
+export async function findClassForAdmin(
+  classId: number,
+): Promise<Omit<AdminClassDetail, "studentCount"> | null> {
+  const row = await conn().class.findUnique({
+    where: { id: classId },
+    include: {
+      course: { select: { id: true, name: true, dateEnd: true } },
+      teacher: { select: { user: { select: { name: true, email: true } } } },
+      admin: { select: { user: { select: { name: true } } } },
+      exam: { select: { id: true, name: true, status: true, maxAttempts: true } },
+    },
+  });
+  if (!row) return null;
+  const { teacher, admin, ...rest } = row;
+  return {
+    ...rest,
+    teacherName: teacher.user.name,
+    teacherEmail: teacher.user.email,
+    adminName: admin.user.name,
+  };
+}
+
+/** Lớp của đúng giảng viên này; lớp của người khác trả về null (BR-20). */
+export async function findClassOfTeacher(
+  classId: number,
+  teacherId: number,
+): Promise<Omit<TeacherClassDetail, "studentCount" | "students"> | null> {
+  const row = await conn().class.findFirst({
+    where: { id: classId, teacherId },
+    include: {
+      course: {
+        select: {
+          id: true,
+          name: true,
+          sections: {
+            orderBy: { orderNo: "asc" },
+            select: { id: true, name: true, orderNo: true, _count: { select: { lessons: true } } },
+          },
+        },
+      },
+      exam: { select: { status: true } },
+    },
+  });
+  if (!row) return null;
+  return {
+    ...row,
+    course: {
+      ...row.course,
+      sections: row.course.sections.map(({ _count, ...section }) => ({
+        ...section,
+        lessonCount: _count.lessons,
+      })),
+    },
+  };
+}
+
+export async function findClass(classId: number, ctx?: DbContext): Promise<ClassRecord | null> {
+  return conn(ctx).class.findUnique({ where: { id: classId } });
+}
+
+export async function countClassesWithStatus(status: ClassStatus): Promise<number> {
+  return conn().class.count({ where: { status } });
+}
+
+/** Giảng viên đang hoạt động, dùng cho ô chọn khi mở lớp / đổi giảng viên. */
+export async function listActiveTeachers(): Promise<TeacherOption[]> {
+  const rows = await conn().teacher.findMany({
+    where: { user: { status: "ACTIVE" } },
+    orderBy: { user: { name: "asc" } },
+    select: { userId: true, user: { select: { name: true, email: true } } },
+  });
+  return rows.map((row) => ({ id: row.userId, name: row.user.name, email: row.user.email }));
+}
+
+/** Trạng thái tài khoản của giảng viên; `null` nếu người này không phải giảng viên. */
+export async function findTeacherAccountStatus(
+  ctx: DbContext,
+  teacherId: number,
+): Promise<UserStatus | null> {
+  const teacher = await ctx.teacher.findUnique({
+    where: { userId: teacherId },
+    select: { user: { select: { status: true } } },
+  });
+  return teacher?.user.status ?? null;
+}
+
+/** Tạo lớp `UPCOMING` kèm đề thi cuối kỳ `DISABLED` (US-29, BR-12) trong cùng lệnh ghi. */
+export async function createClassWithExam(
+  ctx: DbContext,
+  courseId: number,
+  adminId: number,
+  fields: ClassFields,
+): Promise<ClassRecord> {
+  return ctx.class.create({
+    data: { courseId, adminId, ...fields, exam: { create: { adminId, status: "DISABLED" } } },
+  });
+}
+
+export async function updateClass(
+  ctx: DbContext,
+  classId: number,
+  fields: ClassFields,
+): Promise<ClassRecord> {
+  return ctx.class.update({ where: { id: classId }, data: fields });
+}
+
+export async function setClassTeacher(
+  ctx: DbContext,
+  classId: number,
+  teacherId: number,
+): Promise<ClassRecord> {
+  return ctx.class.update({ where: { id: classId }, data: { teacherId } });
+}

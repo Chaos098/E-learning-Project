@@ -1,107 +1,115 @@
-import { db } from "@/lib/db";
-import { todayDate } from "@/lib/format";
+// Lớp nghiệp vụ — các thao tác ghi của phân hệ lớp học (US-12, US-29, FR-3.2).
+import { formatDate, todayDate } from "@/lib/format";
 import { type Actor, assertRole } from "@/server/auth/roles";
+import type { ClassFields, ClassRecord } from "@/server/classes/dto";
+import * as classes from "@/server/classes/repository";
 import {
   changeTeacherSchema,
+  classIdSchema,
   openClassSchema,
   type OpenClassInput,
   updateClassSchema,
   type UpdateClassInput,
 } from "@/server/classes/schemas";
+import * as courses from "@/server/courses/repository";
+import { type DbContext, runInTransaction } from "@/server/data/client";
 import { BusinessError, NotFoundError } from "@/server/errors";
 
-type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
+/** BR-35 (Q-84): ngày khai giảng cách ngày mở lớp ít nhất 7 ngày, để học viên kịp đăng ký trước khi chốt sĩ số. */
+export const MIN_DAYS_BEFORE_START = 7;
+const DAY_MS = 86_400_000;
+
+/** Ngày khai giảng sớm nhất được phép cho lớp mở vào ngày `openedAt` (giờ server, BR-25). */
+export function earliestStartDate(openedAt: Date): Date {
+  return new Date(todayDate(openedAt).getTime() + MIN_DAYS_BEFORE_START * DAY_MS);
+}
+
+function assertStartDate(startDate: Date, openedAt: Date, now: Date) {
+  if (startDate.getTime() < todayDate(now).getTime()) {
+    throw new BusinessError("Ngày khai giảng không được ở trong quá khứ.");
+  }
+  const earliest = earliestStartDate(openedAt);
+  if (startDate.getTime() < earliest.getTime()) {
+    throw new BusinessError(
+      `Ngày khai giảng phải cách ngày mở lớp ít nhất ${MIN_DAYS_BEFORE_START} ngày (từ ${formatDate(earliest)} trở đi).`,
+    );
+  }
+}
+
+function assertBeforeCourseEnd(startDate: Date, courseDateEnd: Date | null) {
+  if (courseDateEnd && startDate.getTime() > courseDateEnd.getTime()) {
+    throw new BusinessError("Ngày khai giảng sau ngày ngừng mở lớp mới của môn học.");
+  }
+}
 
 /** Giảng viên phải tồn tại và đang hoạt động mới được phân công. */
-async function assertActiveTeacher(tx: Tx, teacherId: number) {
-  const teacher = await tx.teacher.findUnique({
-    where: { userId: teacherId },
-    select: { user: { select: { status: true } } },
-  });
-  if (!teacher) throw new BusinessError("Giảng viên không tồn tại.");
-  if (teacher.user.status !== "ACTIVE")
-    throw new BusinessError("Giảng viên đang bị khoá, hãy chọn người khác.");
+async function assertActiveTeacher(ctx: DbContext, teacherId: number) {
+  const status = await classes.findTeacherAccountStatus(ctx, teacherId);
+  if (status === null) throw new BusinessError("Giảng viên không tồn tại.");
+  if (status !== "ACTIVE") throw new BusinessError("Giảng viên đang bị khoá, hãy chọn người khác.");
+}
+
+function classFields(data: ClassFields): ClassFields {
+  return {
+    teacherId: data.teacherId,
+    name: data.name,
+    tuitionFee: data.tuitionFee,
+    depositAmount: data.depositAmount,
+    minStudents: data.minStudents,
+    maxStudents: data.maxStudents,
+    startDate: data.startDate,
+    endDate: data.endDate,
+  };
 }
 
 /**
  * US-12: Admin mở lớp cho một môn học và phân công đúng 1 giảng viên (BR-06).
  * Cùng transaction tạo đề thi cuối kỳ `DISABLED` cho lớp (US-29, BR-12).
- * Ngày khai giảng không được ở quá khứ (giờ server, BR-25) và không sau ngày ngừng mở lớp của môn.
+ * Ngày khai giảng cách hôm nay ít nhất 7 ngày (BR-35) và không sau ngày ngừng mở lớp của môn.
+ * Môn Nháp vẫn mở lớp được (Q-85); môn Ngừng thì không (BR-34).
  */
-export async function openClass(actor: Actor | null, input: OpenClassInput, now: Date = new Date()) {
+export async function openClass(
+  actor: Actor | null,
+  input: OpenClassInput,
+  now: Date = new Date(),
+): Promise<ClassRecord> {
   assertRole(actor, "ADMIN");
   const data = openClassSchema.parse(input);
-  if (data.startDate.getTime() < todayDate(now).getTime()) {
-    throw new BusinessError("Ngày khai giảng không được ở trong quá khứ.");
-  }
-  return db.$transaction(async (tx) => {
-    const course = await tx.course.findUnique({
-      where: { id: data.courseId },
-      select: { status: true, dateEnd: true },
-    });
+  assertStartDate(data.startDate, now, now);
+  return runInTransaction(async (ctx) => {
+    const course = await courses.findCourse(data.courseId, ctx);
     if (!course) throw new NotFoundError("Không tìm thấy môn học.");
     if (course.status === "ARCHIVED") throw new BusinessError("Môn học đã ngừng, không mở lớp mới được.");
-    if (course.dateEnd && data.startDate.getTime() > course.dateEnd.getTime()) {
-      throw new BusinessError("Ngày khai giảng sau ngày ngừng mở lớp mới của môn học.");
-    }
-    await assertActiveTeacher(tx, data.teacherId);
-    return tx.class.create({
-      data: {
-        courseId: data.courseId,
-        teacherId: data.teacherId,
-        adminId: actor.id,
-        name: data.name,
-        tuitionFee: data.tuitionFee,
-        depositAmount: data.depositAmount,
-        minStudents: data.minStudents,
-        maxStudents: data.maxStudents,
-        startDate: data.startDate,
-        endDate: data.endDate,
-        exam: { create: { adminId: actor.id, status: "DISABLED" } },
-      },
-      include: { exam: true },
-    });
+    assertBeforeCourseEnd(data.startDate, course.dateEnd);
+    await assertActiveTeacher(ctx, data.teacherId);
+    return classes.createClassWithExam(ctx, data.courseId, actor.id, classFields(data));
   });
 }
 
-/** Sửa thông tin lớp: chỉ khi lớp còn `UPCOMING` (đang nhận đăng ký). */
+/**
+ * Sửa thông tin lớp: chỉ khi lớp còn `UPCOMING` (đang nhận đăng ký).
+ * Đổi ngày khai giảng thì ngày mới vẫn phải cách ngày mở lớp ít nhất 7 ngày và không ở quá khứ.
+ */
 export async function updateClass(
   actor: Actor | null,
   classId: number | string,
   input: UpdateClassInput,
   now: Date = new Date(),
-) {
+): Promise<ClassRecord> {
   assertRole(actor, "ADMIN");
-  const id = Number(classId);
+  const id = classIdSchema.parse(classId);
   const data = updateClassSchema.parse(input);
-  return db.$transaction(async (tx) => {
-    const current = await tx.class.findUnique({
-      where: { id },
-      select: { status: true, startDate: true, course: { select: { dateEnd: true } } },
-    });
+  return runInTransaction(async (ctx) => {
+    const current = await classes.findClass(id, ctx);
     if (!current) throw new NotFoundError("Không tìm thấy lớp học.");
     if (current.status !== "UPCOMING") throw new BusinessError("Chỉ sửa được lớp đang nhận đăng ký.");
-    const startChanged = current.startDate.getTime() !== data.startDate.getTime();
-    if (startChanged && data.startDate.getTime() < todayDate(now).getTime()) {
-      throw new BusinessError("Ngày khai giảng không được ở trong quá khứ.");
+    if (current.startDate.getTime() !== data.startDate.getTime()) {
+      assertStartDate(data.startDate, current.dateCreated, now);
     }
-    if (current.course.dateEnd && data.startDate.getTime() > current.course.dateEnd.getTime()) {
-      throw new BusinessError("Ngày khai giảng sau ngày ngừng mở lớp mới của môn học.");
-    }
-    await assertActiveTeacher(tx, data.teacherId);
-    return tx.class.update({
-      where: { id },
-      data: {
-        teacherId: data.teacherId,
-        name: data.name,
-        tuitionFee: data.tuitionFee,
-        depositAmount: data.depositAmount,
-        minStudents: data.minStudents,
-        maxStudents: data.maxStudents,
-        startDate: data.startDate,
-        endDate: data.endDate,
-      },
-    });
+    const course = await courses.findCourse(current.courseId, ctx);
+    assertBeforeCourseEnd(data.startDate, course?.dateEnd ?? null);
+    await assertActiveTeacher(ctx, data.teacherId);
+    return classes.updateClass(ctx, id, classFields(data));
   });
 }
 
@@ -109,16 +117,16 @@ export async function updateClass(
 export async function changeTeacher(
   actor: Actor | null,
   input: { classId: number | string; teacherId: number | string },
-) {
+): Promise<ClassRecord> {
   assertRole(actor, "ADMIN");
   const data = changeTeacherSchema.parse(input);
-  return db.$transaction(async (tx) => {
-    const current = await tx.class.findUnique({ where: { id: data.classId }, select: { status: true } });
+  return runInTransaction(async (ctx) => {
+    const current = await classes.findClass(data.classId, ctx);
     if (!current) throw new NotFoundError("Không tìm thấy lớp học.");
     if (current.status === "FINISHED" || current.status === "CANCELLED") {
       throw new BusinessError("Lớp đã kết thúc hoặc đã huỷ, không đổi giảng viên được.");
     }
-    await assertActiveTeacher(tx, data.teacherId);
-    return tx.class.update({ where: { id: data.classId }, data: { teacherId: data.teacherId } });
+    await assertActiveTeacher(ctx, data.teacherId);
+    return classes.setClassTeacher(ctx, data.classId, data.teacherId);
   });
 }

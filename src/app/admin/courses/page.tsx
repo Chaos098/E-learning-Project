@@ -105,8 +105,8 @@ export default async function AdminCoursesPage({ searchParams }: PageProps<"/adm
               <Td label="Trạng thái">
                 <StatusBadge status={course.status} />
               </Td>
-              <Td label="Số chương">{course._count.sections}</Td>
-              <Td label="Số lớp">{course._count.classes}</Td>
+              <Td label="Số chương">{course.sectionCount}</Td>
+              <Td label="Số lớp">{course.classCount}</Td>
               <Td label="Ngày tạo">{formatDate(course.dateCreated)}</Td>
               <Td label="Ngừng mở lớp">{course.dateEnd ? formatDate(course.dateEnd) : "—"}</Td>
             </Tr>
