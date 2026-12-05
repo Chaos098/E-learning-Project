@@ -19,13 +19,76 @@ File này ghi lại **kết quả thật** của từng sprint: việc đã xong
 | TD-01 | Bật CI: chuyển `.github/workflows-pending/ci.yml` vào `.github/workflows/` sau khi PO cấp quyền `workflow` cho token GitHub | S0 | Càng sớm càng tốt | ✅ 23/11: `ci.yml` đã ở `.github/workflows/`, push bằng token mới (`docs/secrets/`, không commit); CI chạy lần đầu ở commit `698b043` pass |
 | TD-02 | PO điền khoá Stripe test vào `.env` (`STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`) | S0 | Sprint 2 | ⬜ Chờ PO |
 | TD-03 | Ứng dụng chưa chạy trong Docker: hiện chỉ CSDL chạy bằng Docker Compose, ứng dụng chạy bằng `npm`. NFR-09 yêu cầu cả hệ thống chạy bằng Docker Compose | S0 | Sprint 6 | ⬜ |
-| TD-04 | ERD chưa có chỗ lưu 3 tham số lương (lương cơ bản, phụ cấp lớp, đơn giá học viên) | S0 | Sprint 4 (US-45) | ⬜ |
-| TD-05 | Chưa có thành viên nhóm nào review Sprint 0 (Definition of Done yêu cầu) | S0 | Trước khi merge Sprint 1 | ⬜ Chờ nhóm |
+| TD-04 | ERD chưa có chỗ lưu 3 tham số lương (lương cơ bản, phụ cấp lớp, đơn giá học viên) | S0 | Sprint 5 (US-45) | 🔄 02/12: PO chọn bảng `SALARY_CONFIG` có ngày hiệu lực (Q-83); công thức lương đổi sang theo giờ dạy (Q-50), chi tiết chờ Q-95 |
+| TD-05 | Chưa có thành viên nhóm nào review Sprint 0 (Definition of Done yêu cầu) | S0 | Trước khi merge Sprint 1 | ⬜ Chờ nhóm (Sprint 1 đã merge ngày 30/11 mà chưa có review chính thức) |
 | TD-06 | `npm audit` báo 7 lỗ hổng mức trung bình trong thư viện phụ thuộc, chưa xem xét | S0 | Sprint 6 | ⬜ 23/11: còn 7 lỗ hổng (4 trung bình, 3 cao) sau khi cài lại thư viện |
 | TD-07 | Lịch đang trễ: Sprint 1 dự kiến 15 – 17/11 nhưng tới 16/11 chưa bắt đầu | S0 | Ngay | ✅ 23/11: PO dời hạn nộp sang 06/12/2026, giữ đủ 195 SP; lịch mới S1 23 – 25/11 → S6 05 – 06/12 trong PLAN.md |
-| TD-08 | Sprint 1 chưa commit và chưa được nhóm review: toàn bộ thay đổi nằm trên nhánh `feature/sprint-1` (chưa commit), chưa merge vào `main` | S1 | Trước khi bắt đầu Sprint 2 | 🔄 23/11: đã commit và push nhánh `feature/sprint-1` (5 commit, `3e49578` → `be91e39`); chờ nhóm review và merge vào `main` |
-| TD-09 | US-13 và US-11 phụ thuộc Sprint 2: giảng viên chưa thấy học viên trong lớp, số chỗ còn lại đang bằng sĩ số tối đa (chưa có bảng `study` / `enrollment`). Chỗ cần sửa: `src/server/classes/counts.ts` và `teacherGetClass` | S1 | Sprint 2 (T-2.1) | ⬜ |
-| TD-10 | Học viên chưa tải được file đính kèm bài học (`canDownloadLessonAttachment` trả `false` cho học viên) vì chưa có quyền vào lớp | S1 | Sprint 2 (T-2.5) | ⬜ |
+| TD-08 | Sprint 1 chưa commit và chưa được nhóm review: toàn bộ thay đổi nằm trên nhánh `feature/sprint-1` (chưa commit), chưa merge vào `main` | S1 | Trước khi bắt đầu Sprint 2 | ✅ 30/11: PO merge PR #1 vào `main` (commit `ebf3c58`). PR không có review chính thức của thành viên nhóm |
+| TD-09 | US-13 và US-11 phụ thuộc Sprint 2: giảng viên chưa thấy học viên trong lớp, số chỗ còn lại đang bằng sĩ số tối đa (chưa có bảng `study` / `enrollment`). Chỗ cần sửa: `src/server/classes/counts.ts` và `teacherGetClass` | S1 | Sprint 3 (T-3.4) | ⬜ Dời sang Sprint 3 theo lịch mới ngày 02/12 |
+| TD-10 | Học viên chưa tải được file đính kèm bài học (`canDownloadLessonAttachment` trả `false` cho học viên) vì chưa có quyền vào lớp | S1 | Sprint 3 (T-3.4) | ⬜ Dời sang Sprint 3 theo lịch mới ngày 02/12 |
+| TD-11 | 8 câu hỏi đợt 4 chờ PO (Q-91 → Q-98 trong `docs/QA.md`), nhất là Q-91 duyệt ERD v1.2: chặn khuyến mãi, voucher, thống kê, nạp Excel, lương | Giai đoạn yêu cầu mới (02/12) | Hết 03/12 (Sprint 3) | ⬜ Chờ PO |
+| TD-12 | Không có sprint nào từ 26/11 tới 01/12: PO đưa yêu cầu mới R-1 → R-5 ngày 30/11, BA hỏi Q-39 → Q-90; lịch cũ S2 → S4 không được làm, phải xếp lại | Giai đoạn yêu cầu mới | Ngay | ✅ 02/12: PO dời hạn sang 07/12; PLAN.md xếp lại S2 → S7 |
+| TD-13 | Góp ý nhỏ của Tester ở Sprint 2 chưa sửa: (1) trang `admin/classes/[id]` tự tính `editable` / `canChangeTeacher`, trùng quy tắc ở service — nên để `adminGetClass` trả sẵn; (2) vài quy tắc nhỏ nằm trong repository (đề thi `DISABLED`, chọn bảng con theo vai trò, lọc giảng viên `ACTIVE`); (3) `findCourseForAdmin`, `findClassForAdmin` trải `...rest` của Prisma, cột mới sẽ tự lộ ra; (4) đăng nhập gọi `authenticate` hai lần (bcrypt chạy hai lần) | S2 | Sprint 3 (khi sửa các file này) | ⬜ |
+
+---
+
+## Sprint 2 — Kiến trúc 3 lớp (02/12/2026)
+
+Báo cáo viết ngày 02/12/2026, ngay sau khi code xong. Làm trên nhánh `docs/qa-requirements-demo` cùng phần tài liệu, **chưa commit** (chờ PO cho phép). Trước sprint này: PO đưa yêu cầu mới R-1 → R-5 (30/11) và trả lời Q-39 → Q-90; BA cập nhật `QA.md` v0.3 (hỏi tiếp Q-91 → Q-98), `requirement.md` v1.3 và xếp lại `PLAN.md` (TD-12).
+
+### 1. Kết quả so với mục tiêu
+
+**Mục tiêu:** mã nguồn theo đúng kiến trúc 3 lớp mà PO chọn (Q-78 → Q-80, NFR-13) trước khi viết thêm tính năng; có Tester kiểm tra độc lập; làm quy tắc BR-35 (Q-84).
+**Kết quả:** xong 7 / 7 việc T-2.x, 13 / 13 SP kỹ thuật (TS-01). Trạng thái 👀: chưa commit, chưa có thành viên nhóm review.
+
+| Hạng mục demo | Kết quả | Cách kiểm chứng |
+|---|---|---|
+| `npm run check` pass | Đạt | Lint 0 lỗi, typecheck, format, Vitest 12 file / **119 test** pass (63 trước khi Tester thêm test) |
+| Import sai tầng thì lint báo lỗi | Đạt | Thử 23 dòng import bằng `eslint --stdin`: 17 cách vi phạm đều bị báo (kể cả import tương đối, `import()` động, file mới chưa thuộc nhóm), 6 cách hợp lệ không bị báo; Tester thêm `src/server/architecture.test.ts` làm lưới thứ hai |
+| Test Vitest và Playwright của Sprint 1 vẫn pass | Đạt | 24 / 24 kịch bản Playwright (máy tính, điện thoại) chạy lại sau lần sửa cuối; `npm run build` thành công |
+| Mở lớp khai giảng sau 3 ngày bị từ chối | Đạt | `classes/service.test.ts`, `classes/start-date.test.ts` (ca biên 6 / 7 ngày, giờ Việt Nam so với UTC, dời ngày của lớp đã mở) |
+| PO / nhóm chạy thử | **Chưa có kết quả** | |
+
+### 2. Đã hoàn thành
+
+| Việc | Sản phẩm | Test |
+|---|---|---|
+| T-2.1 Lớp truy cập dữ liệu | `repository.ts` cho `accounts`, `courses`, `classes`, `system`; `src/server/data/` (`conn`, `runInTransaction`, `DbContext`, `DuplicateKeyError`, kiểm tra enum lúc biên dịch); `files/storage.ts` chỉ còn đọc ghi đĩa | Toàn bộ test tích hợp cũ chạy lại |
+| T-2.2 DTO | `dto.ts` mỗi phân hệ; `shared/enums.ts`, `shared/paging.ts`; làm phẳng `teacher.user.name` → `teacherName`, `_count` → `…Count`, `Decimal` → `number` | `src/server/dto.test.ts` (Tester) |
+| T-2.3 Tái cấu trúc mã Sprint 1 | `service.ts`, `queries.ts` chỉ gọi repository; `auth/authenticate.ts` → `auth/service.ts` (thêm `loadActiveActor`); `lib/health.ts` → `server/system/`; `classes/counts.ts` → `classes/repository.ts`; tải file bài học đi qua `downloadLessonAttachment` (service) thay vì route gọi thẳng `storage`; `files/rules.ts` tách quy tắc file thuần | `src/server/authorization.test.ts` (Tester: 28 hàm chặn khách và sai vai trò) |
+| T-2.4 Luật ESLint | `eslint.config.mjs`: mỗi lớp một luật `no-restricted-imports`, mặc định nghiêm nhất cho `src/server/**`, chặn `import()` động và `require()` | Thử bằng `eslint --stdin`; `architecture.test.ts` |
+| T-2.5 BR-35 (Q-84) | Mở lớp: khai giảng ≥ hôm nay + 7 ngày; sửa ngày khai giảng: ≥ ngày mở lớp + 7 ngày; form có dòng gợi ý | `classes/service.test.ts`, `classes/start-date.test.ts` |
+| T-2.6 Tài liệu | `architecture.md` v1.1: sơ đồ gói, bảng trách nhiệm từng lớp, sơ đồ tuần tự "Admin mở lớp", bảng đối chiếu 3 lớp ↔ MVC (Q-93), quyết định 14 → 16; `CLAUDE.md` và agent `coder` có quy tắc phân tầng | — |
+| T-2.7 Kiểm tra độc lập | Agent Tester rà toàn bộ mã: không có vi phạm phân tầng; tìm được 1 lỗi, 3 lỗ hổng luật ESLint, 1 rủi ro tranh chấp ghi — đã sửa (mục 5) | 56 test mới |
+
+### 3. Chưa thực hiện
+
+| Việc | Lý do | Xử lý |
+|---|---|---|
+| Các góp ý nhỏ của Tester (quy tắc lặp ở trang, quy tắc nhỏ trong repository, `...rest`, đăng nhập gọi `authenticate` hai lần) | Không sai chức năng; ưu tiên sửa lỗi thật trước | TD-13, Sprint 3 |
+| Nhóm review, PO cho commit | Chưa có | — |
+
+### 4. Thiếu sót
+
+- Ô ngày khai giảng chưa có thuộc tính `min` theo BR-35; server vẫn chặn và báo rõ ngày sớm nhất.
+- Trang chủ công khai vẫn hiện phiên bản PostgreSQL (có từ Sprint 0); nên ẩn trước khi demo.
+- Hàm repository trả về DTO nhưng hai hàm `find…ForAdmin` vẫn trải toàn bộ cột Prisma (TD-13): kiểu dữ liệu đúng, nhưng cột thêm sau này sẽ có mặt khi chạy.
+
+### 5. Lỗi đã mắc và cách tránh
+
+| Lỗi | Hậu quả | Cách tránh từ nay |
+|---|---|---|
+| Lỗi trong sản phẩm, do Tester tìm ra: `updateClass` dùng `Number(classId)` không kiểm tra, mã `"abc"` làm lọt lỗi Prisma ra ngoài | Người dùng thấy câu lỗi chung thay vì "dữ liệu không hợp lệ" | Mọi mã nhận từ form / đường dẫn đi qua lược đồ Zod (`classIdSchema`, `idSchema`) |
+| `deleteSection` đếm bài học ngoài transaction trong khi khoá ngoại là CASCADE | Bài thêm vào giữa chừng có thể bị xoá theo chương | Kiểm tra điều kiện và ghi trong cùng `runInTransaction` |
+| Luật ESLint lần đầu chỉ viết theo alias `@/…` | Import tương đối, `import()` động, file mới chưa xếp nhóm lọt qua | Pattern có cả dạng `**/…`; cấu hình mặc định nghiêm cho `src/server/**`; test quét import độc lập |
+| Nối `git reset src/lib/health.ts` (thiếu `--`) bằng `&&` trước lệnh tạo file | Lệnh hỏng làm bỏ qua việc tạo `files/rules.ts`, phải tạo lại | Đường dẫn file trong lệnh git luôn đứng sau `--`; không nối lệnh phụ bằng `&&` trước lệnh chính |
+
+### 6. Lưu ý cho Sprint 3
+
+- Phân hệ mới (`enrollments`, `learning`, `promotions`) tạo đủ `actions` / `service` / `queries` / `schemas` / `dto` / `repository`; thao tác ghi nhiều bảng dùng `runInTransaction` và truyền `ctx`.
+- Khuyến mãi (US-51 → US-53) và các cột giảm giá **chờ PO duyệt Q-91** (đổi ERD); làm trước phần đăng ký và thanh toán theo giá gốc.
+- Sửa `classes/repository.countActiveStudents` để đếm từ `study` (TD-09); mở quyền tải file bài học cho học viên (TD-10); làm TD-13 khi chạm tới các file đó.
+- Khoá Stripe test vẫn chưa có (TD-02): làm nút thanh toán giả lập trước, chỉ hiện khi chưa có khoá (Q-89).
 
 ---
 

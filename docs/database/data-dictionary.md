@@ -151,7 +151,7 @@ Chỉ mục: `(class_id)`, `(teacher_id)`, `(status)`. Chỉ mục duy nhất m�
 
 Chỉ mục: `UQ(teacher_id, month)`.
 
-> **Điểm cần quyết định ở Sprint 4:** công thức lương dùng ba tham số do Admin cấu hình (lương cơ bản, phụ cấp mỗi lớp, đơn giá mỗi học viên) nhưng ERD v1.1 chưa có chỗ lưu. Đề xuất: thêm ba cột lưu lại giá trị đã dùng vào `salary` và lưu giá trị hiện hành trong cấu hình của ứng dụng. Sẽ chốt và cập nhật ERD khi làm US-45.
+> **Cập nhật 02/12/2026:** PO chọn lưu tham số lương ở bảng `SALARY_CONFIG` có ngày hiệu lực (Q-83) và đổi công thức lương thành hệ số × số giờ dạy × lương theo giờ (Q-50). Lịch học, chấm công và các cột của `SALARY_CONFIG`, `SALARY` chờ PO trả lời Q-95 (docs/QA.md). Bảng này sẽ được sửa cùng ERD v1.2 khi PO duyệt Q-91.
 
 ### 2.4 Đăng ký, thanh toán và học tập
 

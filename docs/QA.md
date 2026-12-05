@@ -2,8 +2,8 @@
 
 | Mục | Nội dung |
 |---|---|
-| Phiên bản | v0.2 — gom mọi câu hỏi từ đầu dự án; **Q-39 → Q-90 chờ PO trả lời** |
-| Ngày | 30/11/2026 |
+| Phiên bản | v0.3 — PO đã trả lời Q-39 → Q-90 (01 – 02/12); **đợt 4 Q-91 → Q-98 chờ PO trả lời** ([mục 12](#12-đợt-4--giải-thích-và-câu-hỏi-tiếp-theo-q-91--q-98)) |
+| Ngày | 02/12/2026 |
 | Người soạn | Claude Code (vai trò BA) |
 | Người trả lời | Product Owner |
 | Tài liệu liên quan | [Yêu cầu người dùng v1.2](requirement.md) · [Cấu trúc hệ thống](architecture.md) · [Báo cáo sprint](sprint-reports.md) · [Từ điển dữ liệu](database/data-dictionary.md) · [PLAN.md](../PLAN.md) |
@@ -19,7 +19,7 @@ File này gom **mọi câu hỏi BA đã đặt ra cho PO từ đầu dự án**
 ## Mục lục
 
 1. [Tình trạng các câu hỏi](#1-tình-trạng-các-câu-hỏi)
-2. [Câu hỏi đã chốt](#2-câu-hỏi-đã-chốt) — Q-01 → Q-38, G-1 → G-5, D-01 → D-19
+2. [Câu hỏi đã chốt](#2-câu-hỏi-đã-chốt) — Q-01 → Q-38, G-1 → G-7, D-01 → D-19
 3. [Yêu cầu mới ngày 30/11 — tóm tắt và ảnh hưởng](#3-yêu-cầu-mới-ngày-3011--tóm-tắt-và-ảnh-hưởng)
 4. [Câu hỏi chung: phạm vi, lịch và CSDL](#4-câu-hỏi-chung-phạm-vi-lịch-và-csdl-q-39--q-41) — Q-39 → Q-41
 5. [Khuyến mãi theo môn học](#5-khuyến-mãi-theo-môn-học-q-42--q-50) — Q-42 → Q-50
@@ -29,6 +29,7 @@ File này gom **mọi câu hỏi BA đã đặt ra cho PO từ đầu dự án**
 9. [Kiến trúc MVC hay 3 lớp](#9-kiến-trúc-mvc-hay-3-lớp-q-78--q-81) — Q-78 → Q-81
 10. [Câu hỏi còn mở từ quá trình làm](#10-câu-hỏi-còn-mở-từ-quá-trình-làm-q-82--q-90) — Q-82 → Q-90
 11. [Bảng tổng hợp để trả lời nhanh](#11-bảng-tổng-hợp-để-trả-lời-nhanh-q-39--q-90)
+12. [Đợt 4 — giải thích và câu hỏi tiếp theo](#12-đợt-4--giải-thích-và-câu-hỏi-tiếp-theo-q-91--q-98) — Q-91 → Q-98
 
 ---
 
@@ -38,12 +39,15 @@ File này gom **mọi câu hỏi BA đã đặt ra cho PO từ đầu dự án**
 |---|---|---|---|---|---|
 | Đợt 1: vai trò, môn học, lớp, thanh toán, câu hỏi, thi | Q-01 → Q-26 | 26 | 16/10 (Q-01), 19/10/2026 (Q-02 → Q-26) | ✅ Đã chốt 16/10 – 02/11 (Q-15, Q-23 được hỏi lại ở Q-28, Q-29) | [Mục 2.1](#21-đợt-1--chốt-ngày-02112026-q-01--q-26) |
 | Đợt 2: học phí, tiến độ, quiz, lịch, lương | Q-27 → Q-38 | 12 | 02/11/2026 | ✅ Đã chốt 13/11 (Q-30 cập nhật 23/11) | [Mục 2.2](#22-đợt-2--chốt-ngày-13112026-q-27--q-38) |
-| Giả định nghiệp vụ | G-1 → G-5 | 5 | 13/11/2026 | ✅ PO xác nhận 13/11 | [Mục 2.3](#23-giả-định-g-1--g-5-po-xác-nhận-ngày-13112026) |
+| Giả định nghiệp vụ | G-1 → G-7 | 7 | 13/11/2026 (G-6, G-7: 02/12) | ✅ G-1 → G-5 PO xác nhận 13/11 · ⏳ G-6, G-7 chờ xác nhận | [Mục 2.3](#23-giả-định-g-1--g-7-g-1--g-5-po-xác-nhận-ngày-13112026) |
 | Điểm sửa sơ đồ CSDL | D-01 → D-19 | 19 | Trước 02/11/2026 (cùng đợt Q-26) | ✅ PO đồng ý tất cả (Q-26) | [Mục 2.4](#24-các-điểm-sửa-sơ-đồ-csdl-d-01--d-19-po-đồng-ý-tất-cả-ở-q-26) |
-| Yêu cầu mới: khuyến mãi, voucher, thống kê, Excel / PDF, kiến trúc | Q-39 → Q-81 | 43 | 30/11/2026 | ⏳ Chờ PO trả lời | Mục 3 → 9 |
-| Câu còn mở từ Sprint 1 và giao diện demo | Q-82 → Q-90 | 9 | 30/11/2026 | ⏳ Chờ PO trả lời | [Mục 10](#10-câu-hỏi-còn-mở-từ-quá-trình-làm-q-82--q-90) |
+| Yêu cầu mới: khuyến mãi, voucher, thống kê, Excel / PDF, kiến trúc | Q-39 → Q-81 | 43 | 30/11/2026 | ✅ PO trả lời 01 – 02/12. Q-49, Q-54 để trống → làm theo đề xuất, ghi thành giả định G-6, G-7. Q-40, Q-47, Q-50, Q-51 → Q-53, Q-70, Q-81 cần làm rõ thêm → hỏi tiếp ở Q-91 → Q-98 | Mục 3 → 9 |
+| Câu còn mở từ Sprint 1 và giao diện demo | Q-82 → Q-90 | 9 | 30/11/2026 | ✅ PO trả lời 01 – 02/12. Q-86 PO hỏi lại → Q-94 | [Mục 10](#10-câu-hỏi-còn-mở-từ-quá-trình-làm-q-82--q-90) |
+| Đợt 4: giải thích lại và câu hỏi phát sinh từ câu trả lời của PO | Q-91 → Q-98 | 8 | 02/12/2026 | ⏳ Chờ PO trả lời | [Mục 12](#12-đợt-4--giải-thích-và-câu-hỏi-tiếp-theo-q-91--q-98) |
 
-**Tổng:** 114 mục, đã chốt 62, chờ trả lời 52.
+**Tổng:** 124 mục; 116 mục đã có câu trả lời hoặc đã ghi thành giả định (G-6, G-7 chờ PO xác nhận); 8 câu của đợt 4 (Q-91 → Q-98) chờ trả lời.
+
+**Cách dùng câu trả lời đợt 3 (02/12):** BA đã đưa mọi câu trả lời đã rõ vào [tài liệu yêu cầu v1.3](requirement.md) và [PLAN.md](../PLAN.md). Những phần phụ thuộc vào Q-91 → Q-98 được đánh dấu ⛔ trong PLAN.md và chưa code cho tới khi PO trả lời.
 
 ---
 
@@ -99,7 +103,7 @@ Bảng dưới đây chép nguyên văn từ Phụ lục A và B.3 của [tài l
 | Q-37 | Câu trắc nghiệm **nhiều đáp án** chấm thế nào? | Phải chọn đủ mọi đáp án đúng và không chọn sai mới được điểm của câu | Bỏ đi câu trắc nghiệm **nhiều đáp án** chỉ câu trắc nghiệm 1 đáp án đúng, thêm những câu hỏi đánh giá các câu trả lời đúng / sai (Ví dụ Thủ đô của Việt Nam là ? (a) Thanh Hoá -> sai (b) Hà Nội -> đúng (c) Đà Nẵng -> sai) giống như lựa chọn True / False trong bài thi IELTS | **Làm rõ 13/11:** bỏ cả câu nhiều đáp án lẫn câu đúng / sai; chỉ còn trắc nghiệm 1 đáp án và tự luận. → US-26, US-27, US-31, US-34, US-35; BR-11; bỏ `ANSWER_CHOICE` |
 | Q-38 | Mỗi **quiz** được làm mấy lần? Học viên xem điểm quiz khi nào? | Làm 1 lần; điểm trắc nghiệm hiện ngay, điểm tự luận / file hiện sau khi giảng viên chấm | Có thể có nhiều dạng QUIZ, dạng sinh viên trả lời trắc nghiệm (với mục đích hệ thống lại lý thuyết cho học viên) thì có thể làm tối đa 2 lần, dạng học viên nộp file làm theo đề giảng viên đưa ra thì chỉ nộp được 1 lần và sẽ có thời hạn nộp cho học viên | Quiz trắc nghiệm làm tối đa 2 lần, quiz nộp file 1 lần có hạn nộp. **Làm rõ 13/11:** lấy điểm lần làm sau cùng. → US-41 → US-44; BR-17 |
 
-### 2.3 Giả định G-1 → G-5 (PO xác nhận ngày 13/11/2026)
+### 2.3 Giả định G-1 → G-7 (G-1 → G-5 PO xác nhận ngày 13/11/2026)
 
 Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO để hệ thống chạy được. PO đã xác nhận cả năm giả định ngày 13/11.
 
@@ -110,6 +114,8 @@ Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO 
 | G-3 | Quiz **không còn câu tự luận nhập chữ**: hoặc là bộ câu trắc nghiệm, hoặc là nộp file | US-41, US-42 | ✅ Đã xác nhận |
 | G-4 | Đơn đăng ký gồm nhiều lớp mà chỉ một lớp bị huỷ thì **chỉ hoàn phần tiền của lớp bị huỷ**, các lớp khác giữ nguyên | US-16 | ✅ Đã xác nhận |
 | G-5 | Sĩ số tối thiểu được **chốt một lần tại ngày khai giảng**; hệ thống tự kiểm tra và tự huỷ lớp, Admin không cần bấm | US-16 | ✅ Đã xác nhận |
+| G-6 | Lớp bị huỷ trong đơn có giảm giá thì hoàn **đúng số tiền đã trả cho lớp đó sau giảm** (Q-49, PO để trống) | US-16 | ⏳ Ghi ngày 02/12, chờ PO xác nhận |
+| G-7 | Voucher hoá đơn được chia cho từng lớp **theo tỉ lệ giá gốc**, làm tròn xuống tới đồng, phần lẻ dồn vào lớp cuối; lưu vào từng dòng `STUDENT COURSES DETAIL` (Q-54, PO để trống) | US-56 | ⏳ Ghi ngày 02/12, chờ PO xác nhận |
 
 ### 2.4 Các điểm sửa sơ đồ CSDL D-01 → D-19 (PO đồng ý tất cả ở Q-26)
 
@@ -243,6 +249,7 @@ Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO 
   - (b) Chốt lúc **thanh toán**: hết hạn trước khi trả thì mất giảm giá.
 - **Đề xuất của BA:** (a), kèm điều kiện: đơn **chưa thanh toán** (`PENDING_PAYMENT`) giữ giá khuyến mãi tối đa **24 giờ**; quá hạn thì hệ thống tự huỷ đơn và học viên phải tạo đơn mới. Không có điều kiện này, học viên có thể tạo đơn sẵn để "giữ giá" vô thời hạn. PO cho biết có cần mốc 24 giờ không, và nếu cần thì bao nhiêu giờ.
 - **Trả lời của PO:**
+  - Giá khuyến mãi được chốt cho đến khi hết thời gian khuyến mãi, khách hàng có thêm vào hoá đơn chưa thanh toán thì và còn thời gian khuyến mãi thì sẽ để giá khuyến mãi, còn nếu chưa thanh toán mà hết thời gian khuyến mãi thì sẽ về lại giá khi chưa khuyến mãi
 
 ### Q-46 · Giảm giá ảnh hưởng tiền cọc thế nào?
 
@@ -252,6 +259,7 @@ Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO 
   - (b) Cọc **giảm theo cùng tỉ lệ**: 350.000 ₫. Phần còn lại 1.050.000 ₫.
 - **Đề xuất của BA:** (a), đơn giản và dễ giải thích. Nếu giá sau giảm nhỏ hơn tiền cọc thì học viên trả một lần, không có lựa chọn đặt cọc.
 - **Trả lời của PO:**
+  - Nếu khách hàng chọn hình thức đặt cọc thì sẽ không áp dụng chương trình khuyến mãi, chương trình khuyến mãi chỉ áp dụng cho các sản phẩm hoặc hoá đơn mà khách hàng đồng ý trả toàn bộ số tiền hoá đơn hoặc toàn bộ học phí của môn học
 
 ### Q-47 · Ai quản lý chương trình khuyến mãi và vòng đời của chương trình
 
@@ -262,7 +270,8 @@ Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO 
   - Khi chương trình **đã có đơn dùng**: không xoá, chỉ huỷ (BR-19).
 - **Câu hỏi thêm:** chương trình có giới hạn **số suất** không (ví dụ "50 suất đầu tiên")?
 - **Trả lời của PO:**
-
+  - Vì đã có thời gian giới hạn cho khuyến mãi cho nên sẽ không áp dụng giới hạn số lượng vào giảm giá
+  - Admin sẽ quản lý chương trình khuyến mãi, mình chưa hiểu đoạn "Khi chương trình đã có đơn dùng: không xoá, chỉ huỷ" là có ý nghĩa gì ?
 ### Q-48 · Hiển thị "thời gian còn lại" ở đâu và theo dạng nào?
 
 - **Đề xuất của BA:**
@@ -270,18 +279,22 @@ Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO 
   - **Đếm ngược:** dạng "Còn 3 ngày 04:12:09"; khi còn dưới 24 giờ thì chuyển sang màu cảnh báo. Thời gian lấy theo giờ server (BR-25).
 - **Câu hỏi:** khách chưa đăng nhập có thấy giá khuyến mãi không? Đề xuất: **có**.
 - **Trả lời của PO:**
+  - Có nhiều hình thức thể hiện khuyến mãi, hãy thực hiển giống như cách mà trang https://www.udemy.com/ này.
 
 ### Q-49 · Hoàn tiền khi lớp bị huỷ trong đơn có giảm giá
 
 - **Vì sao hỏi:** theo G-4, lớp bị huỷ thì chỉ hoàn tiền của lớp đó.
 - **Đề xuất của BA:** hoàn **đúng số tiền học viên đã trả cho lớp đó sau giảm giá**, không hoàn theo giá gốc.
-- **Trả lời của PO:**
+- **Trả lời của PO:** *(để trống)*
+- **BA ghi nhận (02/12):** làm theo đề xuất, ghi thành giả định **G-6**, chờ PO xác nhận. Theo Q-46 và Q-57, đơn đặt cọc không được giảm giá nên trường hợp này chỉ xảy ra với đơn trả đủ.
 
 ### Q-50 · Giảm giá có ảnh hưởng lương giảng viên không?
 
 - **Vì sao hỏi:** theo Q-31, lương tính theo số lớp và **số học viên**, không theo doanh thu.
 - **Đề xuất của BA:** **không** ảnh hưởng; công thức lương giữ nguyên.
 - **Trả lời của PO:**
+  - Thay đổi lại cách tính lương của giáo viên = hệ số lương * số giờ dạy * lương theo giờ, số giờ dạy ở đây sẽ tính theo lịch giảng dạy theo lớp được phân công cho từng giảng viên và dựa trên thời điểm chấm công (điểm danh) thực tế của từng giảng viên
+  - Vì thế nên lương giảng viên sẽ không bị ảnh hưởng bởi các chương trình khuyến mãi
 
 ---
 
@@ -298,6 +311,7 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
 | **Mã giới thiệu** | Mỗi học viên có một mã riêng | Người mới nhập khi đăng ký tài khoản hoặc khi tạo đơn đầu tiên; hệ thống tặng voucher cá nhân cho một hoặc cả hai bên | `HV001-HUY` |
 
 - **Trả lời của PO:**
+  - Chỉnh sửa: mã giảm giá công khai sẽ được thay đổi thành kiểu giảm giá trực tiếp trên môn học được chỉ định; còn về voucher cá nhân thì sử dụng 1 lần, có thể giảm giá cho hoá đơn và cả giảm giá cho từng môn, trường hợp nếu đã giảm giá cho hoá đơn thì chương trình giảm giá trực tiếp trên môn học sẽ không được áp dụng, lúc này khách hàng sẽ có quyền lựa chọn sử dụng voucher hoặc sử dụng giảm giá trực tiếp trên môn.
 
 ### Q-52 · Loại 1 "áp dụng cho môn học" nghĩa là gì?
 
@@ -306,6 +320,7 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - (b) Voucher loại 1 chỉ giảm thêm cho **những môn đang có chương trình khuyến mãi** (R-1); môn không có khuyến mãi thì không được giảm.
 - **Đề xuất của BA:** (a), vì đây là cách các trang bán khoá học thường làm và Admin kiểm soát được. Nếu PO chọn (b), voucher loại 1 thực chất là "giảm thêm cho hàng đang khuyến mãi".
 - **Trả lời của PO:**
+  - Chọn (a) vì sẽ không áp dụng cách giảm giá chồng, tức là có voucher thì bỏ không chọn khuyến mãi, chọn khuyến mãi sẽ không áp dụng voucher của khách hàng
 
 ### Q-53 · Cộng dồn ưu đãi và thứ tự trừ tiền
 
@@ -326,6 +341,7 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
 | **Tổng** | 3.500.000 | | 2.940.000 | 200.000 | **2.740.000** |
 
 - **Trả lời của PO:**
+  - Không cộng dồn giảm giá
 
 ### Q-54 · Chia phần giảm của voucher loại 2 cho từng lớp
 
@@ -334,7 +350,8 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - Chia **theo tỉ lệ giá** của từng lớp (sau bước 3 ở Q-53).
   - Làm tròn xuống tới đồng; phần lẻ còn dư dồn vào lớp cuối cùng.
   - Lưu số đã chia vào từng dòng `STUDENT COURSES DETAIL`.
-- **Trả lời của PO:**
+- **Trả lời của PO:** *(để trống)*
+- **BA ghi nhận (02/12):** làm theo đề xuất, ghi thành giả định **G-7**, chờ PO xác nhận. Vì PO chọn **không cộng dồn** (Q-53), phần chia theo tỉ lệ được tính trên **giá gốc** của từng lớp (không còn bước khuyến mãi trước đó).
 
 ### Q-55 · "Thẻ thành viên" có cần làm thật không?
 
@@ -345,6 +362,7 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - (c) Làm đầy đủ tích điểm, đổi điểm lấy voucher.
 - **Đề xuất của BA:** (a) cho giai đoạn này; (b) nếu còn thời gian.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-56 · Quy tắc của mã giới thiệu
 
@@ -358,6 +376,7 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - Người giới thiệu nhận voucher **loại 2 giảm 100.000 ₫** khi người kia **trả đủ** đơn đầu tiên, tối đa 10 lượt mỗi người.
   - Không tự giới thiệu chính mình; một email chỉ được giới thiệu một lần.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-57 · Điều kiện của voucher
 
@@ -369,6 +388,7 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - Tổng số lượt và số lượt mỗi học viên (chỉ áp dụng cho mã công khai).
 - **Câu hỏi:** voucher có dùng được khi học viên chỉ **đặt cọc** không? Đề xuất: **có**. Phần giảm trừ vào tổng học phí của đơn; tiền cọc giữ nguyên như Q-46.
 - **Trả lời của PO:**
+  - Voucher không áp dụng cho hoá đơn đặt cọc
 
 ### Q-58 · Huỷ đơn thì voucher có được trả lại không?
 
@@ -376,11 +396,13 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - **Đơn chưa thanh toán bị huỷ** (học viên tự huỷ, hoặc hết hạn giữ giá ở Q-45): trả voucher về ví nếu voucher **còn hạn**; lượt dùng mã công khai cũng được trả lại.
   - **Lớp bị huỷ vì không đủ sĩ số**: hoàn tiền theo Q-49 và **trả lại voucher** về ví nếu còn hạn, vì lỗi không phải ở học viên.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-59 · Ví voucher của học viên
 
 - **Đề xuất của BA:** thêm mục **"Ví voucher"** vào menu học viên, chia ba nhóm: còn dùng được, đã dùng, hết hạn. Ở giỏ đăng ký có ô **"Nhập mã giảm giá"** và nút **"Chọn voucher"**. Hoá đơn ghi rõ từng dòng giảm.
 - **Trả lời của PO:**
+  - Theo đề xuất  của BA
 
 ### Q-60 · Ai tạo mã và voucher?
 
@@ -389,11 +411,13 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - **Hệ thống** tự sinh voucher thưởng giới thiệu (Q-56).
   - Giảng viên không tham gia.
 - **Trả lời của PO:**
+  - THeo đề xuất của BA
 
 ### Q-61 · Ưu đãi có làm thay đổi quy tắc chặn đơn mới khi còn nợ (BR-22) không?
 
 - **Đề xuất của BA:** **không**. Học viên còn đơn mới đặt cọc vẫn bị chặn tạo đơn mới như hiện tại; voucher không dùng để trả phần còn lại của đơn cũ.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ---
 
@@ -408,6 +432,7 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
 - **Câu hỏi thêm:** **hoàn tiền** tính là một khoản chi, hay được trừ thẳng vào thu?
 - **Đề xuất của BA:** (b). Hoàn tiền **trừ vào thu** để ra "thu thuần", không tính vào chi.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-63 · "Tổng thu" tính theo ngày nào?
 
@@ -418,6 +443,7 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - **Thu:** (a), vì đối chiếu được với lịch sử giao dịch.
   - **Chi lương:** tính theo **tháng của bảng lương** (lương tháng 11 thuộc quý IV dù trả vào tháng 12).
 - **Trả lời của PO:**
+  - Theo đề xuất của BA, tuy nhiên, để đối chiếu dễ dàng hơn thì nên tách ra phần thu thực tế trong tháng, phần thanh toán cọc của những tháng trước và tổng thu trong tháng
 
 ### Q-64 · Quý và năm tính thế nào?
 
@@ -429,6 +455,8 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - Có cột "Lợi nhuận = Thu thuần − Chi" và cột "% so với kỳ trước".
 - **Câu hỏi:** trung tâm có dùng **năm học** (ví dụ 09/2026 – 08/2027) thay cho năm dương lịch không?
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
+  - Trung tâm khong dùng **năm học**
 
 ### Q-65 · "Tổng số học viên đã theo học" của một môn đếm thế nào?
 
@@ -439,6 +467,7 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
 - **Bộ lọc thời gian:** đề xuất lọc theo **ngày khai giảng của lớp** trong năm hoặc quý đã chọn.
 - **Đề xuất của BA:** (a); có thêm cột phụ cho (b) và (c).
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-66 · Tiêu chí "nên giữ / nên ngừng" một môn học
 
@@ -448,6 +477,8 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - Môn dưới ngưỡng được gắn nhãn **"Cân nhắc ngừng"**.
   - Admin quyết định chuyển môn sang trạng thái **Ngừng** (`ARCHIVED`), **không xoá**: môn bị ẩn khỏi danh mục và không mở lớp mới, còn lịch sử vẫn được giữ.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
+  - Môn bị chuyển sang trạng tháng **Ngừng** sẽ không được hiển thị trên web nữa 
 
 ### Q-67 · Các chỉ số khác cho từng môn
 
@@ -459,6 +490,9 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - Điểm cuối kỳ trung bình.
   - Số học viên dùng khuyến mãi.
 - **Trả lời của PO:**
+  - Doanh thu thuần của môn.
+  - Số lớp đã mở / bị huỷ vì không đủ sĩ số.
+  - Tỉ lệ lấp đầy chỗ.
 
 ### Q-68 · Dạng biểu đồ và cách chuyển bảng ⇄ biểu đồ
 
@@ -474,12 +508,13 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
 
 - **Cách hiển thị:** mỗi thống kê có nút chuyển **Biểu đồ / Bảng / Cả hai**. Mặc định hiện **cả hai**: biểu đồ ở trên, bảng ở dưới.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-69 · Ai được xem thống kê tài chính?
 
 - **Đề xuất của BA:** **mọi Admin**, đúng phạm vi hiện tại. Giảng viên chỉ thấy lương của mình như hiện có. Nếu PO chọn (b) ở Q-41 thì vai trò mới chỉ được xem, không được sửa.
 - **Trả lời của PO:**
-
+  - Theo đề xuất của BA
 ---
 
 ## 8. Đọc, ghi file Excel và xuất PDF (Q-70 → Q-77)
@@ -492,6 +527,7 @@ BA đề xuất phân loại như sau. PO xác nhận hoặc sửa:
   - (b) Cho phép nạp lại file thống kê đã sửa để **ghi đè** con số thống kê.
 - **Đề xuất của BA:** (a). Muốn điều chỉnh thống kê thì sửa dữ liệu gốc, ví dụ nhập thêm **khoản chi khác** từ Excel (Q-62).
 - **Trả lời của PO:**
+  - Tức là Admin có thể, hay người quản lý trung tâm (khác với người quản lý hệ thống) có thể tải dữ liệu thống kê về bằng file Excel và chỉnh sửa, sau đó có thể upload lên hệ thống và hệ thống phải ghi nhận (tạo log mỗi khi có lần chỉnh sửa), tự động cập nhật, dữ liệu gốc trên hệ thống dựa trên file Excel
 
 ### Q-71 · Những dữ liệu nào được nhập và xuất bằng Excel?
 
@@ -512,6 +548,7 @@ BA đề xuất bảng sau; PO đánh dấu những dòng cần:
 | Các bảng thống kê | ✅ | ❌ | Theo Q-70 |
 
 - **Trả lời của PO:**
+  - Theo đề xuất của BA, tuy nhiên các dữ liệu mà có thể "Xuất Excel" thì được cấp quyền chỉnh sửa trên file Excel chỉ là không được upload chỉnh sửa dữ liệu gốc trên hệ thống thôi 
 
 ### Q-72 · Cách nạp file Excel
 
@@ -523,6 +560,7 @@ BA đề xuất bảng sau; PO đánh dấu những dòng cần:
   5. Mọi quy tắc nghiệp vụ vẫn áp dụng như khi nhập trên giao diện. Ví dụ: không sửa câu hỏi đã có bài làm (BR-23).
 - **Câu hỏi:** PO có muốn cho **áp dụng một phần** (bỏ qua dòng lỗi, ghi dòng đúng) không? Đề xuất: **không**.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-73 · Định dạng và giới hạn file Excel
 
@@ -531,12 +569,13 @@ BA đề xuất bảng sau; PO đánh dấu những dòng cần:
   - Ngày theo `dd/MM/yyyy`; tiền là số nguyên VND.
   - File xuất có dòng tiêu đề tiếng Việt, cố định dòng đầu, định dạng sẵn cột tiền và ngày.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-74 · Lưu lịch sử nhập file
 
 - **Đề xuất của BA:** lưu vào bảng `IMPORT_LOG` các thông tin: ai nạp, lúc nào, loại dữ liệu, tên file, số dòng thêm / sửa, kết quả. Có màn hình "Lịch sử nhập dữ liệu" để Admin đối chiếu khi có sai sót.
 - **Trả lời của PO:**
-
+  - Theo đề xuất của BA
 ### Q-75 · Những bảng nào xuất được PDF, và PDF trông thế nào?
 
 - **Đề xuất của BA:**
@@ -549,6 +588,7 @@ BA đề xuất bảng sau; PO đánh dấu những dòng cần:
   - **Biểu đồ:** báo cáo thống kê **kèm cả biểu đồ** lẫn bảng số liệu.
 - **Câu hỏi:** có cần ô **chữ ký** (Người lập / Người duyệt) ở cuối báo cáo không?
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-76 · Tạo PDF ở server hay dùng chức năng in của trình duyệt?
 
@@ -557,12 +597,13 @@ BA đề xuất bảng sau; PO đánh dấu những dòng cần:
   - (b) Dùng **"In → Lưu thành PDF"** của trình duyệt với một trang in riêng: làm nhanh hơn, nhưng kết quả phụ thuộc trình duyệt.
 - **Đề xuất của BA:** (a) cho báo cáo thống kê; (b) chấp nhận được cho các bảng danh sách thông thường nếu thiếu thời gian.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-77 · File Excel xuất ra có cần kèm biểu đồ không?
 
 - **Đề xuất của BA:** **không**. File Excel chỉ chứa dữ liệu (mỗi thống kê một sheet) để người nhận tự lọc và vẽ lại; biểu đồ có trong bản PDF.
 - **Trả lời của PO:**
-
+  - Theo đề xuất của BA, chỉ là dạng sheet bảng biểu, không biểu đồ
 ---
 
 ## 9. Kiến trúc MVC hay 3 lớp (Q-78 → Q-81)
@@ -580,6 +621,7 @@ BA đề xuất bảng sau; PO đánh dấu những dòng cần:
 
 - **Đề xuất của BA:** **kiến trúc 3 lớp**, vì khớp mã hiện có và cách Next.js tổ chức.
 - **Trả lời của PO:**
+  - Theo kiến trúc 3 lớp, tuy nhiên phải của 1 tester để kiểm tra và sửa đổi 1 cách chặt chẽ, thể hiện rõ kiến trúc hệ thống để không phạm sai lầm
 
 ### Q-79 · "Chặt chẽ" cụ thể là những ràng buộc nào?
 
@@ -592,6 +634,7 @@ BA đề xuất bảng sau; PO đánh dấu những dòng cần:
   5. **Kiểm tra tự động:** thêm luật ESLint chặn import sai tầng (ví dụ cấm import `@/generated/prisma` và `src/lib/db.ts` ngoài thư mục repository). `npm run check` sẽ báo lỗi nếu vi phạm.
   6. `architecture.md` có sơ đồ gói (package diagram) và một sơ đồ tuần tự mẫu đi qua đủ 3 lớp.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-80 · Có tái cấu trúc mã Sprint 1 theo quy ước mới không?
 
@@ -601,11 +644,13 @@ BA đề xuất bảng sau; PO đánh dấu những dòng cần:
   - (b) Chỉ áp dụng cho mã mới; mã cũ để sau.
 - **Đề xuất của BA:** (a). Ước khoảng 8–13 SP; các test Vitest hiện có giữ vai trò lưới an toàn khi chuyển mã.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-81 · Giảng viên hướng dẫn có yêu cầu tài liệu kiến trúc nào riêng không?
 
 - **Ví dụ:** sơ đồ lớp theo từng tầng, sơ đồ gói, sơ đồ tuần tự cho các luồng chính, hoặc đặt tên thư mục theo đúng "Model / View / Controller" để chấm điểm.
 - **Trả lời của PO:**
+  - Có quan trọng hay bị ảnh hưởng đến quá trình phát triển hệ thống không ? Có thể đổi quy cách đặt tên vào lúc hoàn thành hệ thống rồi hay không ?
 
 ---
 
@@ -618,7 +663,7 @@ Các câu dưới đây phát sinh trong lúc code Sprint 1 (ghi trong [báo cá
 - **Nguồn:** quyết định kiến trúc số 7 trong `architecture.md`, đang ghi "chưa được PO xác nhận".
 - **Đang làm:** mọi số tiền lưu bằng số nguyên đồng, không có phần lẻ; hiển thị dạng `1.500.000 ₫`. Khoản giảm theo % (Q-43) được làm tròn xuống tới đồng.
 - **Đề xuất của BA:** xác nhận cách đang làm.
-- **Trả lời của PO:**
+- **Trả lời của PO:** cứ theo cách đang làm
 
 ### Q-83 · Lưu ba tham số lương ở đâu?
 
@@ -628,6 +673,7 @@ Các câu dưới đây phát sinh trong lúc code Sprint 1 (ghi trong [báo cá
   - (b) Bảng `SALARY_CONFIG` có **ngày hiệu lực**: sửa tham số không làm đổi bảng lương các tháng trước.
 - **Đề xuất của BA:** (b). Bảng `SALARY` vẫn lưu lại các con số đã dùng khi tính (mục 10.3 của tài liệu yêu cầu).
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-84 · Khoảng cách tối thiểu từ lúc mở lớp tới ngày khai giảng
 
@@ -635,6 +681,7 @@ Các câu dưới đây phát sinh trong lúc code Sprint 1 (ghi trong [báo cá
 - **Đang làm:** chỉ chặn ngày khai giảng nằm trong quá khứ; có thể mở lớp khai giảng ngay ngày mai.
 - **Đề xuất của BA:** ngày khai giảng phải cách ngày mở lớp **ít nhất 7 ngày**, để học viên có thời gian đăng ký trước khi hệ thống chốt sĩ số (G-5).
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-85 · Có cho mở lớp khi môn học còn ở trạng thái Nháp không?
 
@@ -642,6 +689,7 @@ Các câu dưới đây phát sinh trong lúc code Sprint 1 (ghi trong [báo cá
 - **Đang làm:** cho phép (chỉ chặn môn Ngừng); lớp của môn nháp không hiện ở trang công khai.
 - **Đề xuất của BA:** giữ như đang làm, để Admin chuẩn bị lớp trước khi công bố môn.
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-86 · Xoá chương, bài học đã có học viên học
 
@@ -652,6 +700,7 @@ Các câu dưới đây phát sinh trong lúc code Sprint 1 (ghi trong [báo cá
   - (b) Thêm cột trạng thái cho `SECTION` và `LESSON` để **ẩn** thay cho xoá (đổi ERD).
 - **Đề xuất của BA:** (b) nếu PO đồng ý đổi ERD ở Q-40; nếu không thì (a).
 - **Trả lời của PO:**
+  - Giải thích rõ hơn, tại sao lại xoá chương, bài học ?
 
 ### Q-87 · Bản giao diện nào là chuẩn?
 
@@ -665,6 +714,7 @@ Các câu dưới đây phát sinh trong lúc code Sprint 1 (ghi trong [báo cá
   - Figma chỉ cập nhật khi còn lượt.
 - **Câu hỏi thêm:** nhóm có cần Figma khớp hoàn toàn với bản HTML để nộp kèm báo cáo không?
 - **Trả lời của PO:**
+  - Theo đề xuất của BA
 
 ### Q-88 · Các mục trên thanh điều hướng trang chủ (theo mẫu Udemy)
 
@@ -680,7 +730,7 @@ Các câu dưới đây phát sinh trong lúc code Sprint 1 (ghi trong [báo cá
 
 - **Lưu ý:** hai mục E-Learning Business và Giảng dạy chỉ là trang thông tin. Tính năng cho doanh nghiệp và tuyển giảng viên trực tuyến đang **ngoài phạm vi** (mục 2.5 của tài liệu yêu cầu).
 - **Đề xuất của BA:** giữ như đang làm.
-- **Trả lời của PO:**
+- **Trả lời của PO:** giữ như đang làm
 
 ### Q-89 · Nút "Dùng thanh toán giả lập" trong khung Đơn hàng
 
@@ -689,7 +739,7 @@ Các câu dưới đây phát sinh trong lúc code Sprint 1 (ghi trong [báo cá
   - (a) Luôn hiện nút phụ.
   - (b) Chỉ hiện khi máy chưa cấu hình khoá Stripe test (TD-02).
 - **Đề xuất của BA:** (b).
-- **Trả lời của PO:**
+- **Trả lời của PO:** theo đề xuất của BA
 
 ### Q-90 · Cột Thao tác và số tiền trong thông báo nợ
 
@@ -698,7 +748,7 @@ Các câu dưới đây phát sinh trong lúc code Sprint 1 (ghi trong [báo cá
   - **Cột Thao tác:** chỉ hiện nút ở **những đơn còn thiếu học phí** (chờ thanh toán hoặc mới đặt cọc); đơn đã trả đủ, đã huỷ, đã hoàn tiền để trống.
   - **Thông báo nợ:** tính **theo từng lớp** (học phí của lớp − tiền cọc của lớp). Ví dụ của PO (đặt cọc 900.000 ₫, còn thiếu 2.600.000 ₫) là số của **cả đơn**, nên bản demo hiện số khác: "Môn Lập trình Python cơ bản mới đặt cọc 500.000 ₫, còn thiếu 1.500.000 ₫ … (3)".
 - **Đề xuất của BA:** giữ như đang làm cho cả hai điểm.
-- **Trả lời của PO:**
+- **Trả lời của PO:** theo đề xuất của BA
 
 ### Việc đang chờ PO (không phải câu hỏi)
 
@@ -711,59 +761,244 @@ Các câu dưới đây phát sinh trong lúc code Sprint 1 (ghi trong [báo cá
 
 ## 11. Bảng tổng hợp để trả lời nhanh (Q-39 → Q-90)
 
-PO có thể trả lời ngắn ngay trong bảng này. Câu cần giải thích dài thì ghi ở dòng **Trả lời của PO** của câu đó.
+Cột cuối ghi tóm tắt câu trả lời của PO (02/12). Câu trả lời đầy đủ nằm ở dòng **Trả lời của PO** của từng câu.
 
 | Mã | Chủ đề | Đề xuất của BA | Trả lời của PO |
 |---|---|---|---|
-| Q-39 | Ưu tiên và lịch | (c) chỉ làm phần Must của yêu cầu mới, giữ hạn 06/12 | |
-| Q-40 | Đổi ERD | Đồng ý thêm bảng khuyến mãi, voucher, chi phí, lịch sử nhập | |
-| Q-41 | "Nhân viên / quản lý" | Nhân viên = Admin, gửi PDF ngoài hệ thống | |
-| Q-42 | Khuyến mãi theo môn hay lớp | Theo môn, áp cho mọi lớp của môn | |
-| Q-43 | Hình thức giảm | % (có mức tối đa) hoặc số tiền | |
-| Q-44 | Một môn một chương trình | Tại một thời điểm, không trùng thời gian | |
-| Q-45 | Chốt giá | Lúc tạo đơn; đơn chưa trả giữ giá 24 giờ | |
-| Q-46 | Tiền cọc khi giảm giá | Giữ nguyên cọc | |
-| Q-47 | Vòng đời chương trình | Admin quản lý; đã bắt đầu thì không đổi mức giảm | |
-| Q-48 | Đếm ngược | Ở thẻ môn, chi tiết môn, giỏ; khách cũng thấy | |
-| Q-49 | Hoàn tiền | Hoàn theo số tiền đã trả sau giảm | |
-| Q-50 | Lương giảng viên | Không ảnh hưởng | |
-| Q-51 | Ba loại ưu đãi | Mã công khai · voucher cá nhân · mã giới thiệu | |
-| Q-52 | Ý nghĩa loại 1 | (a) voucher có danh sách môn được áp dụng | |
-| Q-53 | Cộng dồn và thứ tự | Khuyến mãi → loại 1 → loại 2; tối đa mỗi loại một mã | |
-| Q-54 | Chia voucher loại 2 | Theo tỉ lệ giá, phần lẻ dồn vào lớp cuối | |
-| Q-55 | Thẻ thành viên | Admin tặng voucher thủ công; hạng đơn giản nếu còn thời gian | |
-| Q-56 | Mã giới thiệu | Mỗi bên 100.000 ₫, người giới thiệu nhận khi bạn trả đủ | |
-| Q-57 | Điều kiện voucher | Hạn dùng, đơn tối thiểu, mức tối đa; dùng được khi đặt cọc | |
-| Q-58 | Trả lại voucher | Trả lại khi huỷ đơn chưa trả hoặc lớp bị huỷ | |
-| Q-59 | Ví voucher | Có mục "Ví voucher" cho học viên | |
-| Q-60 | Ai tạo voucher | Admin; voucher giới thiệu do hệ thống tự sinh | |
-| Q-61 | BR-22 | Giữ nguyên | |
-| Q-62 | Tổng chi | Lương đã trả + khoản chi khác; hoàn tiền trừ vào thu | |
-| Q-63 | Ngày tính thu | Ngày thanh toán thành công; lương theo tháng của bảng lương | |
-| Q-64 | Quý, năm | Năm dương lịch | |
-| Q-65 | Đếm học viên theo môn | Học viên khác nhau đã cọc hoặc trả đủ | |
-| Q-66 | Giữ / ngừng môn | Ngưỡng cấu hình được; ngừng = chuyển trạng thái Ngừng, không xoá | |
-| Q-67 | Chỉ số thêm | PO chọn từ danh sách gợi ý | |
-| Q-68 | Biểu đồ | Cột nhóm + đường; cột ngang cho số học viên; xem cả bảng và biểu đồ | |
-| Q-69 | Quyền xem | Mọi Admin | |
-| Q-70 | Sửa thống kê bằng Excel | Thống kê chỉ xuất; nhập Excel cho dữ liệu gốc | |
-| Q-71 | Dữ liệu nhập / xuất | Theo bảng ở Q-71 | |
-| Q-72 | Cách nạp file | Xem trước, áp dụng cả file hoặc không gì cả, không xoá | |
-| Q-73 | Định dạng file | `.xlsx`, `.csv`; tối đa 5 MB / 5.000 dòng | |
-| Q-74 | Lịch sử nhập | Có bảng `IMPORT_LOG` | |
-| Q-75 | PDF | Mọi bảng Admin và thống kê; A4; kèm biểu đồ | |
-| Q-76 | Cách tạo PDF | Server tạo cho thống kê | |
-| Q-77 | Excel kèm biểu đồ | Không | |
-| Q-78 | MVC hay 3 lớp | 3 lớp | |
-| Q-79 | Mức chặt chẽ | Thêm lớp repository, DTO, luật ESLint chặn import sai tầng | |
-| Q-80 | Tái cấu trúc Sprint 1 | Làm ngay trước Sprint 2 | |
-| Q-81 | Tài liệu kiến trúc riêng | PO hỏi giảng viên | |
-| Q-82 | Tiền lưu số nguyên VND | Xác nhận cách đang làm | |
-| Q-83 | Lưu tham số lương | Bảng `SALARY_CONFIG` có ngày hiệu lực | |
-| Q-84 | Khoảng cách tới ngày khai giảng | Ít nhất 7 ngày | |
-| Q-85 | Mở lớp cho môn Nháp | Cho phép, lớp không hiện công khai | |
-| Q-86 | Xoá chương, bài đã có người học | Thêm trạng thái ẩn (nếu đổi ERD), nếu không thì chặn xoá | |
-| Q-87 | Bản giao diện chuẩn | Bản HTML demo | |
-| Q-88 | Các mục thanh điều hướng | Giữ như bản demo | |
-| Q-89 | Nút thanh toán giả lập | Chỉ hiện khi chưa có khoá Stripe | |
-| Q-90 | Cột Thao tác, số tiền thông báo nợ | Giữ như bản demo | |
+| Q-39 | Ưu tiên và lịch | (c) chỉ làm phần Must của yêu cầu mới, giữ hạn 06/12 | (b) Dời hạn sang **07/12**, làm đủ cũ và mới, ưu tiên yêu cầu mới |
+| Q-40 | Đổi ERD | Đồng ý thêm bảng khuyến mãi, voucher, chi phí, lịch sử nhập | Cần giải thích thêm từng bảng → Q-91 |
+| Q-41 | "Nhân viên / quản lý" | Nhân viên = Admin, gửi PDF ngoài hệ thống | Theo đề xuất: ở ngoài hệ thống, không thêm vai trò |
+| Q-42 | Khuyến mãi theo môn hay lớp | Theo môn, áp cho mọi lớp của môn | Theo đề xuất |
+| Q-43 | Hình thức giảm | % (có mức tối đa) hoặc số tiền | Theo đề xuất; giảm số tiền thì quy ra % làm tròn tới hàng đơn vị để hiển thị |
+| Q-44 | Một môn một chương trình | Tại một thời điểm, không trùng thời gian | (a) tại một thời điểm, có bắt đầu, kết thúc, thời gian còn lại |
+| Q-45 | Chốt giá | Lúc tạo đơn; đơn chưa trả giữ giá 24 giờ | Giữ giá khuyến mãi tới khi chương trình hết hạn; chưa trả mà hết hạn thì về giá gốc (không cần mốc 24 giờ) |
+| Q-46 | Tiền cọc khi giảm giá | Giữ nguyên cọc | Chọn đặt cọc thì **không** được khuyến mãi; khuyến mãi chỉ cho đơn trả đủ |
+| Q-47 | Vòng đời chương trình | Admin quản lý; đã bắt đầu thì không đổi mức giảm | Admin quản lý; không giới hạn số suất; PO hỏi "không xoá, chỉ huỷ" → Q-92 |
+| Q-48 | Đếm ngược | Ở thẻ môn, chi tiết môn, giỏ; khách cũng thấy | Hiển thị giống Udemy |
+| Q-49 | Hoàn tiền | Hoàn theo số tiền đã trả sau giảm | *(trống)* → giả định G-6 |
+| Q-50 | Lương giảng viên | Không ảnh hưởng | Đổi công thức lương: hệ số × số giờ dạy × lương theo giờ, giờ dạy theo lịch và chấm công thực tế → Q-95 |
+| Q-51 | Ba loại ưu đãi | Mã công khai · voucher cá nhân · mã giới thiệu | Bỏ mã công khai, thay bằng giảm giá trực tiếp trên môn; voucher cá nhân dùng 1 lần, cho môn hoặc hoá đơn; học viên chọn voucher **hoặc** khuyến mãi → Q-97 |
+| Q-52 | Ý nghĩa loại 1 | (a) voucher có danh sách môn được áp dụng | (a), không giảm chồng |
+| Q-53 | Cộng dồn và thứ tự | Khuyến mãi → loại 1 → loại 2; tối đa mỗi loại một mã | Không cộng dồn → Q-97 |
+| Q-54 | Chia voucher loại 2 | Theo tỉ lệ giá, phần lẻ dồn vào lớp cuối | *(trống)* → giả định G-7 |
+| Q-55 | Thẻ thành viên | Admin tặng voucher thủ công; hạng đơn giản nếu còn thời gian | Theo đề xuất: (a), (b) nếu còn thời gian |
+| Q-56 | Mã giới thiệu | Mỗi bên 100.000 ₫, người giới thiệu nhận khi bạn trả đủ | Theo đề xuất |
+| Q-57 | Điều kiện voucher | Hạn dùng, đơn tối thiểu, mức tối đa; dùng được khi đặt cọc | Voucher **không** dùng cho đơn đặt cọc |
+| Q-58 | Trả lại voucher | Trả lại khi huỷ đơn chưa trả hoặc lớp bị huỷ | Theo đề xuất |
+| Q-59 | Ví voucher | Có mục "Ví voucher" cho học viên | Theo đề xuất |
+| Q-60 | Ai tạo voucher | Admin; voucher giới thiệu do hệ thống tự sinh | Theo đề xuất |
+| Q-61 | BR-22 | Giữ nguyên | Theo đề xuất |
+| Q-62 | Tổng chi | Lương đã trả + khoản chi khác; hoàn tiền trừ vào thu | Theo đề xuất |
+| Q-63 | Ngày tính thu | Ngày thanh toán thành công; lương theo tháng của bảng lương | Theo đề xuất; tách thu đơn mới trong tháng, thu phần còn lại của đơn cọc tháng trước, tổng thu |
+| Q-64 | Quý, năm | Năm dương lịch | Theo đề xuất; không dùng năm học |
+| Q-65 | Đếm học viên theo môn | Học viên khác nhau đã cọc hoặc trả đủ | Theo đề xuất |
+| Q-66 | Giữ / ngừng môn | Ngưỡng cấu hình được; ngừng = chuyển trạng thái Ngừng, không xoá | Theo đề xuất; môn Ngừng không hiện trên web |
+| Q-67 | Chỉ số thêm | PO chọn từ danh sách gợi ý | Doanh thu thuần, số lớp mở / huỷ, tỉ lệ lấp đầy |
+| Q-68 | Biểu đồ | Cột nhóm + đường; cột ngang cho số học viên; xem cả bảng và biểu đồ | Theo đề xuất |
+| Q-69 | Quyền xem | Mọi Admin | Theo đề xuất |
+| Q-70 | Sửa thống kê bằng Excel | Thống kê chỉ xuất; nhập Excel cho dữ liệu gốc | Muốn tải thống kê về sửa rồi nạp lại, có log → mâu thuẫn với Q-71 → Q-96 |
+| Q-71 | Dữ liệu nhập / xuất | Theo bảng ở Q-71 | Theo đề xuất; dữ liệu chỉ xuất thì được sửa trong file nhưng không nạp lại |
+| Q-72 | Cách nạp file | Xem trước, áp dụng cả file hoặc không gì cả, không xoá | Theo đề xuất |
+| Q-73 | Định dạng file | `.xlsx`, `.csv`; tối đa 5 MB / 5.000 dòng | Theo đề xuất |
+| Q-74 | Lịch sử nhập | Có bảng `IMPORT_LOG` | Theo đề xuất |
+| Q-75 | PDF | Mọi bảng Admin và thống kê; A4; kèm biểu đồ | Theo đề xuất |
+| Q-76 | Cách tạo PDF | Server tạo cho thống kê | Theo đề xuất |
+| Q-77 | Excel kèm biểu đồ | Không | Theo đề xuất, chỉ bảng, không biểu đồ |
+| Q-78 | MVC hay 3 lớp | 3 lớp | 3 lớp, có Tester kiểm tra chặt chẽ |
+| Q-79 | Mức chặt chẽ | Thêm lớp repository, DTO, luật ESLint chặn import sai tầng | Theo đề xuất |
+| Q-80 | Tái cấu trúc Sprint 1 | Làm ngay trước Sprint 2 | Theo đề xuất: tái cấu trúc ngay |
+| Q-81 | Tài liệu kiến trúc riêng | PO hỏi giảng viên | PO hỏi có ảnh hưởng không, đổi tên lúc cuối được không → Q-93 |
+| Q-82 | Tiền lưu số nguyên VND | Xác nhận cách đang làm | Giữ cách đang làm |
+| Q-83 | Lưu tham số lương | Bảng `SALARY_CONFIG` có ngày hiệu lực | Theo đề xuất (công thức lương đổi → Q-95) |
+| Q-84 | Khoảng cách tới ngày khai giảng | Ít nhất 7 ngày | Theo đề xuất: ít nhất 7 ngày |
+| Q-85 | Mở lớp cho môn Nháp | Cho phép, lớp không hiện công khai | Theo đề xuất |
+| Q-86 | Xoá chương, bài đã có người học | Thêm trạng thái ẩn (nếu đổi ERD), nếu không thì chặn xoá | PO hỏi vì sao lại xoá chương, bài → Q-94 |
+| Q-87 | Bản giao diện chuẩn | Bản HTML demo | Theo đề xuất |
+| Q-88 | Các mục thanh điều hướng | Giữ như bản demo | Giữ như đang làm |
+| Q-89 | Nút thanh toán giả lập | Chỉ hiện khi chưa có khoá Stripe | Theo đề xuất |
+| Q-90 | Cột Thao tác, số tiền thông báo nợ | Giữ như bản demo | Theo đề xuất |
+
+---
+
+## 12. Đợt 4 — giải thích và câu hỏi tiếp theo (Q-91 → Q-98)
+
+Các câu dưới đây phát sinh từ câu trả lời ngày 01 – 02/12: PO hỏi lại (Q-91 → Q-94), hoặc câu trả lời mở ra yêu cầu mới cần làm rõ (Q-95 → Q-98). Trong lúc chờ, team làm các phần **không phụ thuộc** vào những câu này: Sprint 2 (kiến trúc 3 lớp, Q-78 → Q-80) và phần đăng ký, thanh toán của Sprint 3 (giá gốc).
+
+**Hạn trả lời đề xuất: hết ngày 03/12.** Hạn nộp là 07/12 nên câu nào còn trống sau 03/12, team làm theo đề xuất của BA và ghi thành giả định — **trừ Q-91 (đổi ERD)**, vì theo ràng buộc C-7 đổi sơ đồ CSDL phải được PO đồng ý rõ ràng.
+
+### Q-91 · Giải thích các bảng mới của ERD v1.2 (trả lời câu hỏi của PO ở Q-40)
+
+Danh sách đã sửa theo câu trả lời của PO: bỏ `MEMBERSHIP_TIER` (Q-55 chọn không làm tích điểm), bỏ phần "mã công khai" (Q-51). Các bảng mới và quan hệ với bảng cũ:
+
+```mermaid
+erDiagram
+    ADMIN ||--o{ PROMOTION : "tạo"
+    PROMOTION ||--|{ PROMOTION_COURSE : "gồm"
+    COURSE ||--o{ PROMOTION_COURSE : "tham gia"
+    ADMIN ||--o{ VOUCHER : "tạo"
+    VOUCHER ||--o{ VOUCHER_COURSE : "áp dụng cho"
+    COURSE ||--o{ VOUCHER_COURSE : "được giảm bởi"
+    VOUCHER ||--o{ STUDENT_VOUCHER : "được tặng thành"
+    STUDENT ||--o{ STUDENT_VOUCHER : "có trong ví"
+    ENROLLMENT |o--o| STUDENT_VOUCHER : "dùng"
+    PROMOTION |o--o{ STUDENT_COURSES_DETAIL : "giảm giá cho"
+    STUDENT ||--o{ REFERRAL : "giới thiệu"
+    STUDENT ||--o| REFERRAL : "được giới thiệu"
+    ADMIN ||--o{ EXPENSE : "nhập"
+    ADMIN ||--o{ IMPORT_LOG : "nạp file"
+```
+
+| Bảng | Dùng để làm gì | Cột chính | Quan hệ | Ràng buộc |
+|---|---|---|---|---|
+| `PROMOTION` | Một **chương trình khuyến mãi**, ví dụ "Khai giảng tháng 12 — giảm 20%" | `promotion_id`; `admin_id` (người tạo); `name`, `description`; `discount_type` (`PERCENT` / `AMOUNT`), `discount_value`, `max_discount` (chỉ cho %); `start_at`, `end_at`; `status` (`DRAFT` / `PUBLISHED` / `CANCELLED`); `created_at` | Một Admin tạo nhiều chương trình; một chương trình gồm nhiều môn (qua `PROMOTION_COURSE`) | `start_at < end_at`; % từ 1 tới 100; số tiền > 0. "Sắp diễn ra / Đang diễn ra / Đã kết thúc" **không lưu** mà tính từ `start_at`, `end_at` so với giờ server, nên không bao giờ lệch |
+| `PROMOTION_COURSE` | Ghi **môn nào thuộc chương trình nào** | `promotion_id` + `course_id` (khoá chính kép) | Nối `PROMOTION` với `COURSE` (quan hệ nhiều – nhiều): một chương trình có nhiều môn; một môn tham gia nhiều chương trình ở **các thời điểm khác nhau** | Cùng một môn, hai chương trình chưa huỷ **không được trùng thời gian** (Q-44). Hệ thống kiểm tra khi Admin thêm môn và báo tên chương trình đang trùng |
+| `VOUCHER` | **Mẫu voucher**: mức giảm, hạn dùng, điều kiện. Admin tạo; hệ thống tự tạo cho thưởng giới thiệu | `voucher_id`; `admin_id` (trống nếu hệ thống tạo); `code` (mã dễ đọc, duy nhất); `name`; `scope` (`COURSE` = voucher môn / `ORDER` = voucher hoá đơn); `discount_type`, `discount_value`, `max_discount`; `min_order_value` (chỉ voucher hoá đơn); `valid_from`, `valid_to`; `source` (`MANUAL` / `REFERRAL`); `status` (`ACTIVE` / `CANCELLED`) | Một mẫu được tặng cho nhiều học viên (qua `STUDENT_VOUCHER`) | `valid_from < valid_to`; voucher môn phải có ít nhất 1 môn trong `VOUCHER_COURSE` |
+| `VOUCHER_COURSE` | **Danh sách môn** được giảm của voucher môn (Q-52 chọn (a)) | `voucher_id` + `course_id` (khoá chính kép) | Nối `VOUCHER` với `COURSE` (nhiều – nhiều) | Chỉ có dòng khi `scope = COURSE` |
+| `STUDENT_VOUCHER` | **Ví voucher** của học viên: mỗi dòng là một voucher đã tặng cho một học viên, dùng một lần (Q-51, Q-59) | `student_voucher_id`; `voucher_id`; `student_id`; `granted_by` (Admin tặng, trống nếu hệ thống tặng); `granted_at`; `status` (`AVAILABLE` / `USED`); `used_enrollment_id`, `used_at` | Một học viên có nhiều voucher; một đơn đăng ký dùng **tối đa một** voucher | Đã dùng (`USED`) thì phải có `used_enrollment_id`; `used_enrollment_id` không trùng (mỗi đơn một voucher). "Hết hạn" tính từ `VOUCHER.valid_to`. Huỷ đơn chưa trả hoặc lớp bị huỷ thì trả về `AVAILABLE` nếu còn hạn (Q-58) |
+| `REFERRAL` | Ghi **ai giới thiệu ai** để tặng voucher thưởng (Q-56) | `referral_id`; `referrer_id` (người giới thiệu); `referred_id` (người được giới thiệu); `created_at`; `rewarded_at` (lúc người giới thiệu nhận thưởng) | Hai khoá ngoại cùng trỏ tới `STUDENT`. Thêm cột `STUDENT.referral_code` (mã giới thiệu riêng của mỗi học viên) | `referred_id` không trùng (một người chỉ được giới thiệu một lần); người giới thiệu khác người được giới thiệu; tối đa 10 lượt thưởng mỗi người giới thiệu |
+| `EXPENSE` | **Khoản chi khác** ngoài lương: mặt bằng, quảng cáo, phần mềm… (Q-62) | `expense_id`; `admin_id` (người nhập); `expense_date`; `category`; `amount`; `note`; `status` (`ACTIVE` / `VOID`); `created_at` | Một Admin nhập nhiều khoản chi | `amount > 0`. Nhập sai thì chuyển `VOID` (huỷ), không xoá (BR-19) |
+| `IMPORT_LOG` | **Lịch sử nạp file Excel** (Q-74) và nhật ký từng thay đổi do file gây ra (ý của PO ở Q-70) | `import_id`; `admin_id`; `data_type`; `file_name`; `row_count`, `rows_added`, `rows_updated`; `status` (`SUCCEEDED` / `FAILED`); `errors` (lỗi theo dòng); `changes` (giá trị **trước / sau** của từng ô bị sửa); `created_at` | Một Admin có nhiều lần nạp | Nạp thất bại vẫn lưu log để biết lỗi |
+| `SALARY_CONFIG` | **Tham số lương có ngày hiệu lực** (Q-83): sửa tham số không làm đổi bảng lương các tháng trước | `config_id`; `effective_from`; các tham số; `admin_id`; `created_at` | Độc lập; bảng lương lấy cấu hình có `effective_from` gần nhất trước tháng tính | Cột cụ thể **chờ Q-95** |
+
+**Cột thêm vào bảng cũ:**
+
+| Bảng | Cột thêm | Vì sao |
+|---|---|---|
+| `ENROLLMENT` | `payment_plan` (`DEPOSIT` / `FULL`, chọn khi tạo đơn); `original_total` (tổng giá gốc); `discount_total` (tổng giảm). Cột `tuition` có sẵn = số phải trả sau giảm | Q-46, Q-57: chỉ đơn trả đủ mới được giảm, nên phải biết đơn chọn cách trả nào |
+| `STUDENT COURSES DETAIL` | `discount_amount`; `discount_source` (`NONE` / `PROMOTION` / `VOUCHER`); `promotion_id` (chương trình đã dùng, có thể trống); `final_fee` (phải trả cho lớp). Cột `tuition_fee` có sẵn giữ nguyên nghĩa: giá gốc của lớp lúc đăng ký | Hoàn đúng số đã trả khi chỉ một lớp bị huỷ (G-4, G-6); tính doanh thu thuần theo môn (Q-67); hiện từng dòng giảm trên hoá đơn (Q-59) |
+| `STUDENT` | `referral_code` (duy nhất) | Q-56 |
+
+**Giá tại lúc thanh toán (Q-45):** đơn chưa thanh toán thì các cột giảm giá ở trên chỉ là **tạm tính**. Lúc học viên bấm thanh toán, hệ thống tính lại trong cùng transaction: khuyến mãi còn hiệu lực thì giữ giá giảm, hết hạn hoặc đã huỷ thì về giá gốc và báo cho học viên số tiền mới trước khi trả.
+
+**Chưa nằm trong danh sách trên:** bảng lịch học và chấm công (chờ Q-95); cột trạng thái ẩn của `SECTION`, `LESSON` (chờ Q-94).
+
+- **Câu hỏi:** PO đồng ý thêm 9 bảng và các cột trên vào ERD v1.2 không? Claude Code sẽ sửa cùng lúc `So_do_CSDL.drawio`, từ điển dữ liệu, `schema.prisma` và migration; **PO đóng file draw.io trước khi sửa** và mở lại sau.
+- **Đề xuất của BA:** đồng ý.
+- **Trả lời của PO:**
+
+### Q-92 · "Khi chương trình đã có đơn dùng: không xoá, chỉ huỷ" nghĩa là gì? (PO hỏi ở Q-47)
+
+- **Xoá** là mất hẳn dòng dữ liệu khỏi CSDL. **Huỷ** là giữ dòng đó lại và đổi trạng thái thành "Đã huỷ": chương trình không còn áp dụng nữa nhưng vẫn xem được trong lịch sử.
+- **Ví dụ:** chương trình "Khai giảng tháng 12" giảm 20% môn Python. Học viên A đã trả đủ 1.600.000 ₫ thay vì 2.000.000 ₫. Nếu Admin **xoá** chương trình:
+  - hoá đơn của A vẫn ghi "giảm 400.000 ₫" nhưng không còn biết giảm từ chương trình nào;
+  - thống kê doanh thu theo môn và đối chiếu giao dịch không giải thích được khoản giảm;
+  - nếu lớp của A sau đó bị huỷ vì không đủ sĩ số, hệ thống cần biết A đã thực trả bao nhiêu để hoàn (G-6).
+- Nếu Admin **huỷ**: đơn mới không còn được giảm ngay lập tức; đơn chưa thanh toán trở về giá gốc khi thanh toán (Q-45); đơn đã trả vẫn giữ nguyên dòng giảm và tên chương trình.
+- **Đề xuất của BA:**
+  - Chương trình **chưa có đơn nào dùng** (kể cả bản nháp): được xoá hẳn.
+  - Chương trình **đã có đơn dùng**: không có nút xoá, chỉ có nút "Huỷ chương trình" (khi chưa bắt đầu) hoặc "Kết thúc sớm" (khi đang diễn ra).
+  - Đây cũng là cách đang áp dụng cho môn học, lớp và câu hỏi (BR-19).
+- **Trả lời của PO:**
+
+### Q-93 · Đặt tên theo MVC có ảnh hưởng không, đổi lúc cuối được không? (PO hỏi ở Q-81)
+
+- **Có ảnh hưởng tới chức năng không:** không. Tên thư mục chỉ là cách sắp xếp mã nguồn; hệ thống chạy như nhau.
+- **Đổi tên lúc cuối được không:** làm được về kỹ thuật nhưng BA **không khuyên** vì:
+  1. phải sửa hàng trăm dòng `import` cùng lúc ngay trước hạn nộp, không còn thời gian chạy lại đủ test;
+  2. Next.js bắt buộc thư mục trang là `src/app/`, không đổi thành `views/` được, nên đổi tên cũng không thành MVC "đúng nghĩa";
+  3. PO đã chọn kiến trúc 3 lớp (Q-78); đặt tên MVC sẽ mâu thuẫn với tài liệu kiến trúc.
+- **Cách làm đề xuất:** giữ tên theo 3 lớp. `architecture.md` có sơ đồ gói, sơ đồ tuần tự đi qua 3 lớp và **bảng đối chiếu 3 lớp ↔ MVC** (lớp trình bày ≈ View + Controller; lớp nghiệp vụ và lớp dữ liệu ≈ Model). Nếu giảng viên hướng dẫn hỏi theo MVC, nhóm trình bày bằng bảng đối chiếu, không phải đổi mã.
+- **Câu hỏi còn lại:** PO hỏi giảng viên hướng dẫn xem có yêu cầu tài liệu riêng không (sơ đồ lớp, tên thư mục…). Chưa hỏi được thì team làm theo cách trên.
+- **Trả lời của PO:**
+
+### Q-94 · Vì sao lại cần xoá chương, bài học? (PO hỏi ở Q-86)
+
+- **Chức năng xoá có từ đâu:** FR-2.2 và FR-2.3 trong tài liệu yêu cầu cho Admin xoá chương và bài học, để sửa sai khi đang **soạn** môn học: tạo nhầm chương, bài bị trùng, gộp hai bài thành một. Sprint 1 đã làm chức năng này.
+- **Vấn đề chỉ xảy ra khi** môn đã có lớp và **học viên đã học** bài đó:
+  - xoá bài thì mất dòng "đã hoàn thành" (`LESSON_PROGRESS`) của học viên; tiến độ % bị tính lại, bài đã học biến mất khỏi lịch sử;
+  - xoá chương thì quiz của chương trong các lớp cũng mất theo, điểm quá trình (trung bình điểm quiz) bị đổi.
+- **Lựa chọn:**
+  - (a) **Chặn xoá** chương / bài đã có học viên học hoặc chương đã có quiz; hệ thống báo lý do. Chương / bài chưa ai học vẫn xoá được. Không đổi ERD.
+  - (b) Thêm trạng thái **ẩn** cho chương và bài học (đổi ERD): học viên mới không thấy, học viên cũ vẫn thấy trong lịch sử.
+  - (c) Bỏ hẳn chức năng xoá, chỉ cho sửa.
+- **Đề xuất của BA:** (a). Đơn giản, không đổi ERD, vẫn sửa sai được khi đang soạn.
+- **Trả lời của PO:**
+
+### Q-95 · Công thức lương mới theo giờ dạy và chấm công (phát sinh từ Q-50)
+
+- **PO trả lời ở Q-50:** lương = hệ số lương × số giờ dạy × lương theo giờ; số giờ dạy tính theo lịch dạy của lớp được phân công và thời điểm chấm công (điểm danh) thực tế của giảng viên.
+- **Ảnh hưởng:**
+  - Thay công thức Q-31 đã chốt ngày 13/11 (lương cơ bản + phụ cấp lớp + đơn giá học viên).
+  - Mục 2.5 của tài liệu yêu cầu đang ghi "**chấm công**, hợp đồng, thuế thu nhập của giảng viên" là **ngoài phạm vi**; nay chấm công được đưa vào phạm vi.
+  - ERD chưa có **lịch học** (lớp chỉ có ngày khai giảng và ngày kết thúc) và chưa có **chấm công** → cần thêm bảng (khoảng 13 – 18 SP, thay cho 5 SP của US-45 cũ).
+- **Đề xuất của BA:**
+  1. **Lịch học của lớp:** khi mở lớp, Admin nhập các buổi trong tuần, ví dụ "Thứ 2 và Thứ 4, 18:00 – 20:00". Hệ thống sinh danh sách **buổi học** (bảng `CLASS_SESSION`: ngày, giờ bắt đầu, giờ kết thúc) từ ngày khai giảng tới ngày kết thúc. Admin sửa được từng buổi (dời buổi, nghỉ lễ).
+  2. **Chấm công:** giảng viên bấm "Vào ca" từ 15 phút trước giờ bắt đầu tới hết giờ học, và "Ra ca" khi dạy xong. Giờ lấy theo server (BR-25). Lưu ở `CLASS_SESSION` (cột `check_in_at`, `check_out_at`).
+  3. **Số phút dạy của một buổi** = phần giao nhau giữa [giờ vào, giờ ra] và [giờ bắt đầu, giờ kết thúc] theo lịch. Ví dụ: lịch 18:00 – 20:00, vào 18:10, ra 20:05 → 110 phút. Không chấm công → 0 phút.
+  4. **Lương theo giờ:** một mức chung cho trung tâm, lưu ở `SALARY_CONFIG` có ngày hiệu lực (Q-83). Khác biệt giữa các giảng viên thể hiện qua **hệ số lương** đã có.
+  5. **Lương tháng** = hệ số × (tổng phút dạy trong tháng ÷ 60) × lương theo giờ, làm tròn xuống tới đồng. `SALARY` lưu lại hệ số, tổng giờ dạy và lương theo giờ đã dùng; bỏ hai cột `class_count`, `student_count`.
+  6. **Admin sửa chấm công** khi giảng viên quên bấm: bắt buộc ghi lý do; lưu người sửa và thời điểm sửa.
+- **Câu hỏi cho PO:**
+  - (a) Lương theo giờ là **một mức chung** cho cả trung tâm (đề xuất), hay **mỗi giảng viên một mức**?
+  - (b) Ai chấm công: **giảng viên tự bấm** trên hệ thống (đề xuất), hay Admin nhập?
+  - (c) Đi muộn, về sớm: tính **theo phút thực tế** trong khung giờ của lịch (đề xuất), hay có chấm công là tính đủ buổi? Quên bấm "Ra ca" thì sao? Đề xuất: tạm tính tới giờ kết thúc theo lịch và đánh dấu để Admin xem lại.
+  - (d) Dạy quá giờ kết thúc theo lịch có được tính thêm không? Đề xuất: **không**.
+  - (e) Có cần chức năng **dạy thay** một buổi (giảng viên khác dạy, người đó được tính giờ) không? Đề xuất: **không** trong giai đoạn này.
+  - (f) Có cần **điểm danh học viên** không? Đề xuất: **không**, chỉ chấm công giảng viên.
+- **Trả lời của PO:**
+
+### Q-96 · Sửa số liệu thống kê bằng Excel rồi nạp lại (Q-70 và Q-71 đang mâu thuẫn)
+
+- **Ở Q-70**, PO muốn người quản lý tải thống kê về Excel, sửa, nạp lại; hệ thống ghi log và **tự cập nhật dữ liệu gốc** theo file.
+- **Ở Q-71**, PO đồng ý bảng đề xuất, trong đó "Các bảng thống kê" chỉ **xuất**; dữ liệu chỉ xuất thì được sửa trong file nhưng **không nạp lại** lên hệ thống.
+- **Vì sao không làm được đúng như Q-70:** một con số thống kê là **tổng của nhiều dòng gốc**. Ví dụ "Thu quý IV = 120.000.000 ₫" là tổng của 85 giao dịch thanh toán. Nếu người dùng sửa thành 125.000.000 ₫ rồi nạp lại, hệ thống không biết 5.000.000 ₫ chênh lệch là của giao dịch nào, học viên nào, nên **không thể suy ngược ra dữ liệu gốc**. Còn nếu chỉ ghi đè con số tổng, thống kê sẽ lệch với lịch sử thanh toán và mất khả năng đối chiếu.
+- **Lựa chọn:**
+  - (a) Làm theo Q-71: thống kê chỉ xuất (Excel, PDF). Muốn số liệu thay đổi thì nạp Excel cho **dữ liệu gốc được phép** (khoản chi khác, môn học, lớp, voucher…); mỗi lần nạp lưu log chi tiết giá trị trước / sau (`IMPORT_LOG`); thống kê tự tính lại.
+  - (b) Cho nạp lại file thống kê nhưng chỉ ghi nhận thành **khoản điều chỉnh**: lưu chênh lệch, lý do, người sửa; màn thống kê hiện song song "số hệ thống tính" và "số sau điều chỉnh"; dữ liệu gốc không đổi. Cần thêm bảng `STAT_ADJUSTMENT` (khoảng 5 SP).
+- **Đề xuất của BA:** (a).
+- **Câu hỏi thêm:** "người quản lý trung tâm (khác người quản lý hệ thống)" ở Q-70 có phải cũng là **một tài khoản Admin** như đã chốt ở Q-41 không? Đề xuất: **đúng**, không thêm vai trò mới.
+- **Trả lời của PO:**
+
+### Q-97 · Không cộng dồn giảm giá — xác nhận cách tính (Q-51 → Q-53)
+
+BA hiểu câu trả lời của PO như sau. PO xác nhận hoặc sửa từng ý:
+
+1. **Bỏ mã giảm giá công khai** (loại gõ mã). "Giảm giá trực tiếp trên môn học được chỉ định" chính là **chương trình khuyến mãi theo môn** (Q-42 → Q-48). Vậy chỉ còn hai loại ưu đãi: **khuyến mãi theo môn** (tự áp dụng) và **voucher cá nhân** trong ví (Admin tặng hoặc thưởng giới thiệu).
+2. Voucher cá nhân có hai loại: **voucher môn** (giảm cho các môn Admin chọn) và **voucher hoá đơn** (giảm trên tổng đơn). Mỗi voucher dùng **một lần**.
+3. Mỗi đơn dùng **tối đa một voucher**.
+4. **Không cộng dồn:**
+   - Dùng voucher hoá đơn → **mọi** khuyến mãi theo môn trong đơn bị bỏ; đơn tính theo giá gốc rồi trừ voucher.
+   - Dùng voucher môn → các lớp thuộc môn trong voucher được giảm theo voucher và **bỏ khuyến mãi của chính các lớp đó**; các lớp **khác** trong đơn vẫn giữ khuyến mãi của mình.
+   - Không dùng voucher → lớp nào có khuyến mãi thì được giảm theo khuyến mãi.
+5. Khi học viên chọn voucher, giỏ đăng ký hiện **hai tổng tiền để so sánh** (dùng khuyến mãi / dùng voucher); học viên tự chọn, hệ thống không chọn hộ.
+6. Chỉ đơn **trả đủ** mới được giảm (Q-46, Q-57). Học viên chuyển sang đặt cọc thì giỏ về giá gốc và voucher được bỏ chọn.
+
+- **Ví dụ:** giỏ có PY-01 (2.000.000 ₫, môn Python đang giảm 20%) và DB-B03 (1.500.000 ₫, môn CSDL đang giảm 10%). Học viên có voucher môn giảm 25% cho môn Python.
+
+| Cách | PY-01 | DB-B03 | Tổng |
+|---|---|---|---|
+| Không dùng voucher | 1.600.000 (khuyến mãi 20%) | 1.350.000 (khuyến mãi 10%) | **2.950.000 ₫** |
+| Dùng voucher môn Python | 1.500.000 (voucher 25%, bỏ khuyến mãi) | 1.350.000 (giữ khuyến mãi) | **2.850.000 ₫** |
+| Dùng voucher hoá đơn giảm 300.000 ₫ | 2.000.000 | 1.500.000 | 3.500.000 − 300.000 = **3.200.000 ₫** |
+
+- **Câu hỏi:** ý 4 có đúng ý PO không, hay dùng **bất kỳ voucher nào** thì bỏ **toàn bộ** khuyến mãi trong đơn? Đề xuất: như ý 4.
+- **Trả lời của PO:**
+
+### Q-98 · Tách thu theo tháng (Q-63) — xác nhận cách chia cột
+
+- **PO trả lời ở Q-63:** tách ra phần thu thực tế trong tháng, phần thanh toán cọc của những tháng trước và tổng thu trong tháng.
+- **BA hiểu và đề xuất bảng thu theo tháng như sau:**
+
+| Cột | Gồm những khoản | Ví dụ tháng 12 |
+|---|---|---|
+| Thu từ đơn mới | Tiền cọc và tiền trả đủ của các đơn **tạo trong tháng** (kể cả trả nốt trong cùng tháng) | 40.000.000 ₫ |
+| Thu phần còn lại của đơn cũ | Tiền trả nốt (`REMAINDER`) của các đơn đã cọc ở **các tháng trước** | 12.500.000 ₫ |
+| Hoàn tiền | Tiền hoàn trong tháng (ghi số âm) | −3.000.000 ₫ |
+| **Tổng thu thuần** | Ba cột trên cộng lại | **49.500.000 ₫** |
+
+- Màn theo quý và theo năm cộng dồn các tháng, giữ nguyên các cột trên.
+- **Câu hỏi:** cách chia cột này đúng ý PO chưa? Đề xuất: như trên.
+- **Trả lời của PO:**
+
+### Bảng trả lời nhanh đợt 4
+
+| Mã | Chủ đề | Đề xuất của BA | Trả lời của PO |
+|---|---|---|---|
+| Q-91 | Duyệt ERD v1.2 (9 bảng mới, cột thêm) | Đồng ý | |
+| Q-92 | Xoá / huỷ chương trình khuyến mãi | Chưa có đơn dùng thì xoá được; có rồi thì chỉ huỷ hoặc kết thúc sớm | |
+| Q-93 | Đặt tên MVC | Giữ tên 3 lớp, thêm bảng đối chiếu; PO hỏi giảng viên | |
+| Q-94 | Xoá chương, bài đã có người học | (a) Chặn xoá, không đổi ERD | |
+| Q-95 | Lương theo giờ dạy và chấm công | Lịch học sinh buổi; giảng viên tự chấm công; tính theo phút thực tế; lương giờ chung | |
+| Q-96 | Nạp lại file thống kê | (a) Thống kê chỉ xuất; người quản lý = Admin | |
+| Q-97 | Không cộng dồn | Tối đa 1 voucher / đơn; voucher môn chỉ bỏ khuyến mãi của môn đó | |
+| Q-98 | Chia cột thu theo tháng | Thu đơn mới · thu phần còn lại đơn cũ · hoàn tiền · tổng | |

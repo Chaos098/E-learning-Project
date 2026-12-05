@@ -3,11 +3,11 @@
 | Mục | Nội dung |
 |---|---|
 | Loại tài liệu | Tài liệu yêu cầu người dùng (User Requirements Document) |
-| Phiên bản | **v1.2** — mọi câu hỏi Q-01 → Q-38 và giả định G-1 → G-5 đã được PO chốt |
-| Ngày | 16/11/2026 |
+| Phiên bản | **v1.3** — thêm yêu cầu ngày 30/11 (khuyến mãi, voucher, thống kê, Excel / PDF, kiến trúc 3 lớp) theo câu trả lời Q-39 → Q-90; phần chờ Q-91 → Q-98 được đánh dấu **[Chờ PO]** |
+| Ngày | 02/12/2026 |
 | Chủ sở hữu | Product Owner (trưởng nhóm) |
-| Sơ đồ CSDL | [`So_do_CSDL.drawio`](../So_do_CSDL.drawio) — ERD v1.1, 27 bảng |
-| Tài liệu liên quan | [PLAN.md](../PLAN.md) · [Từ điển dữ liệu](database/data-dictionary.md) · [Wireframe](ui/wireframes.md) |
+| Sơ đồ CSDL | [`So_do_CSDL.drawio`](../So_do_CSDL.drawio) — ERD v1.1, 27 bảng; ERD v1.2 (thêm 9 bảng) chờ PO duyệt ở [Q-91](QA.md#q-91--giải-thích-các-bảng-mới-của-erd-v12-trả-lời-câu-hỏi-của-po-ở-q-40) |
+| Tài liệu liên quan | [PLAN.md](../PLAN.md) · [Tổng hợp câu hỏi](QA.md) · [Cấu trúc hệ thống](architecture.md) · [Từ điển dữ liệu](database/data-dictionary.md) · [Giao diện demo](ui/E-Learning_Demo.html) |
 
 ## Mục lục
 
@@ -53,7 +53,7 @@ Tài liệu gồm: bối cảnh và mục tiêu, yêu cầu của từng nhóm n
 | Mã | Ý nghĩa | Nằm ở |
 |---|---|---|
 | `UR-xx` | Yêu cầu người dùng: nhu cầu cấp cao của một tác nhân | [Mục 4](#4-yêu-cầu-người-dùng) |
-| `E1` → `E10` | Epic: nhóm chức năng lớn | [Mục 6](#6-user-story) |
+| `E1` → `E13` | Epic: nhóm chức năng lớn | [Mục 6](#6-user-story) |
 | `US-xx` | User story kèm tiêu chí chấp nhận | [Mục 6](#6-user-story) |
 | `FR-m.n` | Chức năng hệ thống thứ *n* của phân hệ *m* | [Mục 7](#7-chức-năng-hệ-thống) |
 | `BR-xx` | Quy tắc nghiệp vụ | [Mục 8](#8-quy-tắc-nghiệp-vụ) |
@@ -86,7 +86,8 @@ Mức ưu tiên theo **MoSCoW**: **Must** (bắt buộc), **Should** (nên có),
 | O-2 | Tự động hoá chuỗi đăng ký → thanh toán → mở quyền vào lớp | Học viên thanh toán xong là vào được lớp, không cần ai thao tác thêm (AT-03) |
 | O-3 | Học tập và đánh giá trực tuyến: bài học, quiz theo chương, thi cuối kỳ | Câu trắc nghiệm được chấm ngay khi nộp; điểm và đáp án hiện sau khi công bố (AT-05 → AT-07) |
 | O-4 | Tính lương giảng viên minh bạch theo công thức | Bảng lương hiện đủ các số đã dùng để tính (AT-08) |
-| O-5 | Hoàn thành trong khuôn khổ đồ án | Toàn bộ story **Must** đạt nghiệm thu trước ngày 06/12/2026 |
+| O-6 *(v1.3)* | Thu hút học viên bằng khuyến mãi và voucher; giúp Admin ra quyết định bằng số liệu | Học viên thấy và dùng được ưu đãi (AT-09); Admin xem thống kê, xuất báo cáo, nạp dữ liệu hàng loạt (AT-10, AT-11) |
+| O-5 | Hoàn thành trong khuôn khổ đồ án | Toàn bộ story **Must** đạt nghiệm thu trước ngày 07/12/2026 (dời từ 06/12 theo Q-39) |
 
 ### 2.3 Ý tưởng cốt lõi
 
@@ -95,7 +96,9 @@ Mức ưu tiên theo **MoSCoW**: **Must** (bắt buộc), **Should** (nên có),
 3. Học viên **đăng ký theo lớp**; một lần đăng ký (đơn đăng ký) có thể gồm nhiều lớp. Đã cọc hoặc trả đủ thì được mở quyền vào lớp; phải trả đủ mới được thi cuối kỳ.
 4. Mỗi chương có **1 quiz** trong mỗi lớp (bài tập về nhà dạng trắc nghiệm hoặc nộp file, do giảng viên đứng lớp soạn); mỗi lớp có **1 đề thi cuối kỳ**.
 5. Câu trắc nghiệm hệ thống tự chấm; câu tự luận giảng viên chấm; học viên xem đáp án và điểm sau khi giảng viên công bố.
-6. Admin tính lương giảng viên dựa trên hệ số lương, số lớp dạy và số học viên mỗi lớp.
+6. Admin tính lương giảng viên theo hệ số lương, số giờ dạy thực tế và lương theo giờ (v1.3, Q-50).
+7. Môn học có thể được **khuyến mãi** trong một khoảng thời gian; học viên có **voucher** trong ví; hai loại ưu đãi **không cộng dồn** và chỉ dùng cho đơn trả đủ (v1.3).
+8. Admin xem **thống kê** thu chi và theo môn, xuất **Excel / PDF**, nạp Excel để sửa dữ liệu hàng loạt (v1.3).
 
 ### 2.4 Các bên liên quan và tác nhân
 
@@ -119,7 +122,7 @@ Ngoài ra, **hệ thống** tự thực hiện một số việc không cần ng
 
 ### 2.5 Phạm vi
 
-**Trong phạm vi** — 10 nhóm chức năng (epic):
+**Trong phạm vi** — 13 nhóm chức năng (epic); E11 → E13 thêm ở v1.3:
 
 | Epic | Nhóm chức năng | Nội dung chính |
 |---|---|---|
@@ -133,6 +136,9 @@ Ngoài ra, **hệ thống** tự thực hiện một số việc không cần ng
 | E8 | Làm bài & chấm điểm | Thi trực tuyến, tự chấm trắc nghiệm, giảng viên chấm tự luận, công bố điểm |
 | E9 | Quiz theo chương | Quiz trắc nghiệm hoặc nộp file cho từng chương của từng lớp |
 | E10 | Lương & thống kê | Tính lương giảng viên theo tháng, bảng tổng quan |
+| E11 | Khuyến mãi & voucher | Chương trình khuyến mãi theo môn, voucher cá nhân (môn / hoá đơn), ví voucher, mã giới thiệu |
+| E12 | Thống kê & báo cáo | Thu, chi, lợi nhuận theo tháng, quý, năm; số liệu theo môn; khoản chi khác; bảng và biểu đồ |
+| E13 | Nhập xuất dữ liệu | Xuất Excel và PDF; nạp Excel để thêm / sửa dữ liệu gốc; lịch sử nạp file |
 
 **Ngoài phạm vi giai đoạn này:**
 
@@ -147,7 +153,11 @@ Ngoài ra, **hệ thống** tự thực hiện một số việc không cần ng
 - Đánh giá / xếp hạng môn học, cấp chứng chỉ
 - Tự lưu trữ và phát video (bài học dùng link YouTube / Google Drive)
 - Ứng dụng di động, học trực tiếp (livestream)
-- Chấm công, hợp đồng, thuế thu nhập của giảng viên
+- Hợp đồng, thuế thu nhập của giảng viên. **Chấm công** giảng viên được đưa vào phạm vi theo Q-50, cách làm **[Chờ PO]** ở Q-95
+- Thẻ thành viên tích điểm, hạng thành viên — Q-55 (Admin tặng voucher thủ công thay thế)
+- Mã giảm giá công khai (ai biết mã cũng dùng được) — Q-51
+- Ghi đè trực tiếp con số thống kê — Q-70, **[Chờ PO]** ở Q-96
+- Vai trò mới "nhân viên", "quản lý trung tâm": người nhận báo cáo ở ngoài hệ thống — Q-41
 
 ### 2.6 Giả định và ràng buộc
 
@@ -155,13 +165,14 @@ Ngoài ra, **hệ thống** tự thực hiện một số việc không cần ng
 
 | Mã | Ràng buộc |
 |---|---|
-| C-1 | Hạn nộp đồ án là **06/12/2026** (Q-30, PO dời từ 01/12 ngày 23/11/2026); sau ngày 04/12 không thêm tính năng |
+| C-1 | Hạn nộp đồ án là **07/12/2026** (Q-39, PO dời từ 06/12 ngày 02/12/2026); làm đủ yêu cầu cũ và mới, ưu tiên yêu cầu mới |
 | C-2 | Nhóm 4 thành viên; Claude Code viết toàn bộ code, nhóm review và chạy thử (Q-25) |
 | C-3 | Công nghệ theo PLAN.md mục 4: Next.js, TypeScript, PostgreSQL, Prisma, Tailwind CSS (Q-24) |
 | C-4 | Sản phẩm chạy trên máy cá nhân bằng Docker Compose; chưa triển khai online |
 | C-5 | Thanh toán chỉ dùng Stripe **chế độ test** hoặc giả lập; không có tiền thật (Q-13) |
 | C-6 | Giao diện và nội dung bằng tiếng Việt; tiền tệ là VND |
-| C-7 | Cấu trúc CSDL theo sơ đồ do PO chốt (ERD v1.1); đổi sơ đồ phải được PO đồng ý |
+| C-7 | Cấu trúc CSDL theo sơ đồ do PO chốt (ERD v1.1); đổi sơ đồ phải được PO đồng ý (ERD v1.2 chờ Q-91) |
+| C-8 | Mã nguồn theo **kiến trúc 3 lớp** (trình bày → nghiệp vụ → truy cập dữ liệu), có kiểm tra tự động việc gọi sai tầng (Q-78 → Q-80, NFR-13) |
 
 **Giả định:**
 
@@ -172,7 +183,7 @@ Ngoài ra, **hệ thống** tự thực hiện một số việc không cần ng
 | A-3 | Tài khoản Admin đầu tiên có sẵn trong dữ liệu khởi tạo; Admin là một vai trò có thể gồm nhiều người (Q-35) |
 | A-4 | Video bài học được lưu ở YouTube hoặc Google Drive, hệ thống chỉ giữ đường dẫn |
 | A-5 | Quy mô đồ án: khoảng 100 học viên cùng làm một đề thi |
-| A-6 | Năm giả định nghiệp vụ G-1 → G-5 đã được PO xác nhận ([Phụ lục A.3](#a3-giả-định)) |
+| A-6 | Năm giả định nghiệp vụ G-1 → G-5 đã được PO xác nhận; G-6, G-7 chờ xác nhận ([Phụ lục A.3](#a3-giả-định)) |
 
 ---
 
@@ -207,6 +218,14 @@ Ngoài ra, **hệ thống** tự thực hiện một số việc không cần ng
 | Báo sai sót quiz | `QUIZ_FEEDBACK` | Giảng viên báo cho Admin một quiz đã khoá có sai sót; Admin điều chỉnh điểm |
 | Điểm quá trình | `middle_exam_point` | Trung bình điểm quiz các chương của lớp |
 | Điểm cuối kỳ | `last_exam_point` | Điểm bài thi cuối kỳ |
+| Chương trình khuyến mãi | `PROMOTION`, `PROMOTION_COURSE` | Giảm giá trực tiếp cho mọi lớp của các môn được chọn, trong một khoảng thời gian; chỉ áp dụng cho đơn trả đủ |
+| Voucher | `VOUCHER`, `VOUCHER_COURSE` | Mẫu ưu đãi do Admin tạo: **voucher môn** (giảm cho các môn được chọn) hoặc **voucher hoá đơn** (giảm trên tổng đơn) |
+| Ví voucher | `STUDENT_VOUCHER` | Các voucher đã tặng cho một học viên; mỗi voucher dùng một lần |
+| Mã giới thiệu | `REFERRAL`, `STUDENT.referral_code` | Mã riêng của mỗi học viên; người mới nhập mã thì cả hai bên được tặng voucher |
+| Khoản chi khác | `EXPENSE` | Khoản chi ngoài lương (mặt bằng, quảng cáo…) do Admin nhập |
+| Thu thuần | — | Tiền thanh toán thành công trừ tiền hoàn trong kỳ |
+| Lịch sử nạp file | `IMPORT_LOG` | Mỗi lần Admin nạp file Excel: ai, lúc nào, dữ liệu gì, thêm / sửa bao nhiêu dòng, giá trị trước và sau |
+| Kiến trúc 3 lớp | — | Lớp trình bày (trang, Server Action) → lớp nghiệp vụ (service) → lớp truy cập dữ liệu (repository); chỉ gọi xuống lớp ngay dưới |
 
 ---
 
@@ -238,6 +257,12 @@ Mỗi yêu cầu người dùng (UR) là một nhu cầu cấp cao của một t
 | UR-20 | Admin | Tính lương giảng viên theo tháng bằng một công thức thống nhất, duyệt và ghi nhận đã trả | Must |
 | UR-21 | Admin | Nắm được tình hình chung của trung tâm qua một bảng tổng quan | Should |
 | UR-22 | Admin | Sửa được điểm khi quiz có sai sót mà không làm thay đổi nội dung quiz đã giao | Should |
+| UR-23 | Khách, Học viên | Thấy rõ môn nào đang khuyến mãi, giá sau giảm và thời gian còn lại của ưu đãi | Must |
+| UR-24 | Học viên | Dùng voucher của mình khi đăng ký, tự chọn giữa voucher và khuyến mãi; xem được ví voucher | Must |
+| UR-25 | Học viên | Giới thiệu bạn bè đăng ký học để nhận voucher | Should |
+| UR-26 | Admin | Tạo và quản lý chương trình khuyến mãi, voucher; tặng voucher cho học viên | Must |
+| UR-27 | Admin | Xem thu, chi, lợi nhuận theo tháng, quý, năm và số liệu theo từng môn, dạng bảng và biểu đồ, để quyết định giữ hay ngừng môn | Must |
+| UR-28 | Admin | Xuất dữ liệu ra Excel, PDF để báo cáo; nạp Excel để thêm, sửa dữ liệu hàng loạt và tra lại lịch sử nạp | Must |
 
 ---
 
@@ -273,6 +298,9 @@ flowchart LR
         U16(["Theo dõi thanh toán, hoàn tiền"])
         U17(["Tính và duyệt lương"])
         U18(["Xử lý báo sai sót quiz"])
+        U19(["Xem giá khuyến mãi, dùng voucher"])
+        U20(["Quản lý khuyến mãi, voucher"])
+        U21(["Xem thống kê, xuất Excel / PDF, nạp Excel"])
     end
 
     K --- U1
@@ -298,6 +326,10 @@ flowchart LR
     AD --- U16
     AD --- U17
     AD --- U18
+    K --- U19
+    HV --- U19
+    AD --- U20
+    AD --- U21
 ```
 
 ### 5.2 Luồng nghiệp vụ chính
@@ -361,7 +393,7 @@ sequenceDiagram
 
 ## 6. User story
 
-Mỗi user story mô tả một nhu cầu theo góc nhìn của tác nhân, kèm tiêu chí chấp nhận dùng để nghiệm thu. Mức ưu tiên theo **MoSCoW**: **Must** (bắt buộc), **Should** (nên có), **Could** (có thì tốt). Các user story được nhóm thành 10 epic E1 → E10.
+Mỗi user story mô tả một nhu cầu theo góc nhìn của tác nhân, kèm tiêu chí chấp nhận dùng để nghiệm thu. Mức ưu tiên theo **MoSCoW**: **Must** (bắt buộc), **Should** (nên có), **Could** (có thì tốt). Các user story được nhóm thành 13 epic E1 → E13. Chữ **[v1.3]** đánh dấu tiêu chí thêm hoặc sửa theo câu trả lời ngày 02/12; **[Chờ PO]** là phần còn chờ câu hỏi đợt 4 (Q-91 → Q-98).
 
 ### E1 — Tài khoản & phân quyền
 *Bảng: `USER`, `ADMIN`, `TEACHER`, `STUDENT`*
@@ -380,7 +412,7 @@ Mỗi user story mô tả một nhu cầu theo góc nhìn của tác nhân, kèm
 
 | Mã | User story | Ưu tiên | Tiêu chí chấp nhận |
 |---|---|---|---|
-| US-07 | Là **Admin**, tôi muốn tạo / sửa / ẩn môn học | Must | Có `course_name`, `description`, `course_status` (`DRAFT` / `PUBLISHED` / `ARCHIVED`), `course_date_created` tự ghi, `course_date_end` (ngày ngừng mở lớp mới); ghi `admin_id` người tạo |
+| US-07 | Là **Admin**, tôi muốn tạo / sửa / ẩn môn học | Must | Có `course_name`, `description`, `course_status` (`DRAFT` / `PUBLISHED` / `ARCHIVED`), `course_date_created` tự ghi, `course_date_end` (ngày ngừng mở lớp mới); ghi `admin_id` người tạo. **[v1.3]** Môn `ARCHIVED` (Ngừng) không hiện ở bất kỳ trang công khai nào và không mở được lớp mới; lịch sử vẫn giữ (Q-66) |
 | US-08 | Là **Admin**, tôi muốn chia môn học thành các chương | Must | Mỗi chương có `section_name`, `description`, `order_no` |
 | US-09 | Là **Admin**, tôi muốn thêm bài học vào chương | Must | Bài học có `title`, `description`, `video_url` (YouTube / Drive), `content` (văn bản), `attachment_url` (file đính kèm), `order_no`; có thể kết hợp nhiều loại nội dung |
 | US-10 | Là **khách / học viên**, tôi muốn xem danh mục môn học và tìm theo tên | Must | Chỉ hiện môn `PUBLISHED`; tìm theo tên; phân trang |
@@ -391,19 +423,19 @@ Mỗi user story mô tả một nhu cầu theo góc nhìn của tác nhân, kèm
 
 | Mã | User story | Ưu tiên | Tiêu chí chấp nhận |
 |---|---|---|---|
-| US-12 | Là **Admin**, tôi muốn mở lớp cho một môn học và phân công giảng viên | Must | Lớp có môn học, giảng viên, `class_name`, `tuition_fee`, `deposit_amount`, `min_students`, `max_students`, `start_date`, `end_date`; trạng thái ban đầu `UPCOMING`; mỗi lớp có đúng 1 giảng viên; hệ thống tự tạo đề thi cuối kỳ ở trạng thái `DISABLED` (US-29) |
+| US-12 | Là **Admin**, tôi muốn mở lớp cho một môn học và phân công giảng viên | Must | Lớp có môn học, giảng viên, `class_name`, `tuition_fee`, `deposit_amount`, `min_students`, `max_students`, `start_date`, `end_date`; trạng thái ban đầu `UPCOMING`; mỗi lớp có đúng 1 giảng viên; hệ thống tự tạo đề thi cuối kỳ ở trạng thái `DISABLED` (US-29). **[v1.3]** Ngày khai giảng phải cách ngày mở lớp **ít nhất 7 ngày** (Q-84); được mở lớp cho môn đang Nháp, lớp đó không hiện công khai tới khi môn được mở (Q-85) |
 | US-13 | Là **giảng viên**, tôi muốn xem các lớp được phân công và học viên trong lớp | Must | Danh sách lớp kèm môn học, thời gian, sĩ số; danh sách học viên kèm trạng thái đăng ký và thanh toán |
 | US-14 | Là **giảng viên**, tôi muốn đề xuất không dạy một lớp được phân | Should | Nhập lý do (bắt buộc); tạo `CLASS_DECLINE_REQUEST` trạng thái `PENDING`; chỉ gửi được khi lớp chưa kết thúc; mỗi lớp chỉ có 1 đề xuất đang chờ |
 | US-15 | Là **Admin**, tôi muốn duyệt hoặc từ chối đề xuất không dạy | Should | Ghi `admin_id`, `reviewed_at`, trạng thái `APPROVED` / `REJECTED`; nếu duyệt thì Admin phải chọn giảng viên khác cho lớp; nếu từ chối thì giảng viên tiếp tục dạy; giảng viên thấy kết quả |
-| US-16 | Là **Admin**, tôi muốn lớp được mở khi đủ sĩ số tối thiểu, bị huỷ và hoàn tiền khi không đủ, và kết thúc lớp | Must | Tới `start_date`, lớp có đủ `min_students` học viên đã cọc hoặc trả đủ thì chuyển `ONGOING`; chưa đủ thì lớp chuyển `CANCELLED` và mỗi học viên được hoàn đúng số tiền đã trả cho lớp đó (cọc hoặc đủ) bằng giao dịch `REFUND`; hết `end_date` thì chuyển `FINISHED`, học viên chỉ xem lại |
+| US-16 | Là **Admin**, tôi muốn lớp được mở khi đủ sĩ số tối thiểu, bị huỷ và hoàn tiền khi không đủ, và kết thúc lớp | Must | Tới `start_date`, lớp có đủ `min_students` học viên đã cọc hoặc trả đủ thì chuyển `ONGOING`; chưa đủ thì lớp chuyển `CANCELLED` và mỗi học viên được hoàn đúng số tiền đã trả cho lớp đó (cọc hoặc đủ) bằng giao dịch `REFUND`; hết `end_date` thì chuyển `FINISHED`, học viên chỉ xem lại. **[v1.3]** Số tiền hoàn là số học viên **thực trả cho lớp đó sau giảm giá** (G-6); voucher đã dùng cho đơn được trả về ví nếu còn hạn (Q-58) |
 
 ### E4 — Đăng ký & thanh toán
 *Bảng: `ENROLLMENT`, `STUDENT COURSES DETAIL`, `STUDY`, `PAYMENT`*
 
 | Mã | User story | Ưu tiên | Tiêu chí chấp nhận |
 |---|---|---|---|
-| US-17 | Là **học viên**, tôi muốn chọn một hoặc nhiều lớp và tạo một đơn đăng ký | Must | Tạo 1 `ENROLLMENT` (`tuition` = tổng học phí, `deposit` = tổng tiền cọc, `status = PENDING_PAYMENT`, `date_course_enroll`); mỗi lớp tạo 1 dòng `STUDENT COURSES DETAIL` (lưu `tuition_fee` của lớp lúc đăng ký, `status = PENDING`); không đăng ký trùng lớp đã đăng ký; chỉ đăng ký lớp `UPCOMING` còn chỗ; học viên còn đơn chưa trả đủ (`DEPOSITED`) thì không tạo được đơn mới, hệ thống thông báo yêu cầu trả phần còn lại trước |
-| US-18 | Là **học viên**, tôi muốn thanh toán đơn đăng ký | Must | Thanh toán qua Stripe chế độ test; khi chạy không có Stripe thì dùng nút "Thanh toán giả lập"; mỗi giao dịch tạo 1 `PAYMENT` (`amount`, `payment_type`, `method`, `transaction_code`, `status`, `paid_at`); chọn trả cọc hoặc trả đủ; đơn đã cọc thì trả tiếp phần còn lại (`REMAINDER`) |
+| US-17 | Là **học viên**, tôi muốn chọn một hoặc nhiều lớp và tạo một đơn đăng ký | Must | Tạo 1 `ENROLLMENT` (`tuition` = tổng học phí, `deposit` = tổng tiền cọc, `status = PENDING_PAYMENT`, `date_course_enroll`); mỗi lớp tạo 1 dòng `STUDENT COURSES DETAIL` (lưu `tuition_fee` của lớp lúc đăng ký, `status = PENDING`); không đăng ký trùng lớp đã đăng ký; chỉ đăng ký lớp `UPCOMING` còn chỗ; học viên còn đơn chưa trả đủ (`DEPOSITED`) thì không tạo được đơn mới, hệ thống thông báo yêu cầu trả phần còn lại trước. **[v1.3]** Khi tạo đơn học viên chọn **trả đủ** hoặc **đặt cọc**; chỉ đơn trả đủ được khuyến mãi và voucher (US-53, US-56); thông báo nợ tính theo từng lớp (Q-90) |
+| US-18 | Là **học viên**, tôi muốn thanh toán đơn đăng ký | Must | Thanh toán qua Stripe chế độ test; khi chạy không có Stripe thì dùng nút "Thanh toán giả lập"; mỗi giao dịch tạo 1 `PAYMENT` (`amount`, `payment_type`, `method`, `transaction_code`, `status`, `paid_at`); chọn trả cọc hoặc trả đủ; đơn đã cọc thì trả tiếp phần còn lại (`REMAINDER`). **[v1.3]** Nút "Thanh toán giả lập" chỉ hiện khi máy chưa cấu hình khoá Stripe test (Q-89); lúc thanh toán, giá khuyến mãi được tính lại theo giờ server (US-53) |
 | US-19 | Là **hệ thống**, tôi muốn kích hoạt đơn sau khi thanh toán thành công | Must | `ENROLLMENT` chuyển `DEPOSITED` hoặc `PAID`; các dòng `STUDENT COURSES DETAIL` chuyển `STUDYING`; thêm `STUDY` (học viên, lớp); từ đó học viên được vào bài học và quiz của lớp; đề thi cuối kỳ chỉ mở cho đơn đã `PAID` |
 | US-20 | Là **học viên**, tôi muốn huỷ đơn khi chưa thanh toán | Should | Chỉ huỷ khi chưa có `PAYMENT` thành công; đơn và các dòng chi tiết chuyển `CANCELLED` |
 | US-21 | Là **học viên**, tôi muốn xem lịch sử đơn đăng ký và thanh toán | Should | Liệt kê đơn, các lớp trong đơn, số tiền đã trả, còn thiếu, trạng thái |
@@ -425,7 +457,7 @@ Mỗi user story mô tả một nhu cầu theo góc nhìn của tác nhân, kèm
 |---|---|---|---|
 | US-26 | Là **giảng viên**, tôi muốn soạn câu hỏi cho môn học mình dạy | Must | Câu hỏi thuộc một môn học (`course_id`), ghi người soạn (`teacher_id`); `question_type` = trắc nghiệm 1 đáp án / tự luận; `description` là nội dung; ẩn được (`status`); chỉ soạn cho môn có lớp mình được phân |
 | US-27 | Là **giảng viên**, tôi muốn nhập phương án và đáp án đúng cho câu trắc nghiệm | Must | Câu trắc nghiệm có tối thiểu 2 phương án và **đúng 1** phương án đúng; câu tự luận không có phương án |
-| US-28 | Là **giảng viên**, tôi muốn nhập hàng loạt câu hỏi từ file Excel/CSV | Could | Có file mẫu; báo lỗi theo từng dòng |
+| US-28 | Là **giảng viên**, tôi muốn nhập hàng loạt câu hỏi từ file Excel/CSV | Could | **[v1.3] Gộp vào US-63** (Q-71): nạp ngân hàng câu hỏi bằng Excel theo cùng quy trình với các dữ liệu khác |
 
 ### E7 — Đề thi cuối kỳ
 *Bảng: `EXAM`, `EXAM_QUESTION`*
@@ -449,7 +481,7 @@ Mỗi user story mô tả một nhu cầu theo góc nhìn của tác nhân, kèm
 | US-37 | Là **giảng viên**, tôi muốn công bố đáp án và điểm | Must | Chỉ công bố khi mọi bài đã `GRADED`; ghi `answers_published_at`; trước đó học viên không xem được điểm và đáp án |
 | US-38 | Là **hệ thống**, tôi muốn ghi điểm cuối kỳ vào hồ sơ học viên | Must | Khi công bố, ghi `last_exam_point` vào `STUDENT COURSES DETAIL` (lấy lần làm có điểm cao nhất nếu làm nhiều lần) |
 | US-39 | Là **giảng viên**, tôi muốn xem bảng điểm của lớp | Should | Điểm quá trình, điểm cuối kỳ; mở được chi tiết bài làm từng học viên |
-| US-40 | Là **giảng viên**, tôi muốn xuất bảng điểm ra Excel | Could | File gồm tên học viên, email, điểm quá trình, điểm cuối kỳ |
+| US-40 | Là **giảng viên**, tôi muốn xuất bảng điểm ra Excel | Could | **[v1.3] Gộp vào US-62** (Q-71): bảng điểm là một trong các bảng xuất Excel |
 
 ### E9 — Quiz theo chương
 *Bảng: `QUIZ`, `QUIZ_QUESTION`, `QUIZ_OPTION`, `QUIZ_RESULT`, `QUIZ_RESULT_DETAIL`, `QUIZ_FEEDBACK`*
@@ -467,19 +499,52 @@ Mỗi user story mô tả một nhu cầu theo góc nhìn của tác nhân, kèm
 
 | Mã | User story | Ưu tiên | Tiêu chí chấp nhận |
 |---|---|---|---|
-| US-45 | Là **Admin**, tôi muốn tính lương tháng cho giảng viên | Must | Lấy `salary_coefficient`, số lớp đang dạy trong tháng, số học viên mỗi lớp; lương = lương cơ bản × `salary_coefficient` + Σ (phụ cấp mỗi lớp + đơn giá mỗi học viên × số học viên) của các lớp đang dạy trong tháng; lương cơ bản, phụ cấp lớp, đơn giá học viên do Admin cấu hình; lưu `SALARY` (giữ lại các số đã dùng để tính) trạng thái `DRAFT` |
+| US-45 | Là **Admin**, tôi muốn tính lương tháng cho giảng viên | Must | **[v1.3] Đổi công thức (Q-50):** lương = `salary_coefficient` × số giờ dạy trong tháng × lương theo giờ; số giờ dạy tính theo lịch dạy của lớp được phân công và thời điểm chấm công thực tế; khuyến mãi không ảnh hưởng lương. Tham số lưu ở `SALARY_CONFIG` có ngày hiệu lực (Q-83). Lưu `SALARY` (giữ lại các số đã dùng để tính) trạng thái `DRAFT`. **[Chờ PO]** lịch học, cách chấm công, lương theo giờ chung hay riêng (Q-95) |
 | US-46 | Là **Admin**, tôi muốn duyệt bảng lương và đánh dấu đã trả | Should | `DRAFT` → `APPROVED` → `PAID`; đã duyệt thì không tính lại |
 | US-47 | Là **giảng viên**, tôi muốn xem bảng lương của mình | Should | Chỉ thấy bảng lương đã duyệt của chính mình, có chi tiết cách tính |
 | US-48 | Là **Admin**, tôi muốn xem bảng tổng quan hệ thống | Should | Số người dùng theo vai trò, số môn học, lớp đang mở, số đơn đăng ký, tổng tiền đã thu, tổng lương tháng |
 | US-49 | Là **giảng viên**, tôi muốn xem bảng tổng quan của mình | Could | Lớp đang dạy, số học viên, bài chờ chấm, quiz và đề thi sắp tới |
 
-**Tổng cộng: 50 user story** (Must: 33 · Should: 13 · Could: 4).
+### E11 — Khuyến mãi & voucher *(v1.3)*
+*Bảng (ERD v1.2, chờ Q-91): `PROMOTION`, `PROMOTION_COURSE`, `VOUCHER`, `VOUCHER_COURSE`, `STUDENT_VOUCHER`, `REFERRAL`*
+
+| Mã | User story | Ưu tiên | Tiêu chí chấp nhận |
+|---|---|---|---|
+| US-51 | Là **Admin**, tôi muốn tạo và quản lý chương trình khuyến mãi theo môn học | Must | Có tên, mô tả, ngày giờ bắt đầu và kết thúc; giảm theo % (có mức tối đa) hoặc số tiền cố định (Q-43); chọn nhiều môn, áp cho mọi lớp đang nhận đăng ký của môn, kể cả lớp mở sau (Q-42); một môn không thuộc hai chương trình trùng thời gian, trùng thì báo tên chương trình đang trùng (Q-44); không giới hạn số suất (Q-47); trạng thái Nháp / Sắp diễn ra / Đang diễn ra / Đã kết thúc / Đã huỷ, ba trạng thái giữa tính theo giờ server; đã bắt đầu thì không sửa mức giảm, chỉ kết thúc sớm hoặc thêm môn. **[Chờ PO]** xoá hay chỉ huỷ khi đã có đơn dùng (Q-92) |
+| US-52 | Là **khách / học viên**, tôi muốn thấy môn đang khuyến mãi theo kiểu Udemy | Must | Ở thẻ môn (trang chủ, danh mục), trang chi tiết môn và giỏ đăng ký: giá gốc gạch ngang, giá sau giảm, nhãn "−20%" (giảm số tiền thì quy ra % làm tròn tới hàng đơn vị, Q-43), dòng đếm ngược "Còn 2 ngày 04:12:09 với giá này"; còn dưới 24 giờ thì đổi màu cảnh báo và có chữ "Sắp hết hạn" (NFR-12); khách chưa đăng nhập cũng thấy; thời gian lấy theo giờ server (Q-48) |
+| US-53 | Là **hệ thống**, tôi muốn áp giá khuyến mãi cho đơn trả đủ | Must | Chỉ đơn chọn **trả đủ** được giảm; chọn đặt cọc thì mọi lớp tính giá gốc (Q-46); tiền giảm làm tròn xuống tới đồng, giá sau giảm không âm; mỗi dòng `STUDENT COURSES DETAIL` lưu giá gốc, số giảm, chương trình đã dùng, số phải trả; đơn chưa thanh toán thì giá chỉ là tạm tính: lúc thanh toán còn trong thời gian khuyến mãi thì giữ giá giảm, đã hết thì về giá gốc và báo số tiền mới trước khi trả (Q-45) |
+| US-54 | Là **Admin**, tôi muốn tạo voucher và tặng cho học viên | Must | Voucher **môn** (chọn danh sách môn) hoặc **hoá đơn** (có giá trị đơn tối thiểu); giảm % (có mức tối đa) hoặc số tiền; ngày bắt đầu và hết hạn (Q-57); tặng cho một học viên hoặc nhiều học viên một lúc (chọn trong danh sách hoặc nạp Excel, US-63) (Q-55, Q-60); huỷ được mẫu voucher chưa ai dùng |
+| US-55 | Là **học viên**, tôi muốn xem ví voucher | Must | Mục "Ví voucher" trong menu học viên, chia ba nhóm: còn dùng được, đã dùng, hết hạn; mỗi voucher hiện mức giảm, điều kiện, hạn dùng, các môn áp dụng (Q-59) |
+| US-56 | Là **học viên**, tôi muốn dùng voucher khi đăng ký | Must | Chỉ đơn trả đủ dùng được voucher (Q-57); mỗi đơn tối đa 1 voucher; kiểm tra hạn dùng, đơn tối thiểu, môn áp dụng; **không cộng dồn** với khuyến mãi (Q-52, Q-53, BR-28); giỏ hiện hai tổng tiền để học viên so sánh và tự chọn; voucher hoá đơn được chia cho từng lớp theo tỉ lệ giá gốc (G-7); hoá đơn ghi rõ từng dòng giảm; voucher được giữ cho đơn khi tạo đơn và trả về ví khi đơn chưa thanh toán bị huỷ (Q-58). **[Chờ PO]** voucher môn bỏ khuyến mãi của riêng môn đó hay của cả đơn (Q-97) |
+| US-57 | Là **học viên**, tôi muốn giới thiệu bạn bè bằng mã giới thiệu | Should | Mỗi học viên có một mã riêng; người mới nhập mã khi đăng ký tài khoản và nhận ngay voucher hoá đơn giảm 100.000 ₫; người giới thiệu nhận voucher hoá đơn giảm 100.000 ₫ khi người kia trả đủ đơn đầu tiên, tối đa 10 lượt; không tự giới thiệu mình; mỗi email chỉ được giới thiệu một lần (Q-56) |
+| US-58 | Là **hệ thống**, tôi muốn xử lý ưu đãi khi huỷ đơn hoặc huỷ lớp | Must | Đơn chưa thanh toán bị huỷ: voucher trả về ví nếu còn hạn; lớp bị huỷ vì không đủ sĩ số: hoàn đúng số đã trả cho lớp sau giảm (G-6) và trả voucher về ví nếu còn hạn (Q-58); ưu đãi không làm thay đổi quy tắc chặn đơn mới khi còn nợ (Q-61, BR-22) |
+
+### E12 — Thống kê & báo cáo *(v1.3)*
+*Bảng: `PAYMENT`, `SALARY`, `ENROLLMENT`, `STUDENT COURSES DETAIL`, `CLASSES`; mới: `EXPENSE` (chờ Q-91)*
+
+| Mã | User story | Ưu tiên | Tiêu chí chấp nhận |
+|---|---|---|---|
+| US-59 | Là **Admin**, tôi muốn ghi các khoản chi khác ngoài lương | Must | Nhập ngày, loại chi, số tiền, ghi chú; ghi người nhập; nhập sai thì huỷ (không xoá, BR-19); nhập được từ Excel (US-63) (Q-62) |
+| US-60 | Là **Admin**, tôi muốn xem thu, chi, lợi nhuận theo tháng, quý và năm | Must | Thu tính theo ngày thanh toán thành công; hoàn tiền trừ vào thu ra **thu thuần** (Q-62, Q-63); tách thu đơn mới, thu phần còn lại của đơn cũ, hoàn tiền (**[Chờ PO]** Q-98); chi = lương đã trả tính theo tháng của bảng lương + khoản chi khác còn hiệu lực; năm dương lịch, chọn năm; màn theo quý (mở ra 3 tháng) và theo năm; cột lợi nhuận và "% so với kỳ trước" (Q-64); biểu đồ cột nhóm thu – chi kèm đường lợi nhuận, thu theo tháng dạng đường (Q-68); nút Biểu đồ / Bảng / Cả hai, mặc định cả hai; mọi Admin xem được (Q-69) |
+| US-61 | Là **Admin**, tôi muốn xem số liệu theo từng môn học để quyết định giữ hay ngừng môn | Must | Số học viên khác nhau đã cọc hoặc trả đủ (không tính đơn huỷ, đã hoàn), kèm cột lượt đăng ký và số đã hoàn thành (Q-65); doanh thu thuần, số lớp đã mở / bị huỷ vì không đủ sĩ số, tỉ lệ lấp đầy chỗ (Q-67); lọc theo ngày khai giảng trong năm hoặc quý; Admin nhập ngưỡng (mặc định dưới 10 học viên trong 12 tháng), môn dưới ngưỡng có nhãn "Cân nhắc ngừng"; Admin chuyển môn sang Ngừng ngay từ màn này, không xoá (Q-66); biểu đồ cột ngang có vạch ngưỡng và cột chồng 100% cho cơ cấu doanh thu (Q-68) |
+
+### E13 — Nhập xuất dữ liệu *(v1.3)*
+*Bảng mới: `IMPORT_LOG` (chờ Q-91)*
+
+| Mã | User story | Ưu tiên | Tiêu chí chấp nhận |
+|---|---|---|---|
+| US-62 | Là **Admin**, tôi muốn xuất dữ liệu ra Excel | Must | Xuất được các bảng ở Q-71: tài khoản, môn học + chương + bài học, lớp, ngân hàng câu hỏi, khuyến mãi, voucher, khoản chi khác, tham số lương, giao dịch, điểm, bảng lương, các bảng thống kê; file xuất đúng bộ lọc đang chọn; dòng tiêu đề tiếng Việt, cố định dòng đầu, định dạng sẵn cột tiền và ngày (Q-73); thống kê mỗi loại một sheet, **không** kèm biểu đồ (Q-77). Thay cho US-40 |
+| US-63 | Là **Admin**, tôi muốn nạp file Excel để thêm hoặc sửa dữ liệu gốc | Must | Chỉ các dữ liệu được phép nạp ở Q-71 (tài khoản giảng viên / học viên, môn học + chương + bài học, lớp, câu hỏi, khuyến mãi, voucher và danh sách tặng, khoản chi khác, tham số lương); tải được file mẫu, mỗi dòng có cột mã để nhận ra dòng cũ / mới; nhận `.xlsx`, `.csv` UTF-8, tối đa 5 MB hoặc 5.000 dòng (Q-73); nạp xong hiện **xem trước**: số dòng thêm, sửa, lỗi theo từng dòng; chỉ khi không còn lỗi mới "Áp dụng", mọi thay đổi trong **một transaction**, không áp dụng một phần (Q-72); dòng biến mất khỏi file không bị xoá (BR-19); mọi quy tắc nghiệp vụ áp dụng như khi nhập trên giao diện. Dữ liệu chỉ xuất (giao dịch, điểm, bảng lương đã duyệt, thống kê) không nạp lại được (Q-71). Thay cho US-28. **[Chờ PO]** nạp lại file thống kê (Q-96) |
+| US-64 | Là **Admin**, tôi muốn xem lịch sử nạp dữ liệu | Must | Mỗi lần nạp (kể cả thất bại) lưu: người nạp, thời điểm, loại dữ liệu, tên file, số dòng thêm / sửa, kết quả, lỗi, và giá trị **trước / sau** của từng ô bị sửa (Q-70, Q-74); màn "Lịch sử nạp dữ liệu" lọc theo loại và ngày, mở được chi tiết thay đổi |
+| US-65 | Là **Admin**, tôi muốn xuất báo cáo ra PDF | Must | Mọi màn thống kê và bảng danh sách ở trang Admin có nút "Xuất PDF" theo đúng bộ lọc (Q-75); báo cáo thống kê do **server tạo** và kèm cả biểu đồ lẫn bảng; bảng danh sách thường được phép dùng trang in của trình duyệt (Q-76); khổ A4, bảng nhiều cột thì để ngang; đầu trang: tên trung tâm, tên báo cáo, bộ lọc, thời gian xuất, người xuất; cuối trang: số trang; font hiển thị đúng tiếng Việt; cuối báo cáo thống kê có ô ký "Người lập / Người duyệt" |
+
+**Tổng cộng: 65 user story** (Must: 47 · Should: 14 · Could: 4; v1.3 thêm US-51 → US-65). Hai story Could US-28 và US-40 được gộp vào US-63 và US-62 nên **còn 63 story phải làm** (Could còn 2). Việc tái cấu trúc mã theo kiến trúc 3 lớp là yêu cầu phi chức năng NFR-13, không phải user story.
 
 ---
 
 ## 7. Chức năng hệ thống
 
-Danh sách dưới đây liệt kê **mọi chức năng hệ thống phải cung cấp**, chia theo 10 phân hệ tương ứng 10 epic. Mỗi chức năng có mã `FR-m.n`, tác nhân sử dụng, mức ưu tiên và user story chứa tiêu chí chấp nhận. Tổng cộng **72 chức năng** (Must: 53 · Should: 15 · Could: 4).
+Danh sách dưới đây liệt kê **mọi chức năng hệ thống phải cung cấp**, chia theo 13 phân hệ tương ứng 13 epic. Mỗi chức năng có mã `FR-m.n`, tác nhân sử dụng, mức ưu tiên và user story chứa tiêu chí chấp nhận. Tổng cộng **93 chức năng** (v1.3 thêm phân hệ 11 → 13 với 21 chức năng; FR-6.4 và FR-8.10 được gộp vào phân hệ 13).
 
 ### 7.1 Phân hệ 1 — Tài khoản & phân quyền
 
@@ -596,12 +661,48 @@ Danh sách dưới đây liệt kê **mọi chức năng hệ thống phải cun
 
 | Mã | Chức năng | Tác nhân | Ưu tiên | User story |
 |---|---|---|---|---|
-| FR-10.1 | Cấu hình tham số lương: lương cơ bản, phụ cấp mỗi lớp, đơn giá mỗi học viên | Admin | Must | US-45 |
-| FR-10.2 | Tính lương tháng cho giảng viên theo công thức | Admin | Must | US-45 |
+| FR-10.1 | Cấu hình tham số lương có ngày hiệu lực (`SALARY_CONFIG`, Q-83). **[v1.3]** Tham số mới: lương theo giờ; **[Chờ PO]** Q-95 | Admin | Must | US-45 |
+| FR-10.2 | Tính lương tháng = hệ số × số giờ dạy × lương theo giờ; giờ dạy theo lịch và chấm công (**[v1.3]** Q-50; **[Chờ PO]** Q-95) | Admin | Must | US-45 |
 | FR-10.3 | Duyệt bảng lương và đánh dấu đã trả | Admin | Should | US-46 |
 | FR-10.4 | Xem bảng lương của mình kèm chi tiết cách tính | Giảng viên | Should | US-47 |
 | FR-10.5 | Bảng tổng quan của Admin: người dùng, môn học, lớp, đơn đăng ký, tiền đã thu, tổng lương | Admin | Should | US-48 |
 | FR-10.6 | Bảng tổng quan của giảng viên: lớp đang dạy, bài chờ chấm, quiz và đề thi sắp tới | Giảng viên | Could | US-49 |
+
+### 7.11 Phân hệ 11 — Khuyến mãi & voucher *(v1.3)*
+
+| Mã | Chức năng | Tác nhân | Ưu tiên | User story |
+|---|---|---|---|---|
+| FR-11.1 | Tạo, sửa, kết thúc sớm, huỷ chương trình khuyến mãi; chọn môn áp dụng; chặn trùng thời gian | Admin | Must | US-51 |
+| FR-11.2 | Hiện giá gốc, giá sau giảm, % giảm, đếm ngược ở thẻ môn, chi tiết môn, giỏ | Khách, Học viên | Must | US-52 |
+| FR-11.3 | Tính giá khuyến mãi khi tạo đơn trả đủ và tính lại lúc thanh toán | Hệ thống | Must | US-53 |
+| FR-11.4 | Tạo, huỷ mẫu voucher môn và voucher hoá đơn | Admin | Must | US-54 |
+| FR-11.5 | Tặng voucher cho một hoặc nhiều học viên | Admin | Must | US-54 |
+| FR-11.6 | Xem ví voucher theo ba nhóm | Học viên | Must | US-55 |
+| FR-11.7 | Chọn voucher ở giỏ, so sánh với khuyến mãi, chia voucher hoá đơn cho từng lớp | Học viên, Hệ thống | Must | US-56 |
+| FR-11.8 | Trả voucher về ví khi huỷ đơn chưa thanh toán hoặc huỷ lớp | Hệ thống | Must | US-58 |
+| FR-11.9 | Hoàn tiền theo số đã trả sau giảm khi huỷ lớp | Hệ thống | Must | US-58 |
+| FR-11.10 | Mã giới thiệu: nhập khi đăng ký tài khoản, tự tặng voucher cho hai bên | Học viên, Hệ thống | Should | US-57 |
+
+### 7.12 Phân hệ 12 — Thống kê & báo cáo *(v1.3)*
+
+| Mã | Chức năng | Tác nhân | Ưu tiên | User story |
+|---|---|---|---|---|
+| FR-12.1 | Ghi, huỷ khoản chi khác | Admin | Must | US-59 |
+| FR-12.2 | Thống kê thu, chi, lợi nhuận theo tháng trong quý và theo quý | Admin | Must | US-60 |
+| FR-12.3 | Thống kê thu, chi, lợi nhuận theo năm, so với kỳ trước | Admin | Must | US-60 |
+| FR-12.4 | Thống kê theo môn: học viên, doanh thu thuần, lớp mở / huỷ, tỉ lệ lấp đầy, nhãn "Cân nhắc ngừng" | Admin | Must | US-61 |
+| FR-12.5 | Chuyển đổi Biểu đồ / Bảng / Cả hai cho mọi thống kê | Admin | Must | US-60, US-61 |
+
+### 7.13 Phân hệ 13 — Nhập xuất dữ liệu *(v1.3)*
+
+| Mã | Chức năng | Tác nhân | Ưu tiên | User story |
+|---|---|---|---|---|
+| FR-13.1 | Xuất Excel các bảng dữ liệu Admin theo bộ lọc đang chọn | Admin | Must | US-62 |
+| FR-13.2 | Xuất Excel các bảng thống kê, mỗi thống kê một sheet | Admin | Must | US-62 |
+| FR-13.3 | Tải file mẫu và nạp file Excel / CSV, xem trước kết quả và lỗi theo dòng | Admin | Must | US-63 |
+| FR-13.4 | Áp dụng file đã kiểm tra trong một transaction | Admin | Must | US-63 |
+| FR-13.5 | Ghi và xem lịch sử nạp dữ liệu kèm giá trị trước / sau | Admin | Must | US-64 |
+| FR-13.6 | Xuất PDF báo cáo thống kê (server tạo, kèm biểu đồ) và bảng danh sách | Admin | Must | US-65 |
 
 ---
 
@@ -630,7 +731,7 @@ Quy tắc nghiệp vụ là những điều hệ thống luôn phải tuân theo
 | BR-15 | Câu trắc nghiệm hệ thống tự chấm; câu tự luận giảng viên chấm | Q-21 |
 | BR-16 | Học viên chỉ xem được đáp án đúng và điểm sau khi giảng viên chấm xong và công bố | Q-22 |
 | BR-17 | Mỗi chương có 1 quiz trong mỗi lớp, do giảng viên đứng lớp soạn; quiz là dạng trắc nghiệm (làm tối đa 2 lần, lấy điểm lần sau cùng) hoặc dạng nộp file (1 lần, có hạn nộp); câu hỏi và đáp án quiz thuộc riêng quiz đó | Yêu cầu ngày 23/10, Q-29, Q-38 |
-| BR-18 | Admin tính lương giảng viên dựa trên hệ số lương, số lớp dạy, số học viên mỗi lớp | Q-07 |
+| BR-18 | Admin tính lương giảng viên = hệ số lương × số giờ dạy × lương theo giờ; giờ dạy theo lịch dạy và chấm công thực tế; khuyến mãi không ảnh hưởng lương **[v1.3, chi tiết chờ Q-95]** | Q-07, Q-31, Q-50 |
 
 ### 8.2 Bổ sung để hệ thống chạy được
 
@@ -643,6 +744,21 @@ Quy tắc nghiệp vụ là những điều hệ thống luôn phải tuân theo
 | BR-23 | Quiz đã có học viên vào làm thì khoá hẳn: không sửa, không nhân bản; sai sót được xử lý bằng cách Admin điều chỉnh điểm (US-50). Câu hỏi của ngân hàng đề thi đã nằm trong bài làm cũng không sửa được nội dung và đáp án, chỉ ẩn được | Theo Q-29; bài làm cũ không bị đổi nghĩa |
 | BR-24 | Đáp án đúng không được gửi về trình duyệt khi học viên đang làm bài | Chống xem đáp án bằng công cụ trình duyệt |
 | BR-25 | Mọi mốc thời gian (mở đề, nộp bài, hết giờ, thanh toán) lấy theo giờ server | Chống chỉnh giờ máy |
+
+### 8.3 Bổ sung ở v1.3 (yêu cầu ngày 30/11, câu trả lời ngày 02/12)
+
+| Mã | Quy tắc | Nguồn |
+|---|---|---|
+| BR-26 | Tại một thời điểm, một môn học thuộc tối đa một chương trình khuyến mãi chưa huỷ; khuyến mãi áp cho mọi lớp đang nhận đăng ký của môn | Q-42, Q-44 |
+| BR-27 | Khuyến mãi và voucher chỉ áp dụng cho đơn **trả đủ**; đơn đặt cọc tính giá gốc | Q-46, Q-57 |
+| BR-28 | **Không cộng dồn** ưu đãi: mỗi lớp trong đơn được giảm bởi tối đa một nguồn (khuyến mãi hoặc voucher); mỗi đơn dùng tối đa một voucher; dùng voucher hoá đơn thì bỏ mọi khuyến mãi trong đơn; học viên tự chọn | Q-51 → Q-53; chi tiết voucher môn chờ Q-97 |
+| BR-29 | Giá khuyến mãi của đơn chưa thanh toán được tính lại lúc thanh toán: còn trong thời gian khuyến mãi thì giữ, hết thì về giá gốc | Q-45 |
+| BR-30 | Voucher cá nhân dùng một lần; được trả về ví nếu còn hạn khi đơn chưa thanh toán bị huỷ hoặc lớp bị huỷ | Q-51, Q-58 |
+| BR-31 | Tiền là số nguyên VND; số giảm làm tròn xuống tới đồng; giá sau giảm không âm; giảm theo số tiền được quy ra % làm tròn tới hàng đơn vị **khi hiển thị** | Q-43, Q-82 |
+| BR-32 | Thu tính theo ngày thanh toán thành công; hoàn tiền trừ vào thu; chi gồm lương đã trả (theo tháng của bảng lương) và khoản chi khác; năm dương lịch | Q-62 → Q-64 |
+| BR-33 | Nạp Excel: chỉ áp dụng khi cả file hợp lệ, trong một transaction; không xoá dữ liệu khi dòng biến mất khỏi file; mọi quy tắc nghiệp vụ áp dụng như khi nhập trên giao diện; mỗi lần nạp đều được ghi lịch sử | Q-72, Q-74 |
+| BR-34 | Môn học Ngừng (`ARCHIVED`) không hiện trên trang công khai và không mở lớp mới; Admin quyết định ngừng, không xoá môn | Q-66 |
+| BR-35 | Ngày khai giảng phải cách ngày mở lớp ít nhất 7 ngày | Q-84 |
 
 ---
 
@@ -662,6 +778,8 @@ Quy tắc nghiệp vụ là những điều hệ thống luôn phải tuân theo
 | NFR-10 | Tương thích | Chạy đúng trên hai phiên bản mới nhất của Chrome, Edge, Firefox và Safari; màn hình từ 360 px trở lên **[Đề xuất v1.2]** |
 | NFR-11 | Bản địa hoá | Múi giờ hiển thị `Asia/Ho_Chi_Minh`; ngày theo dạng `dd/MM/yyyy`; tiền theo VND, ví dụ `1.500.000 ₫` **[Đề xuất v1.2]** |
 | NFR-12 | Trợ năng | Mọi ô nhập có nhãn; thao tác chính dùng được bằng bàn phím; trạng thái không chỉ thể hiện bằng màu **[Đề xuất v1.2]** |
+| NFR-13 | Kiến trúc | **Kiến trúc 3 lớp** (Q-78 → Q-80): lớp trình bày (trang, component, Server Action, Route Handler) chỉ gọi lớp nghiệp vụ; lớp nghiệp vụ (service) chỉ gọi lớp truy cập dữ liệu (repository) và trả về DTO; chỉ repository được dùng Prisma. Chỉ gọi xuống, không gọi ngược, không vượt tầng. Luật ESLint chặn import sai tầng, `npm run check` báo lỗi khi vi phạm. `architecture.md` có sơ đồ gói, sơ đồ tuần tự và bảng đối chiếu 3 lớp ↔ MVC **[v1.3]** |
+| NFR-14 | Nhập xuất file | Excel nhận `.xlsx` và `.csv` UTF-8, tối đa 5 MB hoặc 5.000 dòng; ngày `dd/MM/yyyy`, tiền số nguyên VND; PDF khổ A4, font tiếng Việt, có số trang **[v1.3]** |
 
 ---
 
@@ -701,6 +819,27 @@ Hệ thống lưu dữ liệu trong 27 bảng theo sơ đồ [`So_do_CSDL.drawio
 | | `QUIZ_RESULT_DETAIL` | `detail_id`; `result_id`, `quiz_question_id`, `chosen_option_id` FK; `is_correct`, `point_earned` |
 | | `QUIZ_FEEDBACK` | `feedback_id`; `quiz_id`, `teacher_id` (người gửi), `admin_id` (người xử lý) FK; `content`, `status`, `admin_note`, `created_at`, `resolved_at` |
 
+### 10.1a Bảng và cột dự kiến thêm ở ERD v1.2 *(chờ PO duyệt ở Q-91)*
+
+Giải thích quan hệ và ràng buộc của từng bảng ở [Q-91](QA.md#q-91--giải-thích-các-bảng-mới-của-erd-v12-trả-lời-câu-hỏi-của-po-ở-q-40). Kiểu dữ liệu chi tiết sẽ vào từ điển dữ liệu sau khi PO duyệt.
+
+| Nhóm | Bảng | Cột chính |
+|---|---|---|
+| Khuyến mãi | `PROMOTION` | `promotion_id`; `admin_id` FK; `name`, `description`, `discount_type`, `discount_value`, `max_discount`, `start_at`, `end_at`, `status`, `created_at` |
+| | `PROMOTION_COURSE` | `promotion_id` + `course_id` (khoá chính kép, đều là FK) |
+| Voucher | `VOUCHER` | `voucher_id`; `admin_id` FK (có thể trống); `code` UQ, `name`, `scope`, `discount_type`, `discount_value`, `max_discount`, `min_order_value`, `valid_from`, `valid_to`, `source`, `status`, `created_at` |
+| | `VOUCHER_COURSE` | `voucher_id` + `course_id` (khoá chính kép, đều là FK) |
+| | `STUDENT_VOUCHER` | `student_voucher_id`; `voucher_id`, `student_id`, `granted_by`, `used_enrollment_id` (UQ) FK; `granted_at`, `status`, `used_at` |
+| | `REFERRAL` | `referral_id`; `referrer_id`, `referred_id` (UQ) FK → `STUDENT`; `created_at`, `rewarded_at` |
+| Thống kê | `EXPENSE` | `expense_id`; `admin_id` FK; `expense_date`, `category`, `amount`, `note`, `status`, `created_at` |
+| Nhập xuất | `IMPORT_LOG` | `import_id`; `admin_id` FK; `data_type`, `file_name`, `row_count`, `rows_added`, `rows_updated`, `status`, `errors`, `changes`, `created_at` |
+| Lương | `SALARY_CONFIG` | `config_id`; `admin_id` FK; `effective_from`, các tham số lương (chờ Q-95), `created_at` |
+| Cột thêm | `ENROLLMENT` | `payment_plan`, `original_total`, `discount_total` |
+| | `STUDENT COURSES DETAIL` | `discount_amount`, `discount_source`, `promotion_id` FK, `final_fee` |
+| | `STUDENT` | `referral_code` UQ |
+
+Chưa có trong danh sách: bảng lịch học và chấm công giảng viên (chờ Q-95).
+
 ### 10.2 Giá trị trạng thái
 
 | Bảng.cột | Giá trị |
@@ -722,6 +861,14 @@ Hệ thống lưu dữ liệu trong 27 bảng theo sơ đồ [`So_do_CSDL.drawio
 | `QUIZ.status` | `DRAFT` (đang soạn), `PUBLISHED` (đã giao), `CLOSED` |
 | `QUIZ_FEEDBACK.status` | `PENDING`, `RESOLVED`, `REJECTED` |
 | `SALARY.status` | `DRAFT`, `APPROVED`, `PAID` |
+| `PROMOTION.status` *(v1.3)* | `DRAFT`, `PUBLISHED`, `CANCELLED`; "Sắp diễn ra / Đang diễn ra / Đã kết thúc" tính từ thời gian |
+| `PROMOTION.discount_type`, `VOUCHER.discount_type` *(v1.3)* | `PERCENT`, `AMOUNT` |
+| `VOUCHER.scope` / `source` / `status` *(v1.3)* | `COURSE`, `ORDER` / `MANUAL`, `REFERRAL` / `ACTIVE`, `CANCELLED` |
+| `STUDENT_VOUCHER.status` *(v1.3)* | `AVAILABLE`, `USED`; "Hết hạn" tính từ `VOUCHER.valid_to` |
+| `ENROLLMENT.payment_plan` *(v1.3)* | `FULL` (trả đủ), `DEPOSIT` (đặt cọc) |
+| `STUDENT COURSES DETAIL.discount_source` *(v1.3)* | `NONE`, `PROMOTION`, `VOUCHER` |
+| `EXPENSE.status` *(v1.3)* | `ACTIVE`, `VOID` |
+| `IMPORT_LOG.status` *(v1.3)* | `SUCCEEDED`, `FAILED` |
 
 ### 10.3 Yêu cầu về lưu giữ dữ liệu
 
@@ -785,11 +932,14 @@ Các kịch bản dưới đây chạy trên dữ liệu mẫu, đi xuyên qua n
 | AT-06 | Giảng viên soạn 30 câu hỏi; Admin lên lịch và random đề 20 câu; học viên đã trả đủ làm bài và nộp; giảng viên chấm tự luận, công bố | Câu trắc nghiệm được chấm ngay; học viên chỉ thấy điểm và đáp án sau khi công bố; học viên mới cọc không vào thi được | US-26, US-27, US-30, US-31, US-33 → US-38 |
 | AT-07 | Giảng viên soạn một quiz trắc nghiệm và một quiz nộp file; học viên làm quiz trắc nghiệm 2 lần và nộp file; giảng viên chấm bài nộp | Điểm quiz trắc nghiệm là điểm lần sau cùng; quiz khoá sau khi có bài làm; điểm quá trình được tính | US-41 → US-44 |
 | AT-08 | Admin tính lương tháng cho 3 giảng viên rồi duyệt; giảng viên xem bảng lương | Tổng lương đúng theo công thức; giảng viên chỉ thấy bảng lương của mình | US-45, US-46, US-47 |
+| AT-09 *(v1.3)* | Admin tạo chương trình giảm 20% cho môn Python và tặng voucher hoá đơn cho học viên; học viên (chưa đăng nhập rồi đăng nhập) xem môn, cho 2 lớp vào giỏ, thử đặt cọc rồi chuyển sang trả đủ, so sánh khuyến mãi với voucher, thanh toán | Khách thấy giá gạch, % giảm và đếm ngược; đặt cọc thì giá gốc; không cộng dồn; hoá đơn ghi từng dòng giảm; voucher chuyển "đã dùng" | US-51 → US-56 |
+| AT-10 *(v1.3)* | Sau AT-03 → AT-09, Admin nhập 2 khoản chi, mở thống kê quý IV và thống kê theo môn, xuất Excel và PDF | Thu thuần, chi, lợi nhuận khớp với giao dịch mẫu; môn dưới ngưỡng có nhãn "Cân nhắc ngừng"; file Excel và PDF đúng bộ lọc, PDF hiện đúng tiếng Việt | US-59 → US-62, US-65 |
+| AT-11 *(v1.3)* | Admin tải file mẫu lớp học, thêm 2 dòng, sửa 1 dòng, cố ý làm sai 1 dòng rồi nạp; sửa lỗi và nạp lại | Lần đầu không ghi gì, báo lỗi đúng dòng; lần sau thêm 2, sửa 1; lịch sử nạp có cả hai lần với giá trị trước / sau | US-63, US-64 |
 
 ### 12.3 Điều kiện nghiệm thu sản phẩm
 
-- Toàn bộ 33 user story **Must** đạt nghiệm thu; các kịch bản AT-01 → AT-08 chạy trọn vẹn.
-- Các yêu cầu phi chức năng NFR-01 → NFR-05 và NFR-07 → NFR-09 được kiểm tra và đạt.
+- Toàn bộ 47 user story **Must** đạt nghiệm thu; các kịch bản AT-01 → AT-11 chạy trọn vẹn.
+- Các yêu cầu phi chức năng NFR-01 → NFR-05, NFR-07 → NFR-09, NFR-13 và NFR-14 được kiểm tra và đạt.
 - `npm run check` và bộ kiểm thử trên trình duyệt đều pass.
 - Hệ thống khởi động được trên một máy mới theo hướng dẫn trong README, có dữ liệu mẫu để demo.
 - Tài liệu đầy đủ: tài liệu này, từ điển dữ liệu, sơ đồ CSDL, hướng dẫn chạy.
@@ -812,18 +962,24 @@ Bảng dưới nối mỗi yêu cầu người dùng với chức năng hệ th�
 | UR-08 | FR-9.3, FR-9.4, FR-9.5, FR-9.7 | US-42, US-43, US-44 | BR-17, NFR-05 | AT-07 |
 | UR-09 | FR-7.5, FR-8.1 → FR-8.4, FR-8.7, FR-8.8 | US-33, US-34, US-35, US-37, US-38 | BR-10, BR-14, BR-15, BR-16, BR-24, BR-25, NFR-04 | AT-06 |
 | UR-10 | FR-3.3, FR-3.4 | US-13, US-14 | BR-06, BR-20 | AT-02 |
-| UR-11 | FR-6.1 → FR-6.4 | US-26, US-27, US-28 | BR-11, BR-23 | AT-06 |
+| UR-11 | FR-6.1 → FR-6.4 | US-26, US-27, US-28 (gộp vào US-63) | BR-11, BR-23 | AT-06 |
 | UR-12 | FR-9.1, FR-9.2, FR-9.6, FR-9.8 | US-41, US-43, US-50 | BR-17, BR-23 | AT-07 |
-| UR-13 | FR-5.4, FR-8.5, FR-8.6, FR-8.9, FR-8.10 | US-25, US-36, US-37, US-39, US-40 | BR-15, BR-16 | AT-06 |
+| UR-13 | FR-5.4, FR-8.5, FR-8.6, FR-8.9, FR-8.10 | US-25, US-36, US-37, US-39, US-40 (gộp vào US-62) | BR-15, BR-16 | AT-06 |
 | UR-14 | FR-10.4, FR-10.6 | US-47, US-49 | BR-18 | AT-08 |
 | UR-15 | FR-1.8 → FR-1.11 | US-05 | BR-04 | AT-01 |
-| UR-16 | FR-2.1 → FR-2.4 | US-07, US-08, US-09 | BR-01, BR-05, BR-19, NFR-05 | AT-02 |
-| UR-17 | FR-3.1, FR-3.2, FR-3.5 → FR-3.8 | US-12, US-15, US-16 | BR-05, BR-06, BR-08 | AT-02, AT-04 |
+| UR-16 | FR-2.1 → FR-2.4 | US-07, US-08, US-09 | BR-01, BR-05, BR-19, BR-34, NFR-05 | AT-02 |
+| UR-17 | FR-3.1, FR-3.2, FR-3.5 → FR-3.8 | US-12, US-15, US-16 | BR-05, BR-06, BR-08, BR-35 | AT-02, AT-04 |
 | UR-18 | FR-7.1 → FR-7.4 | US-29, US-30, US-31, US-32 | BR-12, BR-13, BR-14 | AT-06 |
 | UR-19 | FR-3.7, FR-4.8 | US-22 | NFR-02 | AT-04 |
 | UR-20 | FR-10.1, FR-10.2, FR-10.3 | US-45, US-46 | BR-18, NFR-03 | AT-08 |
 | UR-21 | FR-10.5 | US-48 | — | — |
 | UR-22 | FR-9.9 | US-50 | BR-23 | — |
+| UR-23 | FR-11.2, FR-11.3 | US-52, US-53 | BR-25, BR-26, BR-29, BR-31 | AT-09 |
+| UR-24 | FR-11.6, FR-11.7, FR-11.8 | US-55, US-56, US-58 | BR-27, BR-28, BR-30 | AT-09 |
+| UR-25 | FR-11.10 | US-57 | BR-30 | — |
+| UR-26 | FR-11.1, FR-11.4, FR-11.5, FR-11.9 | US-51, US-54, US-58 | BR-19, BR-26 | AT-09 |
+| UR-27 | FR-12.1 → FR-12.5 | US-59, US-60, US-61 | BR-19, BR-32, BR-34 | AT-10 |
+| UR-28 | FR-13.1 → FR-13.6 | US-62 → US-65 | BR-19, BR-33, NFR-03, NFR-14 | AT-10, AT-11 |
 
 ---
 
@@ -881,7 +1037,7 @@ Phụ lục này ghi lại nguyên văn câu trả lời của PO. Khi một n�
 
 ### A.3 Giả định
 
-Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO để hệ thống chạy được. PO đã xác nhận cả năm giả định ngày 13/11.
+Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO để hệ thống chạy được. PO đã xác nhận G-1 → G-5 ngày 13/11; G-6, G-7 ghi ngày 02/12 vì PO để trống Q-49, Q-54.
 
 | Mã | Giả định | Dùng ở | Trạng thái |
 |---|---|---|---|
@@ -890,6 +1046,24 @@ Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO 
 | G-3 | Quiz **không còn câu tự luận nhập chữ**: hoặc là bộ câu trắc nghiệm, hoặc là nộp file | US-41, US-42 | ✅ Đã xác nhận |
 | G-4 | Đơn đăng ký gồm nhiều lớp mà chỉ một lớp bị huỷ thì **chỉ hoàn phần tiền của lớp bị huỷ**, các lớp khác giữ nguyên | US-16 | ✅ Đã xác nhận |
 | G-5 | Sĩ số tối thiểu được **chốt một lần tại ngày khai giảng**; hệ thống tự kiểm tra và tự huỷ lớp, Admin không cần bấm | US-16 | ✅ Đã xác nhận |
+| G-6 | Lớp bị huỷ trong đơn có giảm giá thì hoàn **đúng số đã trả cho lớp đó sau giảm** | US-16, US-58 | ⏳ Chờ PO xác nhận |
+| G-7 | Voucher hoá đơn chia cho từng lớp theo tỉ lệ giá gốc, làm tròn xuống tới đồng, phần lẻ dồn vào lớp cuối | US-56 | ⏳ Chờ PO xác nhận |
+
+### A.4 Đã chốt ngày 02/12 (Q-39 → Q-90)
+
+Câu hỏi, đề xuất và câu trả lời đầy đủ nằm ở [QA.md](QA.md) mục 4 → 11. Bảng dưới tóm tắt chỗ áp dụng trong tài liệu này.
+
+| Nhóm | Câu | Áp dụng trong v1.3 |
+|---|---|---|
+| Lịch, phạm vi | Q-39, Q-41 | C-1 hạn **07/12/2026**, làm đủ cũ và mới, ưu tiên mới; không thêm vai trò mới |
+| Khuyến mãi | Q-42 → Q-48 | US-51 → US-53; BR-26, BR-27, BR-29, BR-31 |
+| Hoàn tiền, lương | Q-49, Q-50 | G-6; US-45, BR-18 đổi công thức (chi tiết chờ Q-95) |
+| Voucher | Q-51 → Q-61 | US-54 → US-58; BR-27, BR-28, BR-30; G-7 |
+| Thống kê | Q-62 → Q-69 | US-59 → US-61; BR-32, BR-34 |
+| Excel, PDF | Q-70 → Q-77 | US-62 → US-65 (US-28, US-40 được gộp vào); BR-33; NFR-14 (nạp lại thống kê chờ Q-96) |
+| Kiến trúc | Q-78 → Q-81 | C-8, NFR-13 |
+| Từ Sprint 1, giao diện | Q-82 → Q-90 | BR-31, BR-35; US-07, US-12, US-17, US-18; `SALARY_CONFIG`; bản HTML demo là giao diện chuẩn |
+| **Chờ PO (đợt 4)** | Q-91 → Q-98 | ERD v1.2, huỷ khuyến mãi, tên MVC, xoá chương / bài, lương theo giờ, nạp lại thống kê, không cộng dồn, chia cột thu |
 
 ---
 
@@ -966,6 +1140,8 @@ Số bảng vẫn là 27 (bỏ 1, thêm 1).
 | — | 13/11/2026 | Chủ dự án | Xác nhận cả năm giả định G-1 → G-5 |
 | v1.2 | 16/11/2026 | Claude Code | Sắp xếp lại thành tài liệu yêu cầu người dùng (URD) hoàn chỉnh: thêm nội dung yêu cầu (bối cảnh, mục tiêu, bên liên quan, giả định, ràng buộc), 22 yêu cầu người dùng UR-01 → UR-22, sơ đồ use case, 72 chức năng hệ thống FR, yêu cầu giao diện và tích hợp, tiêu chí nghiệm thu AT-01 → AT-08, ma trận truy vết; thêm NFR-10 → NFR-12. Không đổi nội dung user story, quy tắc nghiệp vụ và mô hình dữ liệu |
 | — | 23/11/2026 | Chủ dự án | Dời hạn nộp từ 01/12/2026 sang 06/12/2026, giữ nguyên toàn bộ 50 user story (Q-30, C-1, O-5) |
+| — | 30/11 – 02/12/2026 | Chủ dự án | Đưa yêu cầu mới R-1 → R-5 (khuyến mãi, voucher, thống kê, Excel / PDF, kiến trúc); trả lời Q-39 → Q-90; dời hạn nộp sang 07/12/2026 |
+| v1.3 | 02/12/2026 | Claude Code | Thêm epic E11 → E13 và US-51 → US-65 (65 user story); UR-23 → UR-28; FR-11 → FR-13; BR-26 → BR-35; NFR-13, NFR-14; AT-09 → AT-11; C-1 hạn 07/12, C-8 kiến trúc 3 lớp; đổi công thức lương US-45; sửa US-07, US-12, US-16 → US-18; gộp US-28, US-40; bảng dự kiến ERD v1.2 (mục 10.1a); giả định G-6, G-7; phụ lục A.4. Phần chờ Q-91 → Q-98 đánh dấu **[Chờ PO]** |
 
 **Thay đổi chính của v1.0 so với v0.2**
 
