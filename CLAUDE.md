@@ -11,7 +11,7 @@
 3. [docs/architecture.md](docs/architecture.md) — cấu trúc hệ thống: các tầng, phân hệ, cấu trúc thư mục, quy tắc phụ thuộc. Cập nhật file này cuối mỗi sprint (đổi ⬜ thành ✅, sửa phần thiết kế đã thay đổi).
 4. [docs/database/data-dictionary.md](docs/database/data-dictionary.md) — kiểu dữ liệu, ràng buộc, chỉ mục của 27 bảng.
 5. [docs/ui/wireframes.md](docs/ui/wireframes.md) — sơ đồ màn hình và bố cục.
-6. [docs/sprint-reports.md](docs/sprint-reports.md) — nhật ký sprint: việc tồn đang mở, thiếu sót và lỗi đã mắc ở các sprint trước.
+6. [docs/sprint-reports.md](docs/sprint-reports.md) — việc tồn đang mở, nhật ký từng ngày của sprint đang chạy, báo cáo các sprint trước (thiếu sót, lỗi đã mắc).
 
 Nguồn chuẩn của CSDL là `So_do_CSDL.drawio` (ERD v1.1). Đổi CSDL thì sửa **cùng lúc**: sơ đồ, từ điển dữ liệu, `prisma/schema.prisma` và migration. File `.drawio` là XML thường, sửa bằng script; PO hay mở file này trong draw.io nên phải nhắc PO đóng và mở lại sau khi sửa.
 
@@ -66,4 +66,5 @@ uploads/            file người dùng tải lên (không commit)
 2. Mỗi user story một nhánh `feature/us-xx-ten-ngan`; commit theo Conventional Commits bằng tiếng Anh, ví dụ `feat(enrollment): create enrollment with multiple classes`.
 3. Xong việc: `npm run check` và E2E liên quan phải pass, tick `[x]` và cập nhật trạng thái, số SP trong PLAN.md.
 4. Chỉ commit, push hoặc merge vào `main` khi PO yêu cầu.
-5. **Kết thúc mỗi sprint, trước khi bắt đầu sprint kế tiếp:** viết báo cáo sprint vào [docs/sprint-reports.md](docs/sprint-reports.md) theo mẫu ở cuối file đó — đã hoàn thành, chưa thực hiện, thiếu sót, lỗi đã mắc — và cập nhật bảng việc tồn. Chưa có báo cáo của sprint trước thì chưa làm sprint sau.
+5. **Cuối mỗi phiên làm việc (và trước khi commit):** ghi một dòng vào mục "Nhật ký trong sprint" của [docs/sprint-reports.md](docs/sprint-reports.md): đã làm, lỗi và vướng mắc, việc đang dở, việc tiếp theo. Ngày không làm việc mà ảnh hưởng tới lịch cũng ghi.
+6. **Kết thúc mỗi sprint, trước khi bắt đầu sprint kế tiếp:** viết báo cáo sprint vào [docs/sprint-reports.md](docs/sprint-reports.md) theo mẫu ở cuối file đó — đã hoàn thành, chưa thực hiện, thiếu sót, lỗi đã mắc — và cập nhật bảng việc tồn. Chưa có báo cáo của sprint trước thì chưa làm sprint sau.

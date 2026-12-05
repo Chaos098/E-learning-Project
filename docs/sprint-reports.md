@@ -2,9 +2,18 @@
 
 > Trước ngày 23/11/2026 file này tên là `docs/CLAUDE.md`. Đổi tên để không trùng với `CLAUDE.md` ở gốc project — file quy tắc mà Claude Code tự nạp — và để nhật ký không bị Claude Code tự nạp như chỉ dẫn.
 
-File này ghi lại **kết quả thật** của từng sprint: việc đã xong, việc chưa làm, thiếu sót và lỗi đã mắc. Claude Code đọc file này trước khi bắt đầu một sprint để không lặp lại lỗi cũ và không bỏ sót việc tồn.
+File này ghi lại **kết quả thật** của từng sprint, gồm hai phần: **nhật ký trong sprint** (cập nhật cuối mỗi ngày làm việc) và **báo cáo cuối sprint** (việc đã xong, việc chưa làm, thiếu sót, lỗi đã mắc). Claude Code đọc file này trước khi bắt đầu một sprint hoặc một phiên làm việc để không lặp lại lỗi cũ và không bỏ sót việc tồn.
 
 ## Quy định
+
+**Nhật ký trong sprint** (thêm ngày 05/12/2026 theo yêu cầu của PO):
+
+- **Khi nào ghi:** cuối mỗi phiên làm việc, và trước khi commit nếu phiên đó có commit. Ngày không có phiên làm việc cũng ghi một dòng nếu ngày đó ảnh hưởng tới lịch.
+- **Ghi gì:** mỗi ngày một dòng, gồm bốn cột: đã làm (kèm commit nếu có); lỗi và vướng mắc gặp trong ngày, kể cả lỗi đã sửa ngay; việc đang dở; việc tiếp theo.
+- **Thứ tự:** ngày mới nhất ở trên cùng. Dòng của ngày đã qua không sửa nữa; tình hình thay đổi thì ghi ở dòng của ngày mới.
+- **Quan hệ với báo cáo:** khi kết thúc sprint, báo cáo cuối sprint lấy số liệu từ nhật ký. Nhật ký của sprint đã kết thúc vẫn giữ nguyên.
+
+**Báo cáo cuối sprint:**
 
 - **Khi nào viết:** ngay sau khi kết thúc một sprint và **trước khi** bắt đầu sprint kế tiếp. Chưa có báo cáo của sprint trước thì chưa được làm sprint sau.
 - **Ai viết:** Claude Code (vai trò Planner), PO đọc và bổ sung.
@@ -26,9 +35,26 @@ File này ghi lại **kết quả thật** của từng sprint: việc đã xong
 | TD-08 | Sprint 1 chưa commit và chưa được nhóm review: toàn bộ thay đổi nằm trên nhánh `feature/sprint-1` (chưa commit), chưa merge vào `main` | S1 | Trước khi bắt đầu Sprint 2 | ✅ 30/11: PO merge PR #1 vào `main` (commit `ebf3c58`). PR không có review chính thức của thành viên nhóm |
 | TD-09 | US-13 và US-11 phụ thuộc Sprint 2: giảng viên chưa thấy học viên trong lớp, số chỗ còn lại đang bằng sĩ số tối đa (chưa có bảng `study` / `enrollment`). Chỗ cần sửa: `src/server/classes/counts.ts` và `teacherGetClass` | S1 | Sprint 3 (T-3.4) | ⬜ Dời sang Sprint 3 theo lịch mới ngày 02/12 |
 | TD-10 | Học viên chưa tải được file đính kèm bài học (`canDownloadLessonAttachment` trả `false` cho học viên) vì chưa có quyền vào lớp | S1 | Sprint 3 (T-3.4) | ⬜ Dời sang Sprint 3 theo lịch mới ngày 02/12 |
-| TD-11 | 8 câu hỏi đợt 4 chờ PO (Q-91 → Q-98 trong `docs/QA.md`), nhất là Q-91 duyệt ERD v1.2: chặn khuyến mãi, voucher, thống kê, nạp Excel, lương | Giai đoạn yêu cầu mới (02/12) | Hết 03/12 (Sprint 3) | ⬜ Chờ PO |
+| TD-11 | 8 câu hỏi đợt 4 chờ PO (Q-91 → Q-98 trong `docs/QA.md`), nhất là Q-91 duyệt ERD v1.2: chặn khuyến mãi, voucher, thống kê, nạp Excel, lương | Giai đoạn yêu cầu mới (02/12) | Hết 03/12 (Sprint 3) | ⬜ Chờ PO — **quá hạn** từ 04/12 |
 | TD-12 | Không có sprint nào từ 26/11 tới 01/12: PO đưa yêu cầu mới R-1 → R-5 ngày 30/11, BA hỏi Q-39 → Q-90; lịch cũ S2 → S4 không được làm, phải xếp lại | Giai đoạn yêu cầu mới | Ngay | ✅ 02/12: PO dời hạn sang 07/12; PLAN.md xếp lại S2 → S7 |
 | TD-13 | Góp ý nhỏ của Tester ở Sprint 2 chưa sửa: (1) trang `admin/classes/[id]` tự tính `editable` / `canChangeTeacher`, trùng quy tắc ở service — nên để `adminGetClass` trả sẵn; (2) vài quy tắc nhỏ nằm trong repository (đề thi `DISABLED`, chọn bảng con theo vai trò, lọc giảng viên `ACTIVE`); (3) `findCourseForAdmin`, `findClassForAdmin` trải `...rest` của Prisma, cột mới sẽ tự lộ ra; (4) đăng nhập gọi `authenticate` hai lần (bcrypt chạy hai lần) | S2 | Sprint 3 (khi sửa các file này) | ⬜ |
+| TD-14 | Lịch trễ 2 ngày so với PLAN.md (xếp ngày 02/12): S3 (03/12) và S4 (04/12) chưa bắt đầu, ngày 05/12 theo kế hoạch đã là S5; còn khoảng 221 SP user story cho 06 – 07/12. Cần PO chọn: bỏ bớt story Should / Could, hoặc chỉ làm phần Must của yêu cầu mới | S2 | Ngay (05/12) | ⬜ Chờ PO |
+
+---
+
+## Nhật ký trong sprint
+
+### Sprint 3 — Đăng ký, thanh toán, học tập + khuyến mãi (kế hoạch 03/12)
+
+Chưa bắt đầu. Lý do ở dòng 05/12 của Sprint 2 và ở việc tồn TD-14.
+
+### Sprint 2 — Kiến trúc 3 lớp (02/12)
+
+| Ngày | Đã làm | Lỗi, vướng mắc | Đang dở | Việc tiếp theo |
+|---|---|---|---|---|
+| 05/12 | PO cho commit: tài liệu `197e786`, Sprint 2 `5d3f294`; push lên PR #2, CI pass (1 phút 9 giây). Sửa tiêu đề và mô tả PR #2 cho khớp ba phần nội dung. Thêm nhật ký trong sprint vào file này theo yêu cầu của PO | Báo cáo Sprint 2 viết ngày 02/12 nhưng 05/12 mới commit, nên 3 ngày nhóm không thấy được trên GitHub; trên `main` vẫn chưa thấy vì PR #2 chưa merge. **Lịch trễ 2 ngày:** S3 (03/12) và S4 (04/12) theo PLAN.md chưa bắt đầu (TD-14). Hạn trả lời Q-91 → Q-98 (03/12) đã qua (TD-11) | PR #2 chờ một thành viên nhóm review rồi merge. Báo cáo Sprint 2 ghi "chưa commit" là đúng với lúc viết (02/12); từ 05/12 đã commit | PO trả lời Q-91 (chặn khuyến mãi, voucher, thống kê, nạp Excel); PO quyết định cách xử lý lịch trễ (TD-14); bắt đầu Sprint 3 bằng phần không chờ câu hỏi: đăng ký và thanh toán theo giá gốc |
+| 03 – 04/12 | Không có commit và không có phiên làm việc nào được ghi nhận | Sprint 3 chưa bắt đầu: chờ PO cho commit Sprint 2 và trả lời Q-91 → Q-98 | — | — |
+| 02/12 | **Tài liệu:** ghi câu trả lời Q-39 → Q-90 vào QA.md v0.3, hỏi tiếp Q-91 → Q-98, thêm giả định G-6, G-7; requirement.md lên v1.3; PLAN.md xếp lại theo hạn 07/12; cập nhật TD-04, TD-08 → TD-12. **Code (T-2.1 → T-2.6):** repository, DTO, `src/server/data`, `shared`; tái cấu trúc mã Sprint 1; luật ESLint phân tầng; BR-35; architecture.md v1.1. **Kiểm tra (T-2.7):** Tester kiểm tra độc lập, thêm 56 test; `npm run check` 119 / 119; E2E 24 / 24 (chạy 2 lần); build thành công. Viết báo cáo cuối Sprint 2 | Docker Desktop không chạy, phải bật lại. Lệnh `git reset` thiếu `--` làm bỏ qua bước tạo `files/rules.ts`, phải tạo lại. Tester tìm ra lỗi `updateClass` không kiểm tra mã lớp; đếm bài học ngoài transaction khi xoá chương; luật ESLint để lọt import tương đối và `import()` động — cả ba đã sửa trong ngày | Toàn bộ thay đổi chưa commit, chờ PO cho phép; 4 góp ý nhỏ của Tester (TD-13) | PO cho commit; PO trả lời Q-91 → Q-98 |
 
 ---
 
@@ -245,6 +271,18 @@ Kết quả kiểm tra tại commit `fed17ef`: `npm run check` pass (lint, typec
 ---
 
 ## Mẫu báo cáo sprint
+
+Mẫu nhật ký trong sprint (đặt ở mục "Nhật ký trong sprint", ngày mới nhất ở trên):
+
+```markdown
+### Sprint N — Tên sprint (ngày bắt đầu – ngày kết thúc)
+
+| Ngày | Đã làm | Lỗi, vướng mắc | Đang dở | Việc tiếp theo |
+|---|---|---|---|---|
+| dd/MM | Việc đã xong, commit `…`, kết quả test | Lỗi gặp trong ngày (kể cả đã sửa), việc bị chặn | Việc làm dở, chưa commit | Việc của ngày sau, việc chờ PO |
+```
+
+Mẫu báo cáo cuối sprint:
 
 ```markdown
 ## Sprint N — Tên sprint (ngày bắt đầu – ngày kết thúc)

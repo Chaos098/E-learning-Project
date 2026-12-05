@@ -23,8 +23,8 @@
 | S1 | 23/11 – 25/11 | Tài khoản, môn học & lớp học | 43 | 43 | ✅ Merge vào `main` qua PR #1 ngày 30/11 |
 | — | 26/11 – 02/12 | Không có sprint: PO đưa yêu cầu mới R-1 → R-5, BA hỏi Q-39 → Q-90, PO trả lời | — | — | ✅ |
 | S2 | 02/12 | Kiến trúc 3 lớp (NFR-13), tái cấu trúc mã Sprint 1 | 13 (kỹ thuật) | 13 👀 | 👀 Code xong 02/12, chưa commit, chờ PO cho commit và nhóm review |
-| S3 | 03/12 | Đăng ký, thanh toán, học tập + khuyến mãi theo môn | 47 | 0 | ⬜ (khuyến mãi ⛔ chờ Q-91) |
-| S4 | 04/12 | Voucher, thống kê, nhập xuất Excel / PDF | 50 | 0 | ⬜ (⛔ chờ Q-91, Q-96, Q-97, Q-98) |
+| S3 | 03/12 | Đăng ký, thanh toán, học tập + khuyến mãi theo môn | 47 | 0 | ⬜ Trễ: chưa bắt đầu tới 05/12 (TD-14); khuyến mãi ⛔ chờ Q-91 |
+| S4 | 04/12 | Voucher, thống kê, nhập xuất Excel / PDF | 50 | 0 | ⬜ Trễ: chưa bắt đầu tới 05/12 (TD-14); ⛔ chờ Q-91, Q-96, Q-97, Q-98 |
 | S5 | 05/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 0 | ⬜ (lương ⛔ chờ Q-95) |
 | S6 | 06/12 | Các story Should & Could | 43 | 0 | ⬜ |
 | S7 | 07/12 | Hoàn thiện & bàn giao, nộp đồ án | — | — | ⬜ |
@@ -100,7 +100,7 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 | Nghi thức | Khi nào | Làm gì |
 |---|---|---|
 | Sprint Planning | Đầu sprint | Planner chia user story thành việc T-x.y; PO duyệt |
-| Daily | Mỗi phiên làm việc với Claude Code | Chọn việc ⬜ → 🔄, làm, test, tick `[x]`, ghi nhật ký |
+| Daily | Mỗi phiên làm việc với Claude Code | Chọn việc ⬜ → 🔄, làm, test, tick `[x]`; cuối phiên ghi một dòng vào mục "Nhật ký trong sprint" của [docs/sprint-reports.md](docs/sprint-reports.md) |
 | Sprint Review | Cuối sprint | Cả nhóm chạy demo theo mục "Demo cuối sprint", cập nhật SP xong ở mục 1 |
 | Retrospective | Sau Review | Ghi 3 ý vào mục 9: tốt / chưa tốt / cải tiến |
 | Báo cáo sprint | Sau Retrospective, **trước khi bắt đầu sprint kế tiếp** | Claude Code viết vào [docs/sprint-reports.md](docs/sprint-reports.md): đã hoàn thành, chưa thực hiện, thiếu sót, lỗi đã mắc; cập nhật bảng việc tồn |
@@ -368,7 +368,7 @@ So_do_CSDL.drawio            ← ERD v1.1 (chính thức)
 CLAUDE.md                    ← quy ước cho Claude Code
 .claude/agents/              ← 4 agent: planner, coder, tester, e2e
 docs/
-├── sprint-reports.md        ← báo cáo sprint: kết quả, thiếu sót, lỗi, việc tồn
+├── sprint-reports.md        ← việc tồn, nhật ký từng ngày trong sprint, báo cáo cuối sprint
 ├── QA.md                    ← tổng hợp câu hỏi BA ↔ PO (Q-01 → Q-98)
 ├── requirement.md           ← tài liệu yêu cầu người dùng (URD) v1.3
 ├── architecture.md          ← cấu trúc hệ thống: thành phần, tầng, phân hệ, luồng xử lý
@@ -421,3 +421,4 @@ docs/
 | 23/11/2026 | Xử lý TD-07: PO dời hạn nộp từ 01/12 sang **06/12/2026**, giữ nguyên 195 SP. Xếp lại lịch: S1 23 – 25/11, S2 26 – 27/11, S3 28 – 30/11, S4 01 – 02/12, S5 03 – 04/12, S6 05 – 06/12. TD-01: PO cấp token GitHub mới, chuyển `ci.yml` vào `.github/workflows/`, push và CI chạy lần đầu pass — xong T-0.13. |
 | 23/11/2026 | Code xong Sprint 1 (T-1.1 → T-1.11, 12 user story, 43 SP) trên nhánh `feature/sprint-1`, chờ nhóm review: migration 9 bảng đầu tiên kèm ràng buộc CHECK, dữ liệu mẫu, Auth.js v5 (đăng nhập bằng email + mật khẩu, phiên JWT), `proxy.ts` và trang 403, quản lý tài khoản, môn học / chương / bài học có file đính kèm, mở lớp tự tạo đề thi cuối kỳ, trang giảng viên. 61 test Vitest, 24 kịch bản Playwright (máy tính và điện thoại). CI thêm PostgreSQL để chạy test tích hợp. |
 | 02/12/2026 | PO trả lời Q-39 → Q-90: hạn nộp dời sang **07/12/2026**, làm đủ cũ và mới, ưu tiên yêu cầu mới. Requirement lên **v1.3** (65 user story, thêm E11 → E13, US-51 → US-65, NFR-13 kiến trúc 3 lớp); gộp US-28 vào US-63, US-40 vào US-62; US-45 đổi công thức lương (13 SP). Lập lại lịch S2 → S7 (02 – 07/12). Hỏi tiếp Q-91 → Q-98 (đánh dấu ⛔). Sprint 1 ✅ (PR #1 đã merge 30/11). Bắt đầu Sprint 2 — kiến trúc 3 lớp. |
+| 05/12/2026 | PO yêu cầu ghi **nhật ký từng ngày** trong sprint: thêm mục "Nhật ký trong sprint" vào `docs/sprint-reports.md` (ghi cuối mỗi phiên làm việc). Ghi nhận lịch trễ 2 ngày: S3, S4 chưa bắt đầu (TD-14, chờ PO quyết định). Commit tài liệu và Sprint 2 lên PR #2, CI pass. |
