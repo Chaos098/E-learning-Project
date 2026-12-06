@@ -1,6 +1,7 @@
 import { hashPassword } from "@/lib/password";
 import type { CreatedUser, NewUser } from "@/server/accounts/dto";
 import * as accounts from "@/server/accounts/repository";
+import * as classes from "@/server/classes/repository";
 import {
   createAdminSchema,
   type CreateAdminInput,
@@ -87,5 +88,14 @@ export async function setUserStatus(
     throw new BusinessError("Bạn không thể tự khoá tài khoản của mình.");
   }
   if (!(await accounts.userExists(data.userId))) throw new NotFoundError("Không tìm thấy tài khoản.");
+  // BR-38: giảng viên đang dạy lớp chưa kết thúc thì phải đổi giảng viên cho các lớp đó trước khi khoá.
+  if (data.status === "LOCKED") {
+    const openClasses = await classes.listOpenClassNamesOfTeacher(data.userId);
+    if (openClasses.length > 0) {
+      throw new BusinessError(
+        `Giảng viên đang dạy lớp ${openClasses.join(", ")}. Hãy đổi giảng viên cho các lớp này trước khi khoá tài khoản.`,
+      );
+    }
+  }
   return accounts.updateUserStatus(data.userId, data.status);
 }

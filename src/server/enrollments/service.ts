@@ -10,6 +10,7 @@ import * as enrollments from "@/server/enrollments/repository";
 import {
   createEnrollmentSchema,
   type CreateEnrollmentInput,
+  enrollmentIdSchema,
   payEnrollmentSchema,
   type PayEnrollmentInput,
 } from "@/server/enrollments/schemas";
@@ -92,6 +93,7 @@ export async function paySimulated(
   assertRole(actor, "STUDENT");
   const data = payEnrollmentSchema.parse(input);
   return runInTransaction(async (ctx) => {
+    await enrollments.lockEnrollment(ctx, data.enrollmentId);
     const order = await enrollments.findOrder(data.enrollmentId, ctx);
     if (!order || order.studentId !== actor.id) throw new NotFoundError("Không tìm thấy đơn đăng ký.");
     if (order.status !== "PENDING_PAYMENT" && order.status !== "DEPOSITED") {
@@ -119,6 +121,12 @@ export async function paySimulated(
       const classes = await enrollments.findCartClasses(classIds, ctx);
       const counts = await enrollments.countActiveStudents(classIds, ctx);
       for (const klass of classes) {
+        // B3, BR-34: môn đã ngừng (hoặc về Nháp) thì không thanh toán đơn mới cho lớp của môn đó.
+        if (klass.course.status !== "PUBLISHED") {
+          throw new BusinessError(
+            `Môn ${klass.course.name} không còn mở đăng ký, không thanh toán được đơn này. Hãy huỷ đơn.`,
+          );
+        }
         if (klass.status !== "UPCOMING" || klass.startDate.getTime() <= todayDate(now).getTime()) {
           throw new BusinessError(`Lớp ${klass.name} không còn nhận đăng ký, không thanh toán được đơn này.`);
         }
@@ -171,6 +179,30 @@ export async function paySimulated(
     }
     await enrollments.updateEnrollment(ctx, order.id, { status: "PAID" });
     return { amount: view.amountDue, status: "PAID" };
+  });
+}
+
+/**
+ * US-20 (B4): học viên huỷ đơn chưa thanh toán. Đơn và các dòng chuyển `CANCELLED` (không xoá, BR-19),
+ * nên học viên đăng ký lại được chính các lớp đó (BR-21). Đơn đã cọc / trả đủ thì không huỷ được ở đây.
+ */
+export async function cancelEnrollment(actor: Actor | null, enrollmentId: number | string): Promise<void> {
+  assertRole(actor, "STUDENT");
+  const id = enrollmentIdSchema.parse(enrollmentId);
+  await runInTransaction(async (ctx) => {
+    await enrollments.lockEnrollment(ctx, id);
+    const order = await enrollments.findOrder(id, ctx);
+    if (!order || order.studentId !== actor.id) throw new NotFoundError("Không tìm thấy đơn đăng ký.");
+    const paid = order.payments.some((payment) => payment.status === "SUCCEEDED");
+    if (order.status !== "PENDING_PAYMENT" || paid) {
+      throw new BusinessError("Chỉ huỷ được đơn chưa thanh toán.");
+    }
+    await enrollments.setDetailStatus(
+      ctx,
+      order.lines.filter((line) => line.status !== "CANCELLED").map((line) => line.detailId),
+      "CANCELLED",
+    );
+    await enrollments.updateEnrollment(ctx, id, { status: "CANCELLED" });
   });
 }
 

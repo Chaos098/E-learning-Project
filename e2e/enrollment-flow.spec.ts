@@ -285,3 +285,25 @@ test("BR-10: học viên chưa đăng ký lớp thì không vào được nội 
   await expect(page.getByText("Bài 1.1: Bảng, khoá chính, khoá ngoại")).toBeVisible();
   await expect(page.getByText('Nội dung bài "Bảng, khoá chính, khoá ngoại"')).toHaveCount(0);
 });
+
+test("US-20 (B4): học viên huỷ đơn chưa thanh toán rồi đăng ký lại được chính lớp đó", async ({ page }) => {
+  const className = e2eClassName("CX");
+  await openClassesAsAdmin(page, [
+    { course: SEED.database, name: className, fee: "1.200.000", deposit: "300.000" },
+  ]);
+  await registerStudent(page, "Học viên E2E Huỷ đơn");
+
+  await addClassToCart(page, SEED.database, className);
+  await page.getByRole("button", { name: "Tạo đơn và thanh toán" }).click();
+  await expect(page).toHaveURL(/\/student\/orders\/\d+$/);
+
+  // Nút "Huỷ đơn" có hộp xác nhận (thao tác không hoàn tác được)
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Huỷ đơn" }).click();
+  await expect(page).toHaveURL("/student/orders");
+  await expect(page.getByRole("row").filter({ hasText: className })).toContainText("Đã huỷ");
+
+  // Đơn đã huỷ không giữ chỗ đăng ký: cho lại lớp vào giỏ và tạo đơn mới được
+  await addClassToCart(page, SEED.database, className);
+  await expect(page.getByRole("button", { name: "Tạo đơn và thanh toán" })).toBeEnabled();
+});

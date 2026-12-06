@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 
 import { type ActionState, toActionState } from "@/server/action-state";
 import { requireActor } from "@/server/auth/session";
-import { createEnrollment, paySimulated } from "@/server/enrollments/service";
+import { cancelEnrollment, createEnrollment, paySimulated } from "@/server/enrollments/service";
 import { formatVnd } from "@/lib/format";
 
 /** Giỏ đăng ký lưu trong cookie HttpOnly của trình duyệt: chỉ là danh sách mã lớp, giá luôn tính lại ở server. */
@@ -93,4 +93,16 @@ export async function paySimulatedAction(
     revalidatePath(`/student/orders/${enrollmentId}`);
     return toActionState(error);
   }
+}
+
+/** US-20: huỷ đơn chưa thanh toán rồi về danh sách đơn. */
+export async function cancelEnrollmentAction(enrollmentId: number): Promise<ActionState> {
+  const actor = await requireActor("STUDENT");
+  try {
+    await cancelEnrollment(actor, enrollmentId);
+  } catch (error) {
+    return toActionState(error);
+  }
+  revalidatePath("/student", "layout");
+  redirect("/student/orders");
 }

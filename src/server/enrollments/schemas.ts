@@ -17,3 +17,6 @@ export const payEnrollmentSchema = z.object({
 });
 
 export type PayEnrollmentInput = z.input<typeof payEnrollmentSchema>;
+
+/** US-20: huỷ đơn chưa thanh toán. */
+export const enrollmentIdSchema = z.coerce.number({ error: "Mã đơn không hợp lệ." }).int().positive();

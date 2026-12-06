@@ -150,6 +150,19 @@ export async function markLessonCompleted(
   });
 }
 
+/**
+ * C2: tính lại tiến độ của mọi học viên đang học / đã học các lớp của môn, sau khi Admin thêm hoặc xoá bài học.
+ * Gọi trong cùng transaction với thao tác thêm / xoá bài.
+ */
+export async function recomputeCourseProgressForCourse(ctx: DbContext, courseId: number): Promise<number> {
+  const details = await ctx.studentCourseDetail.findMany({
+    where: { status: { in: [...ACTIVE] }, class: { courseId } },
+    select: { id: true },
+  });
+  for (const detail of details) await recomputeCourseProcess(ctx, detail.id, courseId);
+  return details.length;
+}
+
 /** US-24: `course_process` = số bài đã hoàn thành / tổng số bài của môn (%), làm tròn 2 chữ số. */
 export async function recomputeCourseProcess(
   ctx: DbContext,

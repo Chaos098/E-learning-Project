@@ -84,11 +84,318 @@ async function seedPromotions() {
   console.log("Đã nạp khuyến mãi mẫu: Khai giảng tháng 12 (Python −20%).");
 }
 
+type Tx = Prisma.TransactionClient;
+type DemoClass = { id: number; name: string; courseId: number; tuitionFee: number; depositAmount: number };
+type DemoPromotion = { id: number; discountValue: number; maxDiscount: number | null } | null;
+
+/** Mã lớp → bài học của môn theo thứ tự chương, bài. */
+async function lessonIdsOf(tx: Tx, courseId: number): Promise<number[]> {
+  const lessons = await tx.lesson.findMany({
+    where: { section: { courseId } },
+    orderBy: [{ section: { orderNo: "asc" } }, { orderNo: "asc" }],
+    select: { id: true },
+  });
+  return lessons.map((lesson) => lesson.id);
+}
+
+/**
+ * Một đơn mẫu một lớp: giá như lúc đăng ký, các giao dịch đã thanh toán, quyền vào lớp và bài đã học.
+ * Số tiền tính đúng quy tắc của hệ thống (BR-27: chỉ đơn trả đủ được khuyến mãi).
+ */
+async function demoEnrollment(
+  tx: Tx,
+  input: {
+    studentId: number;
+    klass: DemoClass;
+    plan: "FULL" | "DEPOSIT";
+    promotion?: DemoPromotion;
+    payments: { type: "FULL" | "DEPOSIT" | "REMAINDER"; at: Date }[];
+    status: "DEPOSITED" | "PAID";
+    detailStatus: "STUDYING" | "COMPLETED";
+    lessonsDone: number;
+    enrolledAt: Date;
+  },
+) {
+  const { klass, promotion } = input;
+  const discount =
+    input.plan === "FULL" && promotion
+      ? Math.min(
+          Math.floor((klass.tuitionFee * promotion.discountValue) / 100),
+          promotion.maxDiscount ?? Infinity,
+        )
+      : 0;
+  const finalFee = klass.tuitionFee - discount;
+  const depositFee = Math.min(klass.depositAmount, klass.tuitionFee);
+  const enrollment = await tx.enrollment.create({
+    data: {
+      studentId: input.studentId,
+      paymentPlan: input.plan,
+      originalTotal: klass.tuitionFee,
+      discountTotal: discount,
+      tuition: finalFee,
+      deposit: input.plan === "DEPOSIT" ? depositFee : 0,
+      status: input.status,
+      dateEnroll: input.enrolledAt,
+    },
+  });
+  const lessons = await lessonIdsOf(tx, klass.courseId);
+  const done = lessons.slice(0, input.lessonsDone);
+  const detail = await tx.studentCourseDetail.create({
+    data: {
+      enrollmentId: enrollment.id,
+      studentId: input.studentId,
+      classId: klass.id,
+      tuitionFee: klass.tuitionFee,
+      depositFee,
+      discountAmount: discount,
+      discountSource: discount > 0 ? "PROMOTION" : "NONE",
+      promotionId: discount > 0 && promotion ? promotion.id : null,
+      finalFee,
+      status: input.detailStatus,
+      courseProcess: new Prisma.Decimal(
+        lessons.length ? Math.round((done.length / lessons.length) * 10000) / 100 : 0,
+      ),
+    },
+  });
+  for (const payment of input.payments) {
+    await tx.payment.create({
+      data: {
+        enrollmentId: enrollment.id,
+        amount:
+          payment.type === "DEPOSIT"
+            ? depositFee
+            : payment.type === "REMAINDER"
+              ? finalFee - depositFee
+              : finalFee,
+        paymentType: payment.type,
+        method: "SIMULATED",
+        transactionCode: `DEMO-${klass.name}-${input.studentId}-${payment.type}`,
+        status: "SUCCEEDED",
+        paidAt: payment.at,
+        description: "Dữ liệu demo",
+      },
+    });
+  }
+  await tx.study.create({ data: { studentId: input.studentId, classId: klass.id } });
+  for (const [index, lessonId] of done.entries()) {
+    await tx.lessonProgress.create({
+      data: { detailId: detail.id, lessonId, completedAt: addDays(input.enrolledAt, index + 1) },
+    });
+  }
+}
+
+/**
+ * Dữ liệu demo cho buổi bảo vệ (TD-15, nhóm D): ngày tính theo hôm nay nên lúc nào nạp cũng hợp lệ.
+ * - PY-00 (Python) và DB-00 (CSDL) đã kết thúc, có học viên học xong và giao dịch trong 3 tháng gần đây (để thống kê).
+ * - Lớp Python sắp khai giảng có đủ 5 học viên (3 trả đủ giá khuyến mãi, 2 mới cọc) nên sẽ mở lớp, không bị huỷ.
+ * - WEB-02 nhận đăng ký, thay cho WEB-01.
+ * Chỉ nạp một lần: đã có lớp PY-00 thì bỏ qua.
+ */
+async function seedDemo() {
+  if (await db.class.findFirst({ where: { name: "PY-00" } })) return;
+  const admin = await db.admin.findFirst({ where: { user: { email: "admin@elearning.local" } } });
+  const teachers = await db.teacher.findMany({
+    where: {
+      user: {
+        email: { in: ["gv.tranb@elearning.local", "gv.lec@elearning.local", "gv.phamd@elearning.local"] },
+      },
+    },
+    include: { user: { select: { email: true } } },
+  });
+  const teacher = (email: string) => teachers.find((item) => item.user.email === email)!.userId;
+  const students = await db.student.findMany({
+    where: { user: { email: { endsWith: "@elearning.local", startsWith: "hv" } } },
+    include: { user: { select: { email: true } } },
+  });
+  const student = (n: number) =>
+    students.find((item) => item.user.email === `hv${String(n).padStart(2, "0")}@elearning.local`)!.userId;
+  const python = await db.course.findFirst({ where: { name: "Lập trình Python cơ bản" } });
+  const database = await db.course.findFirst({ where: { name: "Cơ sở dữ liệu" } });
+  const web = await db.course.findFirst({ where: { name: "Thiết kế web với HTML và CSS" } });
+  if (!admin || teachers.length < 3 || students.length < 10 || !python || !database || !web) {
+    console.log("Thiếu dữ liệu mẫu gốc — bỏ qua dữ liệu demo.");
+    return;
+  }
+  const promotion = await db.promotion.findFirst({
+    where: { name: "Khai giảng tháng 12", status: "PUBLISHED" },
+    select: { id: true, discountValue: true, maxDiscount: true, startAt: true, endAt: true },
+  });
+  const now = new Date();
+  const today = todayDate(now);
+  const promoRunning = promotion && promotion.startAt <= now && promotion.endAt > now ? promotion : null;
+
+  await db.$transaction(
+    async (tx) => {
+      const newClass = (data: {
+        courseId: number;
+        teacherId: number;
+        name: string;
+        fee: number;
+        deposit: number;
+        min: number;
+        max: number;
+        start: Date;
+        end: Date;
+        status: "UPCOMING" | "FINISHED";
+      }) =>
+        tx.class.create({
+          data: {
+            courseId: data.courseId,
+            teacherId: data.teacherId,
+            adminId: admin.userId,
+            name: data.name,
+            tuitionFee: data.fee,
+            depositAmount: data.deposit,
+            minStudents: data.min,
+            maxStudents: data.max,
+            startDate: data.start,
+            endDate: data.end,
+            status: data.status,
+            dateCreated: addDays(data.start, -21),
+            exam: { create: { adminId: admin.userId, status: "DISABLED" } },
+          },
+        });
+
+      // Lớp đã kết thúc: dữ liệu cho "Môn học của tôi" (đã hoàn thành) và thống kê thu theo tháng.
+      const py0 = await newClass({
+        courseId: python.id,
+        teacherId: teacher("gv.tranb@elearning.local"),
+        name: "PY-00",
+        fee: 2_000_000,
+        deposit: 500_000,
+        min: 3,
+        max: 30,
+        start: addDays(today, -91),
+        end: addDays(today, -35),
+        status: "FINISHED",
+      });
+      for (const [index, n] of [6, 7, 8].entries()) {
+        await demoEnrollment(tx, {
+          studentId: student(n),
+          klass: py0,
+          plan: "FULL",
+          status: "PAID",
+          detailStatus: "COMPLETED",
+          payments: [{ type: "FULL", at: addDays(today, -100 + index) }],
+          lessonsDone: 99,
+          enrolledAt: addDays(today, -101 + index),
+        });
+      }
+      const db0 = await newClass({
+        courseId: database.id,
+        teacherId: teacher("gv.lec@elearning.local"),
+        name: "DB-00",
+        fee: 1_500_000,
+        deposit: 400_000,
+        min: 3,
+        max: 25,
+        start: addDays(today, -60),
+        end: addDays(today, -6),
+        status: "FINISHED",
+      });
+      await demoEnrollment(tx, {
+        studentId: student(6),
+        klass: db0,
+        plan: "FULL",
+        status: "PAID",
+        detailStatus: "COMPLETED",
+        payments: [{ type: "FULL", at: addDays(today, -66) }],
+        lessonsDone: 99,
+        enrolledAt: addDays(today, -67),
+      });
+      await demoEnrollment(tx, {
+        studentId: student(9),
+        klass: db0,
+        plan: "DEPOSIT",
+        status: "PAID",
+        detailStatus: "COMPLETED",
+        payments: [
+          { type: "DEPOSIT", at: addDays(today, -64) },
+          { type: "REMAINDER", at: addDays(today, -30) },
+        ],
+        lessonsDone: 99,
+        enrolledAt: addDays(today, -65),
+      });
+      await demoEnrollment(tx, {
+        studentId: student(10),
+        klass: db0,
+        plan: "FULL",
+        status: "PAID",
+        detailStatus: "COMPLETED",
+        payments: [{ type: "FULL", at: addDays(today, -62) }],
+        lessonsDone: 4,
+        enrolledAt: addDays(today, -63),
+      });
+
+      // Lớp Python sắp khai giảng có đủ sĩ số tối thiểu (5): PY-01 nếu còn nhận đăng ký, không thì mở PY-03.
+      let upcoming = await tx.class.findFirst({
+        where: { name: "PY-01", courseId: python.id, status: "UPCOMING", startDate: { gt: today } },
+      });
+      upcoming ??= await newClass({
+        courseId: python.id,
+        teacherId: teacher("gv.tranb@elearning.local"),
+        name: "PY-03",
+        fee: 2_000_000,
+        deposit: 500_000,
+        min: 5,
+        max: 30,
+        start: addDays(today, 14),
+        end: addDays(today, 70),
+        status: "UPCOMING",
+      });
+      for (const [index, n] of [1, 2, 3].entries()) {
+        await demoEnrollment(tx, {
+          studentId: student(n),
+          klass: upcoming,
+          plan: "FULL",
+          promotion: promoRunning,
+          status: "PAID",
+          detailStatus: "STUDYING",
+          payments: [{ type: "FULL", at: new Date(now.getTime() - (index + 1) * 3_600_000) }],
+          lessonsDone: n === 1 ? 2 : 0,
+          enrolledAt: new Date(now.getTime() - (index + 2) * 3_600_000),
+        });
+      }
+      for (const [index, n] of [4, 5].entries()) {
+        await demoEnrollment(tx, {
+          studentId: student(n),
+          klass: upcoming,
+          plan: "DEPOSIT",
+          status: "DEPOSITED",
+          detailStatus: "STUDYING",
+          payments: [{ type: "DEPOSIT", at: addDays(today, -3 + index) }],
+          lessonsDone: 0,
+          enrolledAt: addDays(today, -3 + index),
+        });
+      }
+
+      // Lớp web mới nhận đăng ký, thay cho WEB-01 đã bị tự huỷ.
+      await newClass({
+        courseId: web.id,
+        teacherId: teacher("gv.phamd@elearning.local"),
+        name: "WEB-02",
+        fee: 1_800_000,
+        deposit: 450_000,
+        min: 3,
+        max: 25,
+        start: addDays(today, 21),
+        end: addDays(today, 63),
+        status: "UPCOMING",
+      });
+    },
+    { timeout: 60_000 },
+  );
+  console.log(
+    "Đã nạp dữ liệu demo: PY-00, DB-00 đã kết thúc; lớp Python sắp khai giảng đủ 5 học viên; WEB-02.",
+  );
+}
+
 async function main() {
   const userCount = await db.user.count();
   if (userCount > 0) {
     console.log(`CSDL đã có ${userCount} tài khoản — bỏ qua dữ liệu mẫu.`);
     await seedPromotions();
+    await seedDemo();
     return;
   }
 
@@ -252,6 +559,7 @@ async function main() {
   console.log("Đã nạp dữ liệu mẫu: 1 Admin, 3 giảng viên, 10 học viên, 4 môn học, 4 lớp.");
   console.log(`Mật khẩu chung của tài khoản mẫu: ${DEMO_PASSWORD} (ví dụ admin@elearning.local).`);
   await seedPromotions();
+  await seedDemo();
 }
 
 main()

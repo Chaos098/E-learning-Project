@@ -12,6 +12,7 @@ import {
   type UpdateClassInput,
 } from "@/server/classes/schemas";
 import * as courses from "@/server/courses/repository";
+import * as enrollments from "@/server/enrollments/repository";
 import { type DbContext, runInTransaction } from "@/server/data/client";
 import { BusinessError, NotFoundError } from "@/server/errors";
 
@@ -100,9 +101,18 @@ export async function updateClass(
   const id = classIdSchema.parse(classId);
   const data = updateClassSchema.parse(input);
   return runInTransaction(async (ctx) => {
+    // Khoá dòng lớp: thanh toán cũng khoá dòng này khi lấy chỗ, nên số học viên dưới đây không đổi giữa chừng.
+    await enrollments.lockClasses(ctx, [id]);
     const current = await classes.findClass(id, ctx);
     if (!current) throw new NotFoundError("Không tìm thấy lớp học.");
     if (current.status !== "UPCOMING") throw new BusinessError("Chỉ sửa được lớp đang nhận đăng ký.");
+    // BR-37: sĩ số tối đa không nhỏ hơn số học viên đã cọc hoặc trả đủ.
+    const active = (await classes.countActiveStudents([id], ctx)).get(id) ?? 0;
+    if (data.maxStudents < active) {
+      throw new BusinessError(
+        `Lớp đã có ${active} học viên đã cọc hoặc trả đủ; sĩ số tối đa không được nhỏ hơn ${active}.`,
+      );
+    }
     if (current.startDate.getTime() !== data.startDate.getTime()) {
       assertStartDate(data.startDate, current.dateCreated, now);
     }

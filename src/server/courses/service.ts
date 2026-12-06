@@ -14,6 +14,7 @@ import {
 } from "@/server/courses/schemas";
 import { canDownloadLessonAttachment } from "@/server/courses/queries";
 import { runInTransaction } from "@/server/data/client";
+import * as learning from "@/server/learning/repository";
 import { BusinessError, NotFoundError } from "@/server/errors";
 import { validateUpload } from "@/server/files/rules";
 import { deleteUpload, readUpload, type StoredFile, saveUpload } from "@/server/files/storage";
@@ -145,15 +146,19 @@ export async function createLesson(
   if (hasFile) validateUpload(attachment);
   const attachmentUrl = hasFile ? await saveUpload("lessons", attachment) : null;
   try {
-    return await runInTransaction((ctx) =>
-      courses.appendLesson(ctx, id, {
+    return await runInTransaction(async (ctx) => {
+      const lesson = await courses.appendLesson(ctx, id, {
         title: data.title,
         description: data.description,
         videoUrl: data.videoUrl,
         content: data.content,
         attachmentUrl,
-      }),
-    );
+      });
+      // C2: tổng số bài của môn đổi nên tiến độ của học viên đang học phải tính lại.
+      const section = await courses.findSection(id, ctx);
+      if (section) await learning.recomputeCourseProgressForCourse(ctx, section.courseId);
+      return lesson;
+    });
   } catch (error) {
     await deleteUpload(attachmentUrl);
     throw error;
@@ -194,14 +199,25 @@ export async function updateLesson(
   }
 }
 
-/** Xoá bài học (cùng file đính kèm) rồi đánh số lại các bài còn lại trong chương. */
+/**
+ * Xoá bài học (cùng file đính kèm) rồi đánh số lại các bài còn lại trong chương.
+ * BR-36 (Q-94 phương án a): bài đã có học viên hoàn thành thì không xoá được, để giữ lịch sử học tập (BR-19).
+ * Xoá xong thì tính lại tiến độ của học viên đang học môn (C2).
+ */
 export async function deleteLesson(actor: Actor | null, lessonId: number | string): Promise<void> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(lessonId);
   const lesson = await getLessonOrThrow(id);
   await runInTransaction(async (ctx) => {
+    if ((await courses.countLessonProgress(ctx, id)) > 0) {
+      throw new BusinessError(
+        "Bài học đã có học viên học nên không xoá được. Hãy sửa nội dung bài học thay vì xoá.",
+      );
+    }
+    const section = await courses.findSection(lesson.sectionId, ctx);
     await courses.deleteLesson(ctx, id);
     await courses.renumberLessons(ctx, lesson.sectionId);
+    if (section) await learning.recomputeCourseProgressForCourse(ctx, section.courseId);
   });
   await deleteUpload(lesson.attachmentUrl);
 }

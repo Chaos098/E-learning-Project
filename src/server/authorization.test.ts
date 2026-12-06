@@ -77,6 +77,7 @@ const GUARDED: Record<string, UserRole[]> = {
   "enrollments/queries.studentDebtNotices": ["STUDENT"],
   "enrollments/service.createEnrollment": ["STUDENT"],
   "enrollments/service.paySimulated": ["STUDENT"],
+  "enrollments/service.cancelEnrollment": ["STUDENT"],
   "learning/queries.studentMyCourses": ["STUDENT"],
   "learning/queries.studentClassContent": ["STUDENT"],
   "learning/queries.studentGetLesson": ["STUDENT"],

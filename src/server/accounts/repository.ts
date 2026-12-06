@@ -29,8 +29,9 @@ export async function findIdentityById(id: number): Promise<UserIdentity | null>
   });
 }
 
+/** Email đã có chưa, không phân biệt hoa / thường (BR-39). */
 export async function emailExists(email: string): Promise<boolean> {
-  return (await conn().user.count({ where: { email } })) > 0;
+  return (await conn().user.count({ where: { email: { equals: email.trim(), mode: "insensitive" } } })) > 0;
 }
 
 /**
@@ -46,7 +47,13 @@ export async function createUser(user: NewUser): Promise<CreatedUser> {
         : { student: { create: {} } };
   return translateErrors(() =>
     conn().user.create({
-      data: { email: user.email, name: user.name, hashedPwd: user.hashedPwd, role: user.role, ...child },
+      data: {
+        email: user.email.trim().toLowerCase(),
+        name: user.name,
+        hashedPwd: user.hashedPwd,
+        role: user.role,
+        ...child,
+      },
       select: createdUserSelect,
     }),
   );

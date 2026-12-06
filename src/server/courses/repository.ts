@@ -279,6 +279,11 @@ export async function updateLesson(
   return conn().lesson.update({ where: { id: lessonId }, data: fields });
 }
 
+/** Số lượt học viên đã hoàn thành bài học này (B1, BR-36: đã có người học thì không xoá). */
+export async function countLessonProgress(ctx: DbContext, lessonId: number): Promise<number> {
+  return ctx.lessonProgress.count({ where: { lessonId } });
+}
+
 export async function deleteLesson(ctx: DbContext, lessonId: number): Promise<void> {
   await ctx.lesson.delete({ where: { id: lessonId } });
 }

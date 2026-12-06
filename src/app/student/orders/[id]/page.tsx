@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ActionForm } from "@/components/action-form";
 import { PageHeader } from "@/components/app-shell";
+import { SubmitButton } from "@/components/submit-button";
 import { PriceTag } from "@/components/price-tag";
 import { StatusBadge } from "@/components/status-badge";
 import { formatDate, formatDateTime, formatVnd } from "@/lib/format";
 import { idParam } from "@/lib/params";
 import { requireActor } from "@/server/auth/session";
-import { paySimulatedAction } from "@/server/enrollments/actions";
+import { cancelEnrollmentAction, paySimulatedAction } from "@/server/enrollments/actions";
 import { simulatedPaymentEnabled, studentGetOrder } from "@/server/enrollments/queries";
 import { NotFoundError } from "@/server/errors";
 import { discountPercent } from "@/server/shared/pricing";
@@ -152,6 +154,17 @@ export default async function OrderPage({ params }: PageProps<"/student/orders/[
                 </p>
               ) : null}
             </div>
+          ) : null}
+          {order.status === "PENDING_PAYMENT" && order.paid === 0 ? (
+            <ActionForm
+              action={cancelEnrollmentAction.bind(null, order.id)}
+              confirmMessage="Huỷ đơn đăng ký này? Các lớp trong đơn sẽ được bỏ, bạn có thể đăng ký lại sau."
+              className="mt-3"
+            >
+              <SubmitButton variant="destructive" size="sm" pendingText="Đang huỷ…">
+                Huỷ đơn
+              </SubmitButton>
+            </ActionForm>
           ) : null}
           {order.status === "PAID" || order.status === "DEPOSITED" ? (
             <Link href="/student" className="text-brand-text mt-4 block font-semibold hover:underline">

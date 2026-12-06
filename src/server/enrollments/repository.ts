@@ -41,6 +41,11 @@ export async function findCartClasses(classIds: number[], ctx?: DbContext): Prom
   return classIds.flatMap((id) => (byId.has(id) ? [byId.get(id)!] : []));
 }
 
+/** Khoá dòng đơn tới hết transaction, để thanh toán và huỷ cùng một đơn không chạy chồng lên nhau (B4). */
+export async function lockEnrollment(ctx: DbContext, enrollmentId: number): Promise<void> {
+  await ctx.$queryRaw`SELECT enrollment_id FROM enrollment WHERE enrollment_id = ${enrollmentId} FOR UPDATE`;
+}
+
 /** Khoá các dòng lớp tới hết transaction để hai người không cùng lấy chỗ cuối cùng (BR-08). */
 export async function lockClasses(ctx: DbContext, classIds: number[]): Promise<void> {
   if (classIds.length === 0) return;

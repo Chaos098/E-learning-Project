@@ -34,10 +34,10 @@ function toListItem({ teacher, ...row }: ListRow): Omit<ClassListItem, "studentC
 }
 
 /** Số học viên còn hiệu lực (đã cọc hoặc trả đủ) của từng lớp, dùng cho sĩ số và số chỗ còn lại (BR-08, TD-09). */
-export async function countActiveStudents(classIds: number[]): Promise<Map<number, number>> {
+export async function countActiveStudents(classIds: number[], ctx?: DbContext): Promise<Map<number, number>> {
   const result = new Map(classIds.map((id) => [id, 0]));
   if (classIds.length === 0) return result;
-  const rows = await conn().studentCourseDetail.groupBy({
+  const rows = await conn(ctx).studentCourseDetail.groupBy({
     by: ["classId"],
     where: { classId: { in: classIds }, status: { in: ["STUDYING", "COMPLETED"] } },
     _count: { _all: true },
@@ -158,6 +158,16 @@ export async function listUpcomingPublicClasses(limit: number) {
     },
   });
   return rows.map(({ teacher, ...row }) => ({ ...row, teacherName: teacher.user.name }));
+}
+
+/** Tên các lớp chưa kết thúc, chưa huỷ của một giảng viên (B6: không khoá giảng viên đang dạy). */
+export async function listOpenClassNamesOfTeacher(teacherId: number): Promise<string[]> {
+  const rows = await conn().class.findMany({
+    where: { teacherId, status: { in: ["UPCOMING", "ONGOING"] } },
+    orderBy: { startDate: "asc" },
+    select: { name: true },
+  });
+  return rows.map((row) => row.name);
 }
 
 /** Giảng viên đang hoạt động, dùng cho ô chọn khi mở lớp / đổi giảng viên. */
