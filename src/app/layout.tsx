@@ -19,8 +19,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${inter.variable} h-full font-sans antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    // Tiện ích trình duyệt (ví dụ Liner) thêm thuộc tính `data-*` vào <html>, <body> trước khi React hydrate,
+    // làm Next báo "hydration mismatch". suppressHydrationWarning chỉ bỏ qua thuộc tính của chính hai thẻ này;
+    // lỗi hydrate thật ở các component bên trong vẫn được báo.
+    <html lang="vi" className={`${inter.variable} h-full font-sans antialiased`} suppressHydrationWarning>
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
+        {children}
+      </body>
     </html>
   );
 }
