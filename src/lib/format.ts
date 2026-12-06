@@ -69,3 +69,47 @@ export function todayDate(now: Date = new Date()): Date {
   }).format(now);
   return new Date(`${parts}T00:00:00Z`);
 }
+
+/** Giá trị cho ô `<input type="datetime-local">` theo giờ Việt Nam: "2026-12-15T08:30". */
+export function toDateTimeInputValue(date: Date | null | undefined): string {
+  if (!date) return "";
+  const parts = Object.fromEntries(
+    dateTimePartsFormatter.formatToParts(date).map((part) => [part.type, part.value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+
+/**
+ * Đọc chuỗi "yyyy-MM-ddTHH:mm" của ô `datetime-local` theo giờ Việt Nam (UTC+7, không có giờ mùa hè).
+ * Sai định dạng trả về null.
+ */
+export function parseDateTimeInput(value: string): Date | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}:00+07:00`);
+  return Number.isNaN(date.getTime()) || toDateTimeInputValue(date) !== value ? null : date;
+}
+
+/**
+ * Đường dẫn nhúng của video bài học (A-4: video ở YouTube hoặc Google Drive). Link khác trả về null để trang chỉ hiện liên kết.
+ */
+export function videoEmbedUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, "");
+    if (host === "youtube.com" || host === "m.youtube.com") {
+      const id = parsed.searchParams.get("v");
+      return id && /^[\w-]{6,}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    }
+    if (host === "youtu.be") {
+      const id = parsed.pathname.slice(1);
+      return /^[\w-]{6,}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    }
+    if (host === "drive.google.com") {
+      const match = parsed.pathname.match(/\/file\/d\/([\w-]+)/);
+      return match ? `https://drive.google.com/file/d/${match[1]}/preview` : null;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}

@@ -45,33 +45,100 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Token của giao diện demo chuẩn (docs/ui/E-Learning_Demo.html, Q-87) */
+  --color-ink: #011129;
+  --color-body: #2c3e5d;
+  --color-subtle: #626f86;
+  --color-faint: #8e96a5;
+  --color-page: #f4f6fa;
+  --color-line: #dde4ee;
+  --color-line-strong: #b3b9c4;
+  --color-brand: #00bbff;
+  --color-brand-text: #0091d4;
+  --color-brand-deep: #005de6;
+  --color-brand-wash: #ebfaff;
+  --color-brand-soft: #f6fdff;
+  --color-brand-line: #9de4ff;
+  --color-ok: #00a141;
+  --color-ok-wash: #f1fbf5;
+  --color-ok-line: #bde8cc;
+  --color-er: #e21d12;
+  --color-er-wash: #fff6f6;
+  --color-er-line: #ffd3d0;
+  --color-wa: #ff8a1e;
+  --color-wa-wash: #fff7f1;
+  --color-wa-line: #ffd9b8;
+  --color-vi: #784dc7;
+  --color-vi-wash: #f9f7ff;
+  --shadow-soft: 0 1px 2px rgba(26, 59, 108, 0.25);
+  --shadow-float: 0 0 10px -4px rgba(26, 59, 108, 0.12), 0 18px 28px 8px rgba(26, 59, 108, 0.1);
+}
+
+/*
+ * Ánh xạ lại bảng màu xám và xanh của Tailwind sang màu của giao diện demo,
+ * để mọi trang đang dùng `neutral-*` / `blue-*` đổi màu theo mà không phải sửa từng trang.
+ */
+@theme {
+  --color-neutral-50: #f7f8f9;
+  --color-neutral-100: #f1f2f4;
+  --color-neutral-200: #dde4ee;
+  --color-neutral-300: #b3b9c4;
+  --color-neutral-400: #8e96a5;
+  --color-neutral-500: #758195;
+  --color-neutral-600: #626f86;
+  --color-neutral-700: #2c3e5d;
+  --color-neutral-800: #1c2c47;
+  --color-neutral-900: #011129;
+  --color-neutral-950: #011129;
+  --color-blue-50: #ebfaff;
+  --color-blue-100: #d6f4ff;
+  --color-blue-200: #9de4ff;
+  --color-blue-500: #00bbff;
+  --color-blue-600: #00bbff;
+  --color-blue-700: #0091d4;
+  --color-blue-800: #005de6;
+  --color-green-50: #f1fbf5;
+  --color-green-200: #bde8cc;
+  --color-green-700: #00a141;
+  --color-green-800: #00802f;
+  --color-red-50: #fff6f6;
+  --color-red-200: #ffd3d0;
+  --color-red-600: #e21d12;
+  --color-red-700: #e21d12;
+  --color-red-800: #b5170e;
+  --color-amber-50: #fff7f1;
+  --color-amber-200: #ffd9b8;
+  --color-amber-300: #ffd9b8;
+  --color-amber-800: #c25e00;
+  --color-amber-900: #8f4500;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #f4f6fa;
+  --foreground: #2c3e5d;
+  --card: #ffffff;
+  --card-foreground: #2c3e5d;
+  --popover: #ffffff;
+  --popover-foreground: #2c3e5d;
+  --primary: #00bbff;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #2c3e5d;
+  --muted: #f1f2f4;
+  --muted-foreground: #626f86;
+  --accent: #f6fdff;
+  --accent-foreground: #0091d4;
+  --destructive: #e21d12;
+  --border: #dde4ee;
+  --input: #dde4ee;
+  --ring: #00bbff;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -126,4 +193,21 @@
   html {
     @apply font-sans;
   }
+}
+
+@layer base {
+  body {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    color: var(--color-ink);
+  }
+}
+
+/* Gradient của thanh trên và hero (giống --grad của demo). */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(100deg, #0076d7 0%, #00bbff 48%, #006bd1 100%);
 }

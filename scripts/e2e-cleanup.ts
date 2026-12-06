@@ -1,5 +1,8 @@
-// Dọn dữ liệu do kịch bản E2E tạo ra (tên bắt đầu bằng "E2E", email @e2e.local), giữ nguyên dữ liệu mẫu.
+// Dọn dữ liệu do kịch bản E2E tạo ra (tên môn, lớp, chương trình khuyến mãi bắt đầu bằng "E2E",
+// email @e2e.local), giữ nguyên dữ liệu mẫu.
 // Được e2e/global-teardown.ts gọi sau khi chạy Playwright; chạy tay: npx tsx scripts/e2e-cleanup.ts
+// `--all` (lệnh `npm run db:clean-test`): dọn thêm dữ liệu Vitest còn sót (email @test.local) khi test bị ngắt
+// giữa chừng. Không dùng `--all` trong lúc Vitest đang chạy.
 import "dotenv/config";
 
 import { rm } from "node:fs/promises";
@@ -11,10 +14,24 @@ import { PrismaClient } from "../src/generated/prisma/client";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 
+const ALL = process.argv.includes("--all");
+const testEmail = ALL
+  ? { OR: [{ email: { endsWith: "@e2e.local" } }, { email: { endsWith: "@test.local" } }] }
+  : { email: { endsWith: "@e2e.local" } };
+
 async function main() {
-  const classFilter = { OR: [{ name: { startsWith: "E2E" } }, { course: { name: { startsWith: "E2E" } } }] };
+  const testAdmin = { user: testEmail };
+  const courseFilter = { OR: [{ name: { startsWith: "E2E" } }, { admin: testAdmin }] };
+  const classFilter = {
+    OR: [
+      { name: { startsWith: "E2E" } },
+      { course: courseFilter },
+      { teacher: { user: testEmail } },
+      { admin: testAdmin },
+    ],
+  };
   const lessons = await db.lesson.findMany({
-    where: { section: { course: { name: { startsWith: "E2E" } } }, attachmentUrl: { not: null } },
+    where: { section: { course: courseFilter }, attachmentUrl: { not: null } },
     select: { attachmentUrl: true },
   });
   const uploadRoot = path.resolve(process.env.UPLOAD_DIR ?? "./uploads");
@@ -22,11 +39,32 @@ async function main() {
     const file = path.resolve(uploadRoot, lesson.attachmentUrl!);
     if (file.startsWith(uploadRoot + path.sep)) await rm(file, { force: true });
   }
+  // Sprint 3: đơn đăng ký, thanh toán, học tập, tiến độ của học viên E2E và của các lớp E2E;
+  // chương trình khuyến mãi tên "E2E…". Không đụng tới dữ liệu của học viên mẫu hay của Vitest.
+  const e2eStudent = { user: testEmail };
+  const detailFilter = { OR: [{ student: e2eStudent }, { class: classFilter }] };
+  const enrollmentIds = (
+    await db.studentCourseDetail.findMany({ where: detailFilter, select: { enrollmentId: true } })
+  ).map((row) => row.enrollmentId);
+  const enrollmentFilter = { OR: [{ student: e2eStudent }, { id: { in: enrollmentIds } }] };
+  await db.lessonProgress.deleteMany({ where: { detail: detailFilter } });
+  await db.studentCourseDetail.deleteMany({
+    where: { OR: [detailFilter, { enrollment: enrollmentFilter }] },
+  });
+  await db.study.deleteMany({ where: { OR: [{ student: e2eStudent }, { class: classFilter }] } });
+  await db.payment.deleteMany({ where: { enrollment: enrollmentFilter } });
+  await db.enrollment.deleteMany({ where: enrollmentFilter });
+  const promotionFilter = { OR: [{ name: { startsWith: "E2E" } }, { admin: testAdmin }] };
+  await db.promotionCourse.deleteMany({
+    where: { OR: [{ course: courseFilter }, { promotion: promotionFilter }] },
+  });
+  await db.promotion.deleteMany({ where: promotionFilter });
+
   await db.exam.deleteMany({ where: { class: classFilter } });
   await db.class.deleteMany({ where: classFilter });
-  await db.course.deleteMany({ where: { name: { startsWith: "E2E" } } });
-  const users = await db.user.deleteMany({ where: { email: { endsWith: "@e2e.local" } } });
-  console.log(`Đã dọn dữ liệu E2E (${users.count} tài khoản).`);
+  await db.course.deleteMany({ where: courseFilter });
+  const users = await db.user.deleteMany({ where: testEmail });
+  console.log(`Đã dọn dữ liệu ${ALL ? "E2E và Vitest" : "E2E"} (${users.count} tài khoản).`);
 }
 
 main()

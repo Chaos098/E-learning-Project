@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { BusinessError } from "@/server/errors";
-import {
-  contentTypeOf,
-  displayFileName,
-  resolveUploadPath,
-  safeFileName,
-  validateUpload,
-} from "@/server/files/storage";
+import { contentTypeOf, displayFileName, safeFileName, validateUpload } from "@/server/files/rules";
+import { resolveUploadPath } from "@/server/files/storage";
 
 const MB = 1024 * 1024;
 

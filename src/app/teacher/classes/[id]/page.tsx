@@ -58,7 +58,7 @@ export default async function TeacherClassPage({ params }: PageProps<"/teacher/c
           <dt className="text-neutral-500">Nội dung môn học</dt>
           <dd className="text-lg font-semibold">{item.course.sections.length} chương</dd>
           <dd className="text-xs text-neutral-500">
-            {item.course.sections.reduce((sum, section) => sum + section._count.lessons, 0)} bài học
+            {item.course.sections.reduce((sum, section) => sum + section.lessonCount, 0)} bài học
           </dd>
         </div>
       </dl>

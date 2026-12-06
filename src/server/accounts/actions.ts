@@ -12,7 +12,7 @@ import {
   setUserStatus,
   updateSalaryCoefficient,
 } from "@/server/accounts/service";
-import { authenticate } from "@/server/auth/authenticate";
+import { authenticate } from "@/server/auth/service";
 import { signIn, signOut } from "@/server/auth/config";
 import { safeCallbackPath } from "@/server/auth/roles";
 import { requireActor } from "@/server/auth/session";

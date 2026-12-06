@@ -6,12 +6,12 @@ export function FormMessage({ state }: { state: ActionState }) {
   return state.ok ? (
     <p
       role="status"
-      className="rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800"
+      className="border-ok-line bg-ok-wash text-body rounded-lg border px-3 py-2.5 text-[13px]"
     >
       ✓ {state.message}
     </p>
   ) : (
-    <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+    <p role="alert" className="border-er-line bg-er-wash text-body rounded-lg border px-3 py-2.5 text-[13px]">
       ⚠ {state.message}
     </p>
   );
@@ -21,7 +21,7 @@ export function FormMessage({ state }: { state: ActionState }) {
 export function FieldError({ id, errors }: { id: string; errors?: string[] }) {
   if (!errors?.length) return null;
   return (
-    <p id={id} className="text-sm text-red-700">
+    <p id={id} className="text-er text-xs">
       {errors[0]}
     </p>
   );

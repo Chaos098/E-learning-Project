@@ -43,7 +43,9 @@ npm run dev
 | `npm run test` | Unit test và test tích hợp (Vitest); test tích hợp cần CSDL đang chạy |
 | `npm run test:e2e` | Kiểm thử trên trình duyệt (Playwright, cổng 3100); lần đầu chạy `npx playwright install chromium`. Phải tắt `npm run dev` trước vì Next 16 không cho chạy hai dev server trong cùng thư mục |
 | `npm run db:migrate` | Tạo và áp migration sau khi sửa `prisma/schema.prisma` |
-| `npm run db:seed` | Nạp dữ liệu mẫu |
+| `npm run db:seed` | Nạp dữ liệu mẫu. CSDL trống thì nạp đủ; CSDL đã có dữ liệu thì chỉ thêm phần còn thiếu (khuyến mãi mẫu, dữ liệu demo: lớp đã kết thúc, lớp Python đủ sĩ số, giao dịch nhiều tháng). Chạy lại nhiều lần không bị trùng |
+| `npm run db:clean-test` | Dọn dữ liệu test còn sót (email `@e2e.local`, `@test.local`, môn / lớp / khuyến mãi tên "E2E…") khi test bị ngắt giữa chừng. Không chạy khi test đang chạy |
+| `npm run db:reset` | **Xoá toàn bộ CSDL**, chạy lại migration và nạp dữ liệu mẫu từ đầu. Chỉ dùng khi muốn làm lại dữ liệu demo sạch |
 | `npm run db:studio` | Xem dữ liệu bằng Prisma Studio |
 | `npm run db:down` | Tắt PostgreSQL |
 

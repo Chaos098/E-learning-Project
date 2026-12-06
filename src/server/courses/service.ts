@@ -1,5 +1,7 @@
-import { db } from "@/lib/db";
+// Lớp nghiệp vụ — các thao tác ghi của phân hệ môn học (US-07 → US-09) và tải file bài học (FR-2.4).
 import { type Actor, assertRole } from "@/server/auth/roles";
+import type { Course, Direction, Lesson, Section } from "@/server/courses/dto";
+import * as courses from "@/server/courses/repository";
 import {
   courseSchema,
   type CourseInput,
@@ -10,117 +12,120 @@ import {
   sectionSchema,
   type SectionInput,
 } from "@/server/courses/schemas";
+import { canDownloadLessonAttachment } from "@/server/courses/queries";
+import { runInTransaction } from "@/server/data/client";
+import * as learning from "@/server/learning/repository";
 import { BusinessError, NotFoundError } from "@/server/errors";
-import { deleteUpload, saveUpload, validateUpload } from "@/server/files/storage";
-
-type Direction = "up" | "down";
+import { validateUpload } from "@/server/files/rules";
+import { deleteUpload, readUpload, type StoredFile, saveUpload } from "@/server/files/storage";
 
 // ---------- Môn học (US-07) ----------
 
 /** US-07: Admin tạo môn học; ghi `admin_id` người tạo, `course_date_created` tự ghi. */
-export async function createCourse(actor: Actor | null, input: CourseInput) {
+export async function createCourse(actor: Actor | null, input: CourseInput): Promise<Course> {
   assertRole(actor, "ADMIN");
   const data = courseSchema.parse(input);
-  return db.course.create({
-    data: {
-      adminId: actor.id,
-      name: data.name,
-      description: data.description,
-      status: data.status,
-      dateEnd: data.dateEnd,
-    },
+  return courses.createCourse(actor.id, {
+    name: data.name,
+    description: data.description,
+    status: data.status,
+    dateEnd: data.dateEnd,
   });
 }
 
-/** US-07: sửa môn học; "ẩn" là chuyển `ARCHIVED` — không xoá hẳn (BR-19). */
-export async function updateCourse(actor: Actor | null, courseId: number | string, input: CourseInput) {
+/** US-07: sửa môn học; "ẩn" là chuyển `ARCHIVED` — không xoá hẳn (BR-19, BR-34). */
+export async function updateCourse(
+  actor: Actor | null,
+  courseId: number | string,
+  input: CourseInput,
+): Promise<Course> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(courseId);
   const data = courseSchema.parse(input);
   await getCourseOrThrow(id);
-  return db.course.update({
-    where: { id },
-    data: { name: data.name, description: data.description, status: data.status, dateEnd: data.dateEnd },
+  return courses.updateCourse(id, {
+    name: data.name,
+    description: data.description,
+    status: data.status,
+    dateEnd: data.dateEnd,
   });
 }
 
-async function getCourseOrThrow(id: number) {
-  const course = await db.course.findUnique({ where: { id }, select: { id: true } });
+async function getCourseOrThrow(id: number): Promise<Course> {
+  const course = await courses.findCourse(id);
   if (!course) throw new NotFoundError("Không tìm thấy môn học.");
   return course;
+}
+
+async function getSectionOrThrow(id: number): Promise<Section> {
+  const section = await courses.findSection(id);
+  if (!section) throw new NotFoundError("Không tìm thấy chương.");
+  return section;
+}
+
+async function getLessonOrThrow(id: number): Promise<Lesson> {
+  const lesson = await courses.findLesson(id);
+  if (!lesson) throw new NotFoundError("Không tìm thấy bài học.");
+  return lesson;
 }
 
 // ---------- Chương (US-08) ----------
 
 /** US-08: thêm chương vào cuối môn học. */
-export async function createSection(actor: Actor | null, courseId: number | string, input: SectionInput) {
+export async function createSection(
+  actor: Actor | null,
+  courseId: number | string,
+  input: SectionInput,
+): Promise<Section> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(courseId);
   const data = sectionSchema.parse(input);
   await getCourseOrThrow(id);
-  return db.$transaction(async (tx) => {
-    const last = await tx.section.aggregate({ where: { courseId: id }, _max: { orderNo: true } });
-    return tx.section.create({
-      data: {
-        courseId: id,
-        name: data.name,
-        description: data.description,
-        orderNo: (last._max.orderNo ?? 0) + 1,
-      },
-    });
-  });
+  return runInTransaction((ctx) =>
+    courses.appendSection(ctx, id, { name: data.name, description: data.description }),
+  );
 }
 
-export async function updateSection(actor: Actor | null, sectionId: number | string, input: SectionInput) {
+export async function updateSection(
+  actor: Actor | null,
+  sectionId: number | string,
+  input: SectionInput,
+): Promise<Section> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(sectionId);
   const data = sectionSchema.parse(input);
-  const section = await db.section.findUnique({ where: { id }, select: { id: true } });
-  if (!section) throw new NotFoundError("Không tìm thấy chương.");
-  return db.section.update({ where: { id }, data: { name: data.name, description: data.description } });
+  await getSectionOrThrow(id);
+  return courses.updateSection(id, { name: data.name, description: data.description });
 }
 
 /** Xoá chương rỗng rồi đánh số lại các chương còn lại. Chương còn bài học thì phải xoá bài trước. */
-export async function deleteSection(actor: Actor | null, sectionId: number | string) {
+export async function deleteSection(actor: Actor | null, sectionId: number | string): Promise<void> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(sectionId);
-  const section = await db.section.findUnique({
-    where: { id },
-    select: { id: true, courseId: true, _count: { select: { lessons: true } } },
-  });
-  if (!section) throw new NotFoundError("Không tìm thấy chương.");
-  if (section._count.lessons > 0)
-    throw new BusinessError("Chương còn bài học. Hãy xoá các bài học trong chương trước.");
-  await db.$transaction(async (tx) => {
-    await tx.section.delete({ where: { id } });
-    const rest = await tx.section.findMany({
-      where: { courseId: section.courseId },
-      orderBy: { orderNo: "asc" },
-      select: { id: true },
-    });
-    for (const [index, item] of rest.entries()) {
-      await tx.section.update({ where: { id: item.id }, data: { orderNo: index + 1 } });
-    }
+  const section = await getSectionOrThrow(id);
+  await runInTransaction(async (ctx) => {
+    // Đếm trong cùng transaction: bài học thêm vào giữa chừng không bị xoá theo chương (khoá ngoại CASCADE).
+    if ((await courses.countLessonsInSection(id, ctx)) > 0)
+      throw new BusinessError("Chương còn bài học. Hãy xoá các bài học trong chương trước.");
+    await courses.deleteSection(ctx, id);
+    await courses.renumberSections(ctx, section.courseId);
   });
 }
 
 /** US-08: đổi thứ tự chương bằng cách đổi chỗ với chương liền trước / liền sau. */
-export async function moveSection(actor: Actor | null, input: { id: number | string; direction: Direction }) {
+export async function moveSection(
+  actor: Actor | null,
+  input: { id: number | string; direction: Direction },
+): Promise<void> {
   assertRole(actor, "ADMIN");
   const data = moveSchema.parse(input);
-  await db.$transaction(async (tx) => {
-    const section = await tx.section.findUnique({ where: { id: data.id } });
+  await runInTransaction(async (ctx) => {
+    const section = await courses.findSection(data.id, ctx);
     if (!section) throw new NotFoundError("Không tìm thấy chương.");
-    const neighbor = await tx.section.findFirst({
-      where: {
-        courseId: section.courseId,
-        orderNo: data.direction === "up" ? { lt: section.orderNo } : { gt: section.orderNo },
-      },
-      orderBy: { orderNo: data.direction === "up" ? "desc" : "asc" },
-    });
+    const neighbor = await courses.findNeighborSection(ctx, section, data.direction);
     if (!neighbor) return;
-    await tx.section.update({ where: { id: section.id }, data: { orderNo: neighbor.orderNo } });
-    await tx.section.update({ where: { id: neighbor.id }, data: { orderNo: section.orderNo } });
+    await courses.setSectionOrder(ctx, section.id, neighbor.orderNo);
+    await courses.setSectionOrder(ctx, neighbor.id, section.orderNo);
   });
 }
 
@@ -132,29 +137,27 @@ export async function createLesson(
   sectionId: number | string,
   input: LessonInput,
   attachment?: File | null,
-) {
+): Promise<Lesson> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(sectionId);
   const data = lessonSchema.parse(input);
-  const section = await db.section.findUnique({ where: { id }, select: { id: true } });
-  if (!section) throw new NotFoundError("Không tìm thấy chương.");
+  await getSectionOrThrow(id);
   const hasFile = attachment && attachment.size > 0;
   if (hasFile) validateUpload(attachment);
   const attachmentUrl = hasFile ? await saveUpload("lessons", attachment) : null;
   try {
-    return await db.$transaction(async (tx) => {
-      const last = await tx.lesson.aggregate({ where: { sectionId: id }, _max: { orderNo: true } });
-      return tx.lesson.create({
-        data: {
-          sectionId: id,
-          title: data.title,
-          description: data.description,
-          videoUrl: data.videoUrl,
-          content: data.content,
-          attachmentUrl,
-          orderNo: (last._max.orderNo ?? 0) + 1,
-        },
+    return await runInTransaction(async (ctx) => {
+      const lesson = await courses.appendLesson(ctx, id, {
+        title: data.title,
+        description: data.description,
+        videoUrl: data.videoUrl,
+        content: data.content,
+        attachmentUrl,
       });
+      // C2: tổng số bài của môn đổi nên tiến độ của học viên đang học phải tính lại.
+      const section = await courses.findSection(id, ctx);
+      if (section) await learning.recomputeCourseProgressForCourse(ctx, section.courseId);
+      return lesson;
     });
   } catch (error) {
     await deleteUpload(attachmentUrl);
@@ -162,36 +165,30 @@ export async function createLesson(
   }
 }
 
-/**
- * US-09: sửa bài học. Có file mới thì thay file cũ; `removeAttachment` để bỏ file đính kèm.
- */
+/** US-09: sửa bài học. Có file mới thì thay file cũ; `removeAttachment` để bỏ file đính kèm. */
 export async function updateLesson(
   actor: Actor | null,
   lessonId: number | string,
   input: LessonInput,
   options: { attachment?: File | null; removeAttachment?: boolean } = {},
-) {
+): Promise<Lesson> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(lessonId);
   const data = lessonSchema.parse(input);
-  const lesson = await db.lesson.findUnique({ where: { id }, select: { id: true, attachmentUrl: true } });
-  if (!lesson) throw new NotFoundError("Không tìm thấy bài học.");
+  const lesson = await getLessonOrThrow(id);
 
-  const hasFile = options.attachment && options.attachment.size > 0;
-  if (hasFile) validateUpload(options.attachment!);
-  const newAttachment = hasFile ? await saveUpload("lessons", options.attachment!) : null;
+  const file = options.attachment && options.attachment.size > 0 ? options.attachment : null;
+  if (file) validateUpload(file);
+  const newAttachment = file ? await saveUpload("lessons", file) : null;
   const attachmentUrl = newAttachment ?? (options.removeAttachment ? null : lesson.attachmentUrl);
 
   try {
-    const updated = await db.lesson.update({
-      where: { id },
-      data: {
-        title: data.title,
-        description: data.description,
-        videoUrl: data.videoUrl,
-        content: data.content,
-        attachmentUrl,
-      },
+    const updated = await courses.updateLesson(id, {
+      title: data.title,
+      description: data.description,
+      videoUrl: data.videoUrl,
+      content: data.content,
+      attachmentUrl,
     });
     if (lesson.attachmentUrl && lesson.attachmentUrl !== attachmentUrl)
       await deleteUpload(lesson.attachmentUrl);
@@ -202,45 +199,63 @@ export async function updateLesson(
   }
 }
 
-/** Xoá bài học (cùng file đính kèm) rồi đánh số lại các bài còn lại trong chương. */
-export async function deleteLesson(actor: Actor | null, lessonId: number | string) {
+/**
+ * Xoá bài học (cùng file đính kèm) rồi đánh số lại các bài còn lại trong chương.
+ * BR-36 (Q-94 phương án a): bài đã có học viên hoàn thành thì không xoá được, để giữ lịch sử học tập (BR-19).
+ * Xoá xong thì tính lại tiến độ của học viên đang học môn (C2).
+ */
+export async function deleteLesson(actor: Actor | null, lessonId: number | string): Promise<void> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(lessonId);
-  const lesson = await db.lesson.findUnique({
-    where: { id },
-    select: { id: true, sectionId: true, attachmentUrl: true },
-  });
-  if (!lesson) throw new NotFoundError("Không tìm thấy bài học.");
-  await db.$transaction(async (tx) => {
-    await tx.lesson.delete({ where: { id } });
-    const rest = await tx.lesson.findMany({
-      where: { sectionId: lesson.sectionId },
-      orderBy: { orderNo: "asc" },
-      select: { id: true },
-    });
-    for (const [index, item] of rest.entries()) {
-      await tx.lesson.update({ where: { id: item.id }, data: { orderNo: index + 1 } });
+  const lesson = await getLessonOrThrow(id);
+  await runInTransaction(async (ctx) => {
+    if ((await courses.countLessonProgress(ctx, id)) > 0) {
+      throw new BusinessError(
+        "Bài học đã có học viên học nên không xoá được. Hãy sửa nội dung bài học thay vì xoá.",
+      );
     }
+    const section = await courses.findSection(lesson.sectionId, ctx);
+    await courses.deleteLesson(ctx, id);
+    await courses.renumberLessons(ctx, lesson.sectionId);
+    if (section) await learning.recomputeCourseProgressForCourse(ctx, section.courseId);
   });
   await deleteUpload(lesson.attachmentUrl);
 }
 
 /** US-09: đổi thứ tự bài học trong chương. */
-export async function moveLesson(actor: Actor | null, input: { id: number | string; direction: Direction }) {
+export async function moveLesson(
+  actor: Actor | null,
+  input: { id: number | string; direction: Direction },
+): Promise<void> {
   assertRole(actor, "ADMIN");
   const data = moveSchema.parse(input);
-  await db.$transaction(async (tx) => {
-    const lesson = await tx.lesson.findUnique({ where: { id: data.id } });
+  await runInTransaction(async (ctx) => {
+    const lesson = await courses.findLesson(data.id, ctx);
     if (!lesson) throw new NotFoundError("Không tìm thấy bài học.");
-    const neighbor = await tx.lesson.findFirst({
-      where: {
-        sectionId: lesson.sectionId,
-        orderNo: data.direction === "up" ? { lt: lesson.orderNo } : { gt: lesson.orderNo },
-      },
-      orderBy: { orderNo: data.direction === "up" ? "desc" : "asc" },
-    });
+    const neighbor = await courses.findNeighborLesson(ctx, lesson, data.direction);
     if (!neighbor) return;
-    await tx.lesson.update({ where: { id: lesson.id }, data: { orderNo: neighbor.orderNo } });
-    await tx.lesson.update({ where: { id: neighbor.id }, data: { orderNo: lesson.orderNo } });
+    await courses.setLessonOrder(ctx, lesson.id, neighbor.orderNo);
+    await courses.setLessonOrder(ctx, neighbor.id, lesson.orderNo);
   });
+}
+
+// ---------- Tải file bài học (FR-2.4, NFR-05) ----------
+
+export type AttachmentDownload =
+  { status: "unauthenticated" | "forbidden" | "missing" } | { status: "ok"; file: StoredFile };
+
+/** Kiểm tra quyền rồi đọc file đính kèm của bài học. File không còn trên đĩa thì báo `missing`. */
+export async function downloadLessonAttachment(
+  actor: Actor | null,
+  lessonId: number,
+): Promise<AttachmentDownload> {
+  if (!actor) return { status: "unauthenticated" };
+  if (!(await canDownloadLessonAttachment(actor, lessonId))) return { status: "forbidden" };
+  const lesson = await courses.findLesson(lessonId);
+  if (!lesson?.attachmentUrl) return { status: "missing" };
+  try {
+    return { status: "ok", file: await readUpload(lesson.attachmentUrl) };
+  } catch {
+    return { status: "missing" };
+  }
 }

@@ -1,8 +1,8 @@
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
-import type { UserRole } from "@/generated/prisma/client";
-import { authenticate } from "@/server/auth/authenticate";
+import { authenticate } from "@/server/auth/service";
+import type { UserRole } from "@/server/shared/enums";
 
 class LockedAccountError extends CredentialsSignin {
   code = "locked";

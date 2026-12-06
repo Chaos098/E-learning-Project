@@ -2,13 +2,14 @@
 
 | Mục | Nội dung |
 |---|---|
-| Phiên bản | v1.0 |
-| Ngày | 16/11/2026 |
+| Phiên bản | v1.1 — kiến trúc 3 lớp có lớp truy cập dữ liệu riêng (Sprint 2, NFR-13) |
+| Ngày | 02/12/2026 |
 | Tài liệu liên quan | [Yêu cầu người dùng](requirement.md) · [Từ điển dữ liệu](database/data-dictionary.md) · [Wireframe](ui/wireframes.md) · [PLAN.md](../PLAN.md) |
 
 Tài liệu này mô tả hệ thống được chia thành những phần nào, mỗi phần nằm ở đâu trong mã nguồn và các phần nói chuyện với nhau ra sao. Yêu cầu nghiệp vụ nằm ở tài liệu yêu cầu; chi tiết từng bảng nằm ở từ điển dữ liệu.
 
-> **Hiện trạng (sau Sprint 1, 23/11/2026):** đã có đăng nhập và phân quyền 3 vai trò, quản lý tài khoản, môn học / chương / bài học có file đính kèm, mở lớp kèm đề thi cuối kỳ, trang giảng viên; 9 / 27 bảng. Các phần đánh dấu ⬜ là **thiết kế dự kiến**, sẽ được xây ở các sprint sau và có thể được điều chỉnh khi làm. Phần đánh dấu ✅ đã có trong mã nguồn. Tài liệu này được cập nhật cuối mỗi sprint.
+> **Hiện trạng (Sprint 3, 05/12/2026):** thêm đăng ký nhiều lớp, thanh toán giả lập, chốt sĩ số và hoàn tiền tự động, học bài và tiến độ, khuyến mãi theo môn; 16 / 35 bảng (ERD v1.2). Trước đó —
+> **Sprint 2, 02/12/2026:** đã có đăng nhập và phân quyền 3 vai trò, quản lý tài khoản, môn học / chương / bài học có file đính kèm, mở lớp kèm đề thi cuối kỳ, trang giảng viên; 9 / 27 bảng. Từ Sprint 2 mã nguồn theo **kiến trúc 3 lớp** có lớp truy cập dữ liệu riêng (repository), DTO và luật ESLint chặn gọi sai tầng (mục 4). Yêu cầu mới v1.3 (khuyến mãi, voucher, thống kê, Excel / PDF) sẽ thêm các phân hệ `promotions/`, `vouchers/`, `reports/`, `imports/` theo cùng quy ước. Các phần đánh dấu ⬜ là **thiết kế dự kiến**, sẽ được xây ở các sprint sau và có thể được điều chỉnh khi làm. Phần đánh dấu ✅ đã có trong mã nguồn. Tài liệu này được cập nhật cuối mỗi sprint.
 
 ## Mục lục
 
@@ -35,7 +36,7 @@ E-Learning là một **ứng dụng web nguyên khối** (monolith): giao diện
 
 | Đặc điểm | Lựa chọn |
 |---|---|
-| Kiểu kiến trúc | Nguyên khối, ba tầng: giao diện → nghiệp vụ → dữ liệu |
+| Kiểu kiến trúc | Nguyên khối, **kiến trúc 3 lớp**: trình bày → nghiệp vụ → truy cập dữ liệu, cộng DTO dùng chung (Q-78, NFR-13) |
 | Cách render | Phía server theo từng yêu cầu (Server Component); phần tương tác chạy ở trình duyệt (Client Component) |
 | Giao tiếp trình duyệt ↔ server | Server Action cho thao tác ghi; Route Handler cho webhook, tải file và kiểm tra sức khoẻ |
 | Trạng thái | Toàn bộ nằm trong PostgreSQL và thư mục `uploads/`; server không giữ trạng thái giữa các yêu cầu |
@@ -112,38 +113,111 @@ flowchart TB
 
 ## 4. Các tầng bên trong ứng dụng
 
+PO chọn **kiến trúc 3 lớp** (Q-78) với các ràng buộc ở Q-79; PO chọn tái cấu trúc mã Sprint 1 ngay (Q-80). Từ Sprint 2 mã nguồn chia như sau.
+
+### 4.1 Sơ đồ gói
+
 ```mermaid
 flowchart TB
-    subgraph L1["Tầng giao diện — src/app, src/components"]
-        A1["Trang, layout (Server Component)"]
-        A2["Component tương tác (Client Component)"]
-        A3["Server Action, Route Handler"]
+    subgraph P["Lớp trình bày (Presentation)"]
+        P1["src/app — trang, layout, Route Handler"]
+        P2["src/components — component dùng chung"]
+        P3["src/server/*/actions.ts — Server Action"]
+        P4["src/server/auth/session.ts, config.ts — phiên đăng nhập (Auth.js)"]
+        P5["src/proxy.ts — chặn sớm theo vai trò"]
     end
-    subgraph L2["Tầng nghiệp vụ — src/server"]
-        B1["Kiểm tra quyền"]
-        B2["Kiểm tra dữ liệu (Zod)"]
-        B3["Service: quy tắc nghiệp vụ, transaction"]
-        B4["Truy vấn đọc"]
+    subgraph B["Lớp nghiệp vụ (Business Logic)"]
+        B1["src/server/*/service.ts — thao tác ghi, quy tắc nghiệp vụ, transaction"]
+        B2["src/server/*/queries.ts — thao tác đọc"]
+        B3["src/server/*/schemas.ts — kiểm tra dữ liệu (Zod); pricing.ts — ghép giá"]
+        B4["src/server/auth/roles.ts — assertRole"]
     end
-    subgraph L3["Tầng dữ liệu — src/lib/db.ts, prisma"]
-        C1["Prisma Client"]
-        C2["schema.prisma, migration"]
+    subgraph D["Lớp truy cập dữ liệu (Data Access)"]
+        D1["src/server/*/repository.ts — đọc ghi từng nhóm bảng"]
+        D2["src/server/data — conn, runInTransaction, DuplicateKeyError"]
+        D3["src/server/files/storage.ts — đọc ghi file trong uploads/"]
+        D4["src/lib/db.ts — Prisma Client duy nhất"]
     end
-    L4["Tiện ích dùng chung — src/lib<br/>định dạng, hằng số, kiểu dữ liệu"]
+    subgraph S["Dùng chung (DTO)"]
+        S1["src/server/*/dto.ts — kiểu dữ liệu đi qua ranh giới các lớp"]
+        S2["src/server/shared — enum nghiệp vụ, phân trang"]
+        S3["src/server/errors.ts, files/rules.ts"]
+    end
+    U["src/lib — tiện ích thuần: định dạng tiền, ngày, mật khẩu"]
+    DB[("PostgreSQL")]
+    FS[("uploads/")]
 
-    L1 --> L2 --> L3
-    L1 -.-> L4
-    L2 -.-> L4
+    P --> B --> D
+    D4 --> DB
+    D3 --> FS
+    P -.-> S
+    B -.-> S
+    D -.-> S
+    P -.-> U
+    B -.-> U
 ```
 
-| Tầng | Chứa gì | Được phép | Không được phép |
-|---|---|---|---|
-| Giao diện | Trang, layout, component, server action, route handler | Gọi tầng nghiệp vụ; hiển thị kết quả; điều hướng | Gọi Prisma trực tiếp; chứa quy tắc nghiệp vụ |
-| Nghiệp vụ | Hàm kiểm tra quyền, lược đồ Zod, service, truy vấn | Gọi Prisma; mở transaction; gọi Stripe; đọc ghi file | Phụ thuộc React hay Next.js (trừ phần lấy phiên đăng nhập) |
-| Dữ liệu | `db` (một Prisma Client duy nhất), schema, migration | Truy cập PostgreSQL | Chứa quy tắc nghiệp vụ |
-| Tiện ích | Hàm thuần: định dạng tiền, phần trăm, ngày | Được mọi tầng dùng | Truy cập CSDL hay phiên đăng nhập |
+### 4.2 Trách nhiệm và quy tắc phụ thuộc
 
-Quy tắc phụ thuộc: **chỉ gọi xuống, không gọi ngược lên**. Nhờ vậy quy tắc nghiệp vụ nằm một chỗ, test được bằng Vitest mà không cần trình duyệt (Vitest không chạy được async Server Component).
+| Lớp | Chứa gì | Được gọi | Không được gọi |
+|---|---|---|---|
+| Trình bày | Trang, layout, component, Server Action, Route Handler, phiên đăng nhập | Lớp nghiệp vụ (`service`, `queries`, `schemas`, `roles`); DTO; `src/lib` | Repository, `src/server/data`, `storage.ts`, `@/lib/db`, Prisma |
+| Nghiệp vụ | Kiểm tra quyền (`assertRole`), kiểm tra dữ liệu (Zod), quy tắc nghiệp vụ, mở transaction | Repository, `src/server/data`, `storage.ts`; DTO; `src/lib` (trừ `db`) | Prisma, `@/lib/db`; trang, component, Server Action, `next/*`, React |
+| Truy cập dữ liệu | Câu truy vấn Prisma, đổi kết quả thành DTO, đổi lỗi Prisma thành lỗi của ứng dụng | Prisma, `@/lib/db`; DTO | Lớp nghiệp vụ, lớp trình bày |
+| Dùng chung (DTO) | Kiểu dữ liệu, enum nghiệp vụ, lỗi nghiệp vụ, quy tắc file thuần | Lẫn nhau | Mọi lớp khác |
+| Tiện ích `src/lib` | Hàm thuần không phụ thuộc nghiệp vụ | — | `src/server`, Prisma (trừ `db.ts`) |
+
+**Ba nguyên tắc:** chỉ gọi xuống lớp ngay dưới; không gọi ngược lên; không gọi vượt tầng (trang không gọi thẳng repository).
+
+**Transaction (NFR-03):** lớp nghiệp vụ mở transaction bằng `runInTransaction((ctx) => …)` và truyền `ctx` cho từng hàm repository. `ctx` có kiểu `DbContext`; lớp nghiệp vụ chỉ cầm nó như một "thẻ" để truyền đi, không tự gọi truy vấn.
+
+**DTO:** repository không trả đối tượng Prisma lên trên. Ví dụ `teacher.user.name` được làm phẳng thành `teacherName`, `_count.lessons` thành `lessonCount`, `Decimal` thành `number`. Enum nghiệp vụ nằm ở `src/server/shared/enums.ts`; file `src/server/data/enum-check.ts` làm typecheck báo lỗi nếu enum này lệch với enum trong `schema.prisma`.
+
+**Kiểm tra tự động:** luật `no-restricted-imports` trong `eslint.config.mjs` (mỗi nhóm file một luật) làm `npm run lint` và `npm run check` báo lỗi khi import sai tầng. Test (`*.test.ts`, `src/test/`) được miễn vì test tích hợp cần đọc CSDL để kiểm tra kết quả.
+
+### 4.3 Sơ đồ tuần tự mẫu: Admin mở lớp (US-12, US-29, BR-35)
+
+```mermaid
+sequenceDiagram
+    actor AD as Admin
+    participant PG as Trang /admin/classes/new<br/>(trình bày)
+    participant AC as openClassAction<br/>(trình bày)
+    participant SV as classes/service.openClass<br/>(nghiệp vụ)
+    participant CR as courses/repository<br/>(dữ liệu)
+    participant KR as classes/repository<br/>(dữ liệu)
+    participant DB as PostgreSQL
+
+    AD->>PG: Điền form, bấm "Mở lớp"
+    PG->>AC: Gửi FormData
+    AC->>AC: requireActor("ADMIN") — đọc phiên đăng nhập
+    AC->>SV: openClass(actor, input)
+    SV->>SV: assertRole(ADMIN) · Zod · ngày khai giảng ≥ hôm nay + 7 (BR-35)
+    SV->>DB: runInTransaction(ctx)
+    SV->>CR: findCourse(courseId, ctx)
+    CR->>DB: SELECT course
+    CR-->>SV: Course (DTO)
+    SV->>SV: Môn không ARCHIVED, khai giảng trước ngày ngừng mở lớp
+    SV->>KR: findTeacherAccountStatus(ctx, teacherId)
+    KR-->>SV: "ACTIVE"
+    SV->>KR: createClassWithExam(ctx, …)
+    KR->>DB: INSERT classes + INSERT exam (DISABLED)
+    KR-->>SV: ClassRecord (DTO)
+    SV-->>AC: Lớp vừa mở
+    AC-->>AD: Chuyển tới /admin/classes/{id}
+```
+
+Lỗi ở bất kỳ bước nào trong transaction thì không ghi gì: không có lớp, không có đề thi.
+
+### 4.4 Đối chiếu 3 lớp với MVC (Q-93)
+
+Next.js không có khái niệm Controller riêng, nên hệ thống không đặt tên thư mục theo MVC. Khi cần trình bày theo MVC, dùng bảng đối chiếu sau:
+
+| MVC | Tương ứng trong hệ thống | Lớp |
+|---|---|---|
+| View | `src/app/**/page.tsx`, `layout.tsx`, `src/components` | Trình bày |
+| Controller | Server Action (`src/server/*/actions.ts`), Route Handler (`src/app/api/**/route.ts`), `proxy.ts` | Trình bày |
+| Model — quy tắc | `service.ts`, `queries.ts`, `schemas.ts`, `roles.ts` | Nghiệp vụ |
+| Model — dữ liệu | `repository.ts`, `src/server/data`, `schema.prisma` | Truy cập dữ liệu |
 
 ## 5. Cấu trúc thư mục
 
@@ -165,15 +239,20 @@ E-Learning Project/
 │   ├── components/
 │   │   ├── ui/                     ✅ component shadcn/ui: button, input, label, textarea
 │   │   └── …                       ✅ khung trang theo vai trò, bảng responsive, ô nhập có nhãn, nhãn trạng thái, phân trang
-│   ├── server/                     tầng nghiệp vụ, mỗi phân hệ một thư mục
-│   │   ├── auth/                   ✅ Auth.js, getActor / requireActor, assertRole
-│   │   ├── files/                  ✅ kiểm tra, lưu, đọc file trong uploads/
-│   │   ├── accounts/  courses/  classes/   ✅ (S1)
-│   │   ├── enrollments/  learning/
-│   │   └── questions/  exams/  attempts/  quizzes/  salary/
+│   ├── server/                     lớp nghiệp vụ + lớp truy cập dữ liệu, mỗi phân hệ một thư mục (mục 4)
+│   │   ├── auth/                   ✅ config, session (trình bày) · service, roles (nghiệp vụ)
+│   │   ├── data/                   ✅ conn, runInTransaction, DuplicateKeyError, kiểm tra enum (dữ liệu)
+│   │   ├── shared/                 ✅ enum nghiệp vụ, phân trang, quy tắc tính giá `pricing.ts` (dùng chung)
+│   │   ├── files/                  ✅ rules.ts (quy tắc file, dùng chung) · storage.ts (đọc ghi uploads/, dữ liệu)
+│   │   ├── system/                 ✅ kiểm tra kết nối CSDL
+│   │   ├── accounts/  courses/  classes/   ✅ (S1, tái cấu trúc S2; S3 thêm sĩ số thật, giá khuyến mãi ở trang công khai)
+│   │   ├── enrollments/  learning/  promotions/                    ✅ S3: đơn, thanh toán giả lập, chốt sĩ số, học bài, khuyến mãi
+│   │   ├── vouchers/                                                ⬜ S4
+│   │   ├── reports/  imports/                                       ⬜ S4
+│   │   └── questions/  exams/  attempts/  quizzes/  salary/         ⬜ S5
 │   ├── lib/
-│   │   ├── db.ts                   ✅ Prisma Client dùng chung
-│   │   ├── health.ts               ✅ truy vấn kiểm tra CSDL
+│   │   ├── db.ts                   ✅ Prisma Client dùng chung (chỉ lớp dữ liệu được import)
+│   │   ├── password.ts             ✅ băm và kiểm tra mật khẩu (bcrypt)
 │   │   ├── format.ts               ✅ định dạng tiền VND, phần trăm (có test)
 │   │   └── utils.ts                ✅ tiện ích của shadcn/ui
 │   ├── test/factories.ts           ✅ tạo và dọn dữ liệu cho test tích hợp
@@ -195,13 +274,15 @@ E-Learning Project/
 
 Bên trong mỗi thư mục phân hệ của `src/server/` (đã dùng từ S1):
 
-| File | Nội dung |
-|---|---|
-| `schemas.ts` | Lược đồ Zod cho dữ liệu đầu vào, dùng chung cho form và server |
-| `queries.ts` | Hàm đọc dữ liệu cho trang |
-| `service.ts` | Hàm thay đổi dữ liệu, chứa quy tắc nghiệp vụ, chạy trong transaction |
-| `actions.ts` | Server Action: lấy phiên đăng nhập → kiểm tra quyền → kiểm tra dữ liệu → gọi service |
-| `*.test.ts` | Test Vitest cho service và quy tắc nghiệp vụ |
+| File | Lớp | Nội dung |
+|---|---|---|
+| `actions.ts` | Trình bày | Server Action: lấy phiên đăng nhập (`requireActor`) → đọc form → gọi service → trả kết quả cho form |
+| `schemas.ts` | Nghiệp vụ | Lược đồ Zod cho dữ liệu đầu vào |
+| `queries.ts` | Nghiệp vụ | Hàm đọc cho trang: kiểm tra quyền, gọi repository, ghép kết quả |
+| `service.ts` | Nghiệp vụ | Hàm ghi: kiểm tra quyền, kiểm tra dữ liệu, quy tắc nghiệp vụ, mở transaction |
+| `dto.ts` | Dùng chung | Kiểu dữ liệu trả về và nhận vào của phân hệ |
+| `repository.ts` | Truy cập dữ liệu | Truy vấn Prisma, trả về DTO; **chỉ file này được import Prisma** |
+| `*.test.ts` | Test | Test Vitest cho service và quy tắc nghiệp vụ (được miễn luật phân tầng) |
 
 ## 6. Phân hệ chức năng
 
@@ -265,6 +346,7 @@ sequenceDiagram
     participant PX as proxy.ts
     participant AC as Server Action
     participant SV as Service (learning)
+    participant RP as Repository (learning)
     participant DB as PostgreSQL
 
     HV->>BR: Bấm "Đánh dấu hoàn thành"
@@ -274,16 +356,18 @@ sequenceDiagram
     AC->>AC: Lấy phiên, kiểm tra vai trò học viên
     AC->>AC: Kiểm tra dữ liệu bằng Zod
     AC->>SV: completeLesson(studentId, lessonId)
-    SV->>DB: Học viên có quyền vào lớp này không?
-    DB-->>SV: Có
-    SV->>DB: Transaction: thêm lesson_progress, cập nhật course_process
-    DB-->>SV: Xong
+    SV->>RP: Học viên có quyền vào lớp này không?
+    RP->>DB: SELECT study
+    RP-->>SV: Có
+    SV->>RP: runInTransaction: thêm lesson_progress, cập nhật course_process
+    RP->>DB: INSERT, UPDATE
+    RP-->>SV: Xong
     SV-->>AC: Tiến độ mới
     AC-->>BR: Làm mới dữ liệu trang
     BR-->>HV: Hiện tiến độ mới
 ```
 
-Mọi thao tác ghi đều đi qua bốn bước theo thứ tự: **xác thực → phân quyền → kiểm tra dữ liệu → nghiệp vụ trong transaction**. Trang chỉ đọc đi đường ngắn hơn: Server Component gọi thẳng hàm trong `queries.ts`, hàm này cũng tự kiểm tra quyền.
+Mọi thao tác ghi đều đi qua bốn bước theo thứ tự: **xác thực → phân quyền → kiểm tra dữ liệu → nghiệp vụ trong transaction**. Trang chỉ đọc đi đường ngắn hơn: Server Component gọi hàm trong `queries.ts` (lớp nghiệp vụ), hàm này tự kiểm tra quyền rồi gọi repository. Trang không bao giờ gọi thẳng repository.
 
 ## 8. Xác thực và phân quyền
 
@@ -397,7 +481,7 @@ flowchart LR
 
 | Lớp | Công cụ | Kiểm tra gì | Lệnh |
 |---|---|---|---|
-| Tĩnh | ESLint, TypeScript, Prettier | Lỗi cú pháp, kiểu dữ liệu, định dạng | `npm run check` |
+| Tĩnh | ESLint, TypeScript, Prettier | Lỗi cú pháp, kiểu dữ liệu, định dạng; **import sai tầng** (mục 4.2); enum nghiệp vụ khớp enum CSDL | `npm run check` |
 | Đơn vị và tích hợp | Vitest | Hàm tiện ích, service, quy tắc nghiệp vụ, phân quyền | `npm run test` |
 | Đầu cuối | Playwright (máy tính và điện thoại) | Luồng chính và kịch bản nghiệm thu `AT-xx` trên trình duyệt; tự nạp dữ liệu mẫu trước và dọn dữ liệu `E2E…` sau khi chạy | `npm run test:e2e` |
 | Tự động khi push / mở PR, hoặc chạy bằng tay | GitHub Actions (có PostgreSQL để chạy test tích hợp; `workflow_dispatch` để chạy tay cho nhánh bất kỳ) | Lint, typecheck, format, migration, unit và integration test, build | ✅ bật từ 23/11 |
@@ -412,10 +496,17 @@ flowchart LR
 | 4 | Không bật Cache Components của Next.js 16 | Gần như mọi trang phụ thuộc phiên đăng nhập và CSDL; render theo từng yêu cầu đơn giản và luôn đúng | Không tận dụng được bộ nhớ đệm; chấp nhận với quy mô đồ án |
 | 5 | PostgreSQL + Prisma 7, migration là cách duy nhất đổi CSDL | Nhiều quan hệ và transaction; lịch sử thay đổi rõ ràng | Prisma 7 bắt buộc dùng driver adapter, cấu hình khác các bản cũ |
 | 6 | Kiểm tra quyền ở tầng nghiệp vụ, `proxy.ts` chỉ chặn sớm | Server action có thể bị gọi trực tiếp | Mỗi hàm phải tự gọi kiểm tra quyền; có test cho từng vai trò |
-| 7 | Tiền lưu bằng số nguyên đồng | VND không có phần lẻ; tránh sai số số thực | Chưa được PO xác nhận |
+| 7 | Tiền lưu bằng số nguyên đồng | VND không có phần lẻ; tránh sai số số thực | PO xác nhận ngày 02/12 (Q-82) |
 | 8 | File lưu ở thư mục `uploads/` trên máy | Không cần dịch vụ lưu trữ khi chỉ chạy trên máy cá nhân | Phải đổi sang lưu trữ đám mây nếu triển khai online |
 | 9 | Không có tiến trình chạy nền; việc theo thời gian được tính khi đọc | Ít thành phần phải chạy và phải giải thích | Trạng thái lớp chỉ được cập nhật khi có người truy cập |
 | 10 | Kích hoạt đơn chỉ qua webhook của Stripe | Trình duyệt có thể đóng trước khi quay lại trang | Khi chạy trên máy cá nhân phải dùng Stripe CLI để chuyển tiếp webhook |
 | 11 | Auth.js v5 (bản beta 5.0.0-beta.32) với đăng nhập email + mật khẩu, phiên JWT | Bản duy nhất của Auth.js hỗ trợ Next.js 16; không cần bảng phiên trong CSDL | Là bản beta; phiên JWT không thu hồi được nên mỗi request đọc lại trạng thái tài khoản trong CSDL |
 | 12 | Service nhận `actor` làm tham số và tự gọi `assertRole` | Test được phân quyền bằng Vitest mà không cần trình duyệt hay cookie | Mỗi service phải nhớ gọi kiểm tra quyền |
 | 13 | Form trả lại dữ liệu vừa nhập trong kết quả action (`values`) | React 19 xoá trắng form sau mỗi lần gửi; không có trường mật khẩu trong dữ liệu trả lại | Thêm một bước trong mỗi form |
+| 14 | Kiến trúc 3 lớp có lớp truy cập dữ liệu riêng (repository) và DTO; chỉ repository dùng Prisma (Sprint 2) | PO chọn ở Q-78 → Q-80; lớp nghiệp vụ không phụ thuộc Prisma, thấy rõ ranh giới khi chấm đồ án | Thêm một lớp gọi hàm và các kiểu DTO; truyền `ctx` qua tham số khi cần transaction |
+| 15 | Kiểm tra phân tầng bằng luật `no-restricted-imports` của ESLint, không dùng thư viện riêng | Chạy sẵn trong `npm run check` và CI; thông báo lỗi tiếng Việt chỉ rõ cách sửa | Không bắt được `import()` động; test được miễn luật |
+| 16 | Giữ tên thư mục theo 3 lớp, không đổi sang Model / View / Controller | Next.js bắt buộc `src/app/`; đổi tên sát hạn nộp dễ gây lỗi (Q-93) | Người quen MVC cần đọc bảng đối chiếu ở mục 4.4 |
+| 17 | Giỏ đăng ký lưu trong cookie HttpOnly chỉ gồm mã lớp; giá luôn tính lại ở server | Không cần bảng giỏ hàng trong ERD; trình duyệt không gửi được giá giả | Giỏ mất khi đổi trình duyệt; tối đa 10 lớp |
+| 18 | Chốt sĩ số, huỷ lớp, hoàn tiền, kết thúc lớp chạy trong `settleClasses()`, được gọi khi mở trang công khai, trang học viên, trang lớp của Admin và giảng viên (tiếp tục quyết định 9) | Không cần tiến trình chạy nền; kết quả đúng ngay khi có người xem | Trang đầu tiên sau ngày khai giảng chạy thêm một transaction; mã hoàn tiền `REFUND-<lớp>-<dòng>` là duy nhất nên chạy lại không hoàn hai lần |
+| 19 | Giá đơn chưa thanh toán tính lại lúc thanh toán; trình duyệt gửi kèm số tiền đã thấy, lệch thì từ chối (BR-29) | Học viên luôn thấy giá mới trước khi trả khi khuyến mãi vừa hết | Thêm một lần tải lại trang khi giá đổi |
+

@@ -1,5 +1,5 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/28.1.2 Chrome/138.0.7204.243 Electron/37.4.0 Safari/537.36" version="28.1.2">
-  <diagram id="erd-v1" name="ERD v1.1">
+  <diagram id="erd-v1" name="ERD v1.2">
     <mxGraphModel dx="1660" dy="1065" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
@@ -203,7 +203,7 @@
           <mxGeometry y="346" width="240" height="26" as="geometry" />
         </mxCell>
         <mxCell id="ENROLLMENT" value="ENROLLMENT (đơn đăng ký)" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#d5e8d4;strokeColor=#82b366;" parent="1" vertex="1">
-          <mxGeometry x="2707" y="802" width="260" height="190" as="geometry" />
+          <mxGeometry x="2707" y="802" width="260" height="268" as="geometry" />
         </mxCell>
         <mxCell id="ENROLLMENT-k0" value="PK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="ENROLLMENT" vertex="1">
           <mxGeometry y="34" width="56" height="26" as="geometry" />
@@ -229,8 +229,17 @@
         <mxCell id="ENROLLMENT-r5" value="date_course_enroll" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="ENROLLMENT" vertex="1">
           <mxGeometry y="164" width="260" height="26" as="geometry" />
         </mxCell>
+        <mxCell id="ENROLLMENT-r6" value="payment_plan" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff9e6;" parent="ENROLLMENT" vertex="1">
+          <mxGeometry y="190" width="260" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ENROLLMENT-r7" value="original_total" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff9e6;" parent="ENROLLMENT" vertex="1">
+          <mxGeometry y="216" width="260" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ENROLLMENT-r8" value="discount_total" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff9e6;" parent="ENROLLMENT" vertex="1">
+          <mxGeometry y="242" width="260" height="26" as="geometry" />
+        </mxCell>
         <mxCell id="SCD" value="STUDENT COURSES DETAIL" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#d5e8d4;strokeColor=#82b366;" parent="1" vertex="1">
-          <mxGeometry x="3026" y="1627" width="240" height="294" as="geometry" />
+          <mxGeometry x="3026" y="1627" width="240" height="424" as="geometry" />
         </mxCell>
         <mxCell id="SCD-k0" value="PK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="SCD" vertex="1">
           <mxGeometry y="34" width="56" height="26" as="geometry" />
@@ -272,7 +281,25 @@
           <mxGeometry y="242" width="240" height="26" as="geometry" />
         </mxCell>
         <mxCell id="SCD-r9" value="UQ(student_id, class_id)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="SCD" vertex="1">
+          <mxGeometry y="398" width="240" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SCD-r10" value="deposit_fee" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff9e6;" parent="SCD" vertex="1">
           <mxGeometry y="268" width="240" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SCD-r11" value="discount_amount" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff9e6;" parent="SCD" vertex="1">
+          <mxGeometry y="294" width="240" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SCD-r12" value="discount_source" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff9e6;" parent="SCD" vertex="1">
+          <mxGeometry y="320" width="240" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SCD-k13" value="FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="SCD" vertex="1">
+          <mxGeometry y="346" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SCD-r13" value="promotion_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff9e6;" parent="SCD" vertex="1">
+          <mxGeometry x="56" y="346" width="184" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SCD-r14" value="final_fee" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff9e6;" parent="SCD" vertex="1">
+          <mxGeometry y="372" width="240" height="26" as="geometry" />
         </mxCell>
         <mxCell id="STUDY" value="STUDY" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#d5e8d4;strokeColor=#82b366;" parent="1" vertex="1">
           <mxGeometry x="1672" y="1731" width="240" height="86" as="geometry" />
@@ -1094,7 +1121,7 @@
         <mxCell id="title" value="ERD v1.1 - HỆ THỐNG HỌC TRỰC TUYẾN (E-LEARNING)" style="text;html=1;align=center;verticalAlign=middle;fontSize=24;fontStyle=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
           <mxGeometry y="20" width="3266" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="legend" value="&lt;b&gt;CHÚ THÍCH&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;background:#dae8fc&quot;&gt;&amp;nbsp;Xanh dương&amp;nbsp;&lt;/span&gt; Người dùng &amp;amp; vai trò&lt;br&gt;&lt;span style=&quot;background:#d5e8d4&quot;&gt;&amp;nbsp;Xanh lá&amp;nbsp;&lt;/span&gt; Môn học, lớp, đăng ký, học tập&lt;br&gt;&lt;span style=&quot;background:#fff2cc&quot;&gt;&amp;nbsp;Vàng&amp;nbsp;&lt;/span&gt; Phân công &amp;amp; lương giáo viên&lt;br&gt;&lt;span style=&quot;background:#e1d5e7&quot;&gt;&amp;nbsp;Tím&amp;nbsp;&lt;/span&gt; Ngân hàng câu hỏi &amp;amp; thi cuối kỳ&lt;br&gt;&lt;span style=&quot;background:#ffe6cc&quot;&gt;&amp;nbsp;Cam&amp;nbsp;&lt;/span&gt; Quiz theo chương&lt;br&gt;&lt;br&gt;Ký hiệu chân gà: &lt;b&gt;||&lt;/b&gt; đúng một · &lt;b&gt;o|&lt;/b&gt; không hoặc một · &lt;b&gt;o&amp;lt;&lt;/b&gt; không hoặc nhiều · &lt;b&gt;|&amp;lt;&lt;/b&gt; một hoặc nhiều.&lt;br&gt;USER là bảng cha của ADMIN, TEACHER, STUDENT qua quan hệ ROLE (user_id vừa là PK vừa là FK)." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;" parent="1" vertex="1">
+        <mxCell id="legend" value="&lt;b&gt;CHÚ THÍCH&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;background:#dae8fc&quot;&gt;&amp;nbsp;Xanh dương&amp;nbsp;&lt;/span&gt; Người dùng &amp;amp; vai trò&lt;br&gt;&lt;span style=&quot;background:#d5e8d4&quot;&gt;&amp;nbsp;Xanh lá&amp;nbsp;&lt;/span&gt; Môn học, lớp, đăng ký, học tập&lt;br&gt;&lt;span style=&quot;background:#fff2cc&quot;&gt;&amp;nbsp;Vàng&amp;nbsp;&lt;/span&gt; Phân công &amp;amp; lương giáo viên&lt;br&gt;&lt;span style=&quot;background:#e1d5e7&quot;&gt;&amp;nbsp;Tím&amp;nbsp;&lt;/span&gt; Ngân hàng câu hỏi &amp;amp; thi cuối kỳ&lt;br&gt;&lt;span style=&quot;background:#ffe6cc&quot;&gt;&amp;nbsp;Cam&amp;nbsp;&lt;/span&gt; Quiz theo chương&lt;br&gt;&lt;span style=&quot;background:#f8cecc&quot;&gt;&amp;nbsp;Đỏ&amp;nbsp;&lt;/span&gt; Khuyến mãi &amp;amp; voucher (v1.2)&lt;br&gt;&lt;span style=&quot;background:#e6e6e6&quot;&gt;&amp;nbsp;Xám&amp;nbsp;&lt;/span&gt; Thống kê &amp;amp; nhập xuất (v1.2)&lt;br&gt;&lt;span style=&quot;background:#fff9e6&quot;&gt;&amp;nbsp;Nền vàng nhạt&amp;nbsp;&lt;/span&gt; Cột thêm ở v1.2&lt;br&gt;&lt;br&gt;Ký hiệu chân gà: &lt;b&gt;||&lt;/b&gt; đúng một · &lt;b&gt;o|&lt;/b&gt; không hoặc một · &lt;b&gt;o&amp;lt;&lt;/b&gt; không hoặc nhiều · &lt;b&gt;|&amp;lt;&lt;/b&gt; một hoặc nhiều.&lt;br&gt;USER là bảng cha của ADMIN, TEACHER, STUDENT qua quan hệ ROLE (user_id vừa là PK vừa là FK)." style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=12;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;" parent="1" vertex="1">
           <mxGeometry y="-260" width="520" height="220" as="geometry" />
         </mxCell>
         <mxCell id="r32" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=10;startSize=10;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="QOPT" target="ANSWER_DETAIL" edge="1">
@@ -1155,6 +1182,309 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="r45" value="xử lý, sửa điểm" style="edgeStyle=none;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=10;startSize=10;exitX=0.6000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="ADMIN" target="QUIZ_FEEDBACK" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION" value="PROMOTION (chương trình khuyến mãi)" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+          <mxGeometry x="3450" y="800" width="280" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-k0" value="PK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="34" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r0" value="promotion_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry x="56" y="34" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-k1" value="FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="60" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r1" value="admin_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry x="56" y="60" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r2" value="name" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="86" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r3" value="description" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="112" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r4" value="discount_type" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="138" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r5" value="discount_value" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="164" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r6" value="max_discount" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="190" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r7" value="start_at" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="216" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r8" value="end_at" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="242" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r9" value="status" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="268" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION-r10" value="created_at" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION" vertex="1">
+          <mxGeometry y="294" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION_COURSE" value="PROMOTION_COURSE" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+          <mxGeometry x="3450" y="1190" width="280" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION_COURSE-k0" value="PK, FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="PROMOTION_COURSE" vertex="1">
+          <mxGeometry y="34" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION_COURSE-r0" value="promotion_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION_COURSE" vertex="1">
+          <mxGeometry x="56" y="34" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION_COURSE-k1" value="PK, FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="PROMOTION_COURSE" vertex="1">
+          <mxGeometry y="60" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="PROMOTION_COURSE-r1" value="course_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="PROMOTION_COURSE" vertex="1">
+          <mxGeometry x="56" y="60" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER" value="VOUCHER (mẫu voucher)" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+          <mxGeometry x="3820" y="800" width="280" height="398" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-k0" value="PK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="34" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r0" value="voucher_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry x="56" y="34" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-k1" value="FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="60" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r1" value="admin_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry x="56" y="60" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r2" value="code (UQ)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="86" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r3" value="name" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="112" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r4" value="scope" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="138" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r5" value="discount_type" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="164" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r6" value="discount_value" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="190" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r7" value="max_discount" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="216" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r8" value="min_order_value" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="242" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r9" value="valid_from" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="268" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r10" value="valid_to" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="294" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r11" value="source" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="320" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r12" value="status" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="346" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER-r13" value="created_at" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER" vertex="1">
+          <mxGeometry y="372" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER_COURSE" value="VOUCHER_COURSE" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+          <mxGeometry x="3820" y="1270" width="280" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER_COURSE-k0" value="PK, FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="VOUCHER_COURSE" vertex="1">
+          <mxGeometry y="34" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER_COURSE-r0" value="voucher_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER_COURSE" vertex="1">
+          <mxGeometry x="56" y="34" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER_COURSE-k1" value="PK, FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="VOUCHER_COURSE" vertex="1">
+          <mxGeometry y="60" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="VOUCHER_COURSE-r1" value="course_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="VOUCHER_COURSE" vertex="1">
+          <mxGeometry x="56" y="60" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER" value="STUDENT_VOUCHER (ví voucher)" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#f8cecc;strokeColor=#b85450;" parent="1" vertex="1">
+          <mxGeometry x="3820" y="1440" width="300" height="242" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-k0" value="PK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry y="34" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-r0" value="student_voucher_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry x="56" y="34" width="244" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-k1" value="FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry y="60" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-r1" value="voucher_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry x="56" y="60" width="244" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-k2" value="FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry y="86" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-r2" value="student_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry x="56" y="86" width="244" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-k3" value="FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry y="112" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-r3" value="granted_by" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry x="56" y="112" width="244" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-k4" value="FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry y="138" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-r4" value="used_enrollment_id (UQ)" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry x="56" y="138" width="244" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-r5" value="granted_at" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry y="164" width="300" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-r6" value="status" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry y="190" width="300" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="STUDENT_VOUCHER-r7" value="used_at" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="STUDENT_VOUCHER" vertex="1">
+          <mxGeometry y="216" width="300" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE" value="EXPENSE (khoản chi khác)" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#e6e6e6;strokeColor=#666666;" parent="1" vertex="1">
+          <mxGeometry x="3450" y="1360" width="280" height="242" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE-k0" value="PK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="EXPENSE" vertex="1">
+          <mxGeometry y="34" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE-r0" value="expense_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="EXPENSE" vertex="1">
+          <mxGeometry x="56" y="34" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE-k1" value="FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="EXPENSE" vertex="1">
+          <mxGeometry y="60" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE-r1" value="admin_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="EXPENSE" vertex="1">
+          <mxGeometry x="56" y="60" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE-r2" value="expense_date" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="EXPENSE" vertex="1">
+          <mxGeometry y="86" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE-r3" value="category" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="EXPENSE" vertex="1">
+          <mxGeometry y="112" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE-r4" value="amount" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="EXPENSE" vertex="1">
+          <mxGeometry y="138" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE-r5" value="note" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="EXPENSE" vertex="1">
+          <mxGeometry y="164" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE-r6" value="status" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="EXPENSE" vertex="1">
+          <mxGeometry y="190" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="EXPENSE-r7" value="created_at" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="EXPENSE" vertex="1">
+          <mxGeometry y="216" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG" value="IMPORT_LOG (lịch sử nạp file)" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#e6e6e6;strokeColor=#666666;" parent="1" vertex="1">
+          <mxGeometry x="3450" y="1680" width="280" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-k0" value="PK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="34" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r0" value="import_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry x="56" y="34" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-k1" value="FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="60" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r1" value="admin_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry x="56" y="60" width="224" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r2" value="data_type" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="86" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r3" value="file_name" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="112" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r4" value="row_count" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="138" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r5" value="rows_added" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="164" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r6" value="rows_updated" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="190" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r7" value="status" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="216" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r8" value="errors" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="242" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r9" value="changes" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="268" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="IMPORT_LOG-r10" value="created_at" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="IMPORT_LOG" vertex="1">
+          <mxGeometry y="294" width="280" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SALARY_CONFIG" value="SALARY_CONFIG (tham số lương)" style="swimlane;html=1;rounded=1;startSize=34;horizontal=1;fontStyle=1;fontSize=15;strokeWidth=1.4;fillColor=#fff2cc;strokeColor=#d6b656;" parent="1" vertex="1">
+          <mxGeometry x="420" y="900" width="260" height="164" as="geometry" />
+        </mxCell>
+        <mxCell id="SALARY_CONFIG-k0" value="PK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="SALARY_CONFIG" vertex="1">
+          <mxGeometry y="34" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SALARY_CONFIG-r0" value="config_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="SALARY_CONFIG" vertex="1">
+          <mxGeometry x="56" y="34" width="204" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SALARY_CONFIG-k1" value="FK" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;fontStyle=1;" parent="SALARY_CONFIG" vertex="1">
+          <mxGeometry y="60" width="56" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SALARY_CONFIG-r1" value="admin_id" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="SALARY_CONFIG" vertex="1">
+          <mxGeometry x="56" y="60" width="204" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SALARY_CONFIG-r2" value="effective_from" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="SALARY_CONFIG" vertex="1">
+          <mxGeometry y="86" width="260" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SALARY_CONFIG-r3" value="hourly_rate" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="SALARY_CONFIG" vertex="1">
+          <mxGeometry y="112" width="260" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="SALARY_CONFIG-r4" value="created_at" style="text;html=1;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;strokeColor=#d0d0d0;fillColor=#fff;" parent="SALARY_CONFIG" vertex="1">
+          <mxGeometry y="138" width="260" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e0" value="tạo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="ADMIN" target="PROMOTION" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e1" value="gồm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERoneToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="PROMOTION" target="PROMOTION_COURSE" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="COURSE" target="PROMOTION_COURSE" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e3" value="tạo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="ADMIN" target="VOUCHER" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e4" value="áp dụng cho" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="VOUCHER" target="VOUCHER_COURSE" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="COURSE" target="VOUCHER_COURSE" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e6" value="tặng thành" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="VOUCHER" target="STUDENT_VOUCHER" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e7" value="có trong ví" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="STUDENT" target="STUDENT_VOUCHER" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e8" value="dùng" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToOne;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="ENROLLMENT" target="STUDENT_VOUCHER" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e9" value="giảm giá" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERzeroToOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="PROMOTION" target="SCD" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e10" value="nhập" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="ADMIN" target="EXPENSE" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e11" value="nạp file" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="ADMIN" target="IMPORT_LOG" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="v12-e12" value="cấu hình" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=ERzeroToMany;startArrow=ERmandOne;endFill=0;startFill=0;endSize=10;startSize=10;fontSize=11;labelBackgroundColor=#ffffff;" parent="1" source="ADMIN" target="SALARY_CONFIG" edge="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

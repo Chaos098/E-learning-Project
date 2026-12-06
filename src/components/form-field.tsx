@@ -75,7 +75,7 @@ export function TextAreaField({
 }
 
 export const selectClassName =
-  "h-8 w-full rounded-lg border border-input bg-transparent px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm";
+  "h-10 w-full rounded-lg border border-line bg-white px-3 text-base text-body outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15 aria-invalid:border-er md:text-sm";
 
 export function SelectField({
   name,

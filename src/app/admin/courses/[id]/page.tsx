@@ -22,7 +22,7 @@ import {
 } from "@/server/courses/actions";
 import { adminGetCourse } from "@/server/courses/queries";
 import { NotFoundError } from "@/server/errors";
-import { maxUploadBytes } from "@/server/files/storage";
+import { maxUploadBytes } from "@/server/files/rules";
 
 import { CourseForm } from "../_components/course-form";
 import { LessonForm } from "../_components/lesson-form";
@@ -96,7 +96,7 @@ export default async function AdminCourseDetailPage({ params }: PageProps<"/admi
         description={
           <span className="flex flex-wrap items-center gap-2">
             <StatusBadge status={course.status} /> Tạo ngày {formatDateTime(course.dateCreated)} bởi{" "}
-            {course.admin.user.name} · {course._count.classes} lớp
+            {course.adminName} · {course.classCount} lớp
             {course.dateEnd ? ` · Ngừng mở lớp từ ${formatDate(course.dateEnd)}` : ""}
           </span>
         }

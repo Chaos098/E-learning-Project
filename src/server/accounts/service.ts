@@ -1,8 +1,7 @@
-import { Prisma } from "@/generated/prisma/client";
-import { db } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
-import { type Actor, assertRole } from "@/server/auth/roles";
-import { BusinessError, NotFoundError } from "@/server/errors";
+import type { CreatedUser, NewUser } from "@/server/accounts/dto";
+import * as accounts from "@/server/accounts/repository";
+import * as classes from "@/server/classes/repository";
 import {
   createAdminSchema,
   type CreateAdminInput,
@@ -13,101 +12,90 @@ import {
   setUserStatusSchema,
   updateSalarySchema,
 } from "@/server/accounts/schemas";
+import { type Actor, assertRole } from "@/server/auth/roles";
+import { DuplicateKeyError } from "@/server/data/errors";
+import { BusinessError, NotFoundError } from "@/server/errors";
+import type { UserStatus } from "@/server/shared/enums";
 
 const DUPLICATE_EMAIL = "Email này đã được dùng cho một tài khoản khác.";
 
-function isUniqueViolation(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
-}
-
-async function ensureEmailFree(email: string) {
-  const existing = await db.user.findUnique({ where: { email }, select: { id: true } });
-  if (existing) throw new BusinessError(DUPLICATE_EMAIL);
-}
-
-/** US-01: khách tự đăng ký tài khoản học viên — 1 dòng `user` + 1 dòng `student` trong cùng transaction (BR-02). */
-export async function registerStudent(input: RegisterInput) {
-  const data = registerSchema.parse(input);
-  await ensureEmailFree(data.email);
-  const hashedPwd = await hashPassword(data.password);
+/** Kiểm tra email trước để báo lỗi sớm; ràng buộc UNIQUE ở CSDL vẫn chặn trường hợp hai người tạo cùng lúc. */
+async function createWithUniqueEmail(user: NewUser): Promise<CreatedUser> {
+  if (await accounts.emailExists(user.email)) throw new BusinessError(DUPLICATE_EMAIL);
   try {
-    return await db.user.create({
-      data: { email: data.email, name: data.name, hashedPwd, role: "STUDENT", student: { create: {} } },
-      select: { id: true, email: true, name: true, role: true },
-    });
+    return await accounts.createUser(user);
   } catch (error) {
-    if (isUniqueViolation(error)) throw new BusinessError(DUPLICATE_EMAIL);
+    if (error instanceof DuplicateKeyError) throw new BusinessError(DUPLICATE_EMAIL);
     throw error;
   }
+}
+
+/** US-01: khách tự đăng ký tài khoản học viên — 1 dòng `user` + 1 dòng `student` (BR-02). */
+export async function registerStudent(input: RegisterInput): Promise<CreatedUser> {
+  const data = registerSchema.parse(input);
+  return createWithUniqueEmail({
+    email: data.email,
+    name: data.name,
+    hashedPwd: await hashPassword(data.password),
+    role: "STUDENT",
+  });
 }
 
 /** US-05: Admin tạo tài khoản giảng viên (`user` + `teacher` có hệ số lương). */
-export async function createTeacher(actor: Actor | null, input: CreateTeacherInput) {
+export async function createTeacher(actor: Actor | null, input: CreateTeacherInput): Promise<CreatedUser> {
   assertRole(actor, "ADMIN");
   const data = createTeacherSchema.parse(input);
-  await ensureEmailFree(data.email);
-  const hashedPwd = await hashPassword(data.password);
-  try {
-    return await db.user.create({
-      data: {
-        email: data.email,
-        name: data.name,
-        hashedPwd,
-        role: "TEACHER",
-        teacher: { create: { salaryCoefficient: new Prisma.Decimal(data.salaryCoefficient) } },
-      },
-      select: { id: true, email: true, name: true, role: true },
-    });
-  } catch (error) {
-    if (isUniqueViolation(error)) throw new BusinessError(DUPLICATE_EMAIL);
-    throw error;
-  }
+  return createWithUniqueEmail({
+    email: data.email,
+    name: data.name,
+    hashedPwd: await hashPassword(data.password),
+    role: "TEACHER",
+    salaryCoefficient: data.salaryCoefficient,
+  });
 }
 
 /** US-05, BR-04: Admin tạo tài khoản Admin khác (`user` + `admin`). */
-export async function createAdmin(actor: Actor | null, input: CreateAdminInput) {
+export async function createAdmin(actor: Actor | null, input: CreateAdminInput): Promise<CreatedUser> {
   assertRole(actor, "ADMIN");
   const data = createAdminSchema.parse(input);
-  await ensureEmailFree(data.email);
-  const hashedPwd = await hashPassword(data.password);
-  try {
-    return await db.user.create({
-      data: { email: data.email, name: data.name, hashedPwd, role: "ADMIN", admin: { create: {} } },
-      select: { id: true, email: true, name: true, role: true },
-    });
-  } catch (error) {
-    if (isUniqueViolation(error)) throw new BusinessError(DUPLICATE_EMAIL);
-    throw error;
-  }
+  return createWithUniqueEmail({
+    email: data.email,
+    name: data.name,
+    hashedPwd: await hashPassword(data.password),
+    role: "ADMIN",
+  });
 }
 
 /** US-05: sửa hệ số lương của giảng viên. */
 export async function updateSalaryCoefficient(
   actor: Actor | null,
   input: { userId: number | string; salaryCoefficient: string },
-) {
+): Promise<void> {
   assertRole(actor, "ADMIN");
   const data = updateSalarySchema.parse(input);
-  const teacher = await db.teacher.findUnique({ where: { userId: data.userId }, select: { userId: true } });
-  if (!teacher) throw new NotFoundError("Không tìm thấy giảng viên.");
-  return db.teacher.update({
-    where: { userId: data.userId },
-    data: { salaryCoefficient: new Prisma.Decimal(data.salaryCoefficient) },
-  });
+  if (!(await accounts.teacherExists(data.userId))) throw new NotFoundError("Không tìm thấy giảng viên.");
+  await accounts.updateSalaryCoefficient(data.userId, data.salaryCoefficient);
 }
 
 /** US-05: khoá / mở khoá tài khoản. Admin không tự khoá chính mình. */
-export async function setUserStatus(actor: Actor | null, input: { userId: number | string; status: string }) {
+export async function setUserStatus(
+  actor: Actor | null,
+  input: { userId: number | string; status: string },
+): Promise<{ id: number; status: UserStatus }> {
   assertRole(actor, "ADMIN");
   const data = setUserStatusSchema.parse(input);
   if (data.userId === actor.id && data.status === "LOCKED") {
     throw new BusinessError("Bạn không thể tự khoá tài khoản của mình.");
   }
-  const user = await db.user.findUnique({ where: { id: data.userId }, select: { id: true } });
-  if (!user) throw new NotFoundError("Không tìm thấy tài khoản.");
-  return db.user.update({
-    where: { id: data.userId },
-    data: { status: data.status },
-    select: { id: true, status: true },
-  });
+  if (!(await accounts.userExists(data.userId))) throw new NotFoundError("Không tìm thấy tài khoản.");
+  // BR-38: giảng viên đang dạy lớp chưa kết thúc thì phải đổi giảng viên cho các lớp đó trước khi khoá.
+  if (data.status === "LOCKED") {
+    const openClasses = await classes.listOpenClassNamesOfTeacher(data.userId);
+    if (openClasses.length > 0) {
+      throw new BusinessError(
+        `Giảng viên đang dạy lớp ${openClasses.join(", ")}. Hãy đổi giảng viên cho các lớp này trước khi khoá tài khoản.`,
+      );
+    }
+  }
+  return accounts.updateUserStatus(data.userId, data.status);
 }
