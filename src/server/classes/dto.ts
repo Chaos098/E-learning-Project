@@ -84,6 +84,25 @@ export type AdminOverview = {
   ongoingClasses: number;
 };
 
+/** Lớp sắp khai giảng ở trang chủ công khai. */
+export type UpcomingClass = {
+  id: number;
+  name: string;
+  startDate: Date;
+  maxStudents: number;
+  seatsLeft: number;
+  teacherName: string;
+  course: { id: number; name: string };
+};
+
+/** Số liệu công khai ở trang chủ. */
+export type PublicStats = {
+  publishedCourses: number;
+  openClasses: number;
+  teachers: number;
+  students: number;
+};
+
 export type ClassListFilter = { status?: ClassStatus; courseId?: number };
 
 /** Các trường Admin nhập khi mở / sửa lớp. */

@@ -22,6 +22,11 @@ import type { PageRequest } from "@/server/shared/paging";
 
 // ---------- Môn học ----------
 
+/** Môn ở danh mục kèm học phí của các lớp đang nhận đăng ký; lớp nghiệp vụ tính giá khuyến mãi. */
+export type CatalogCourseRow = Pick<CatalogCourse, "id" | "name" | "description" | "sectionCount"> & {
+  openClassFees: number[];
+};
+
 function nameFilter(q: string | undefined): Prisma.CourseWhereInput {
   const term = q?.trim();
   return term ? { name: { contains: term, mode: "insensitive" } } : {};
@@ -30,7 +35,7 @@ function nameFilter(q: string | undefined): Prisma.CourseWhereInput {
 export async function listPublishedCourses(
   q: string | undefined,
   paging: PageRequest,
-): Promise<{ total: number; items: CatalogCourse[] }> {
+): Promise<{ total: number; items: CatalogCourseRow[] }> {
   const where: Prisma.CourseWhereInput = { status: "PUBLISHED", ...nameFilter(q) };
   const [total, rows] = await Promise.all([
     conn().course.count({ where }),
@@ -43,24 +48,28 @@ export async function listPublishedCourses(
         id: true,
         name: true,
         description: true,
-        _count: { select: { classes: { where: { status: "UPCOMING" } }, sections: true } },
+        classes: { where: { status: "UPCOMING" }, select: { tuitionFee: true } },
+        _count: { select: { sections: true } },
       },
     }),
   ]);
   return {
     total,
-    items: rows.map(({ _count, ...course }) => ({
+    items: rows.map(({ _count, classes, ...course }) => ({
       ...course,
-      openClassCount: _count.classes,
+      openClassFees: classes.map((item) => item.tuitionFee),
       sectionCount: _count.sections,
     })),
   };
 }
 
 /** Môn `PUBLISHED` kèm tên chương, tên bài và các lớp `UPCOMING`. Không đọc nội dung bài học. */
-export async function findPublishedCourseOutline(
-  courseId: number,
-): Promise<(Omit<PublicCourseDetail, "classes"> & { classes: Omit<PublicClass, "seatsLeft">[] }) | null> {
+export async function findPublishedCourseOutline(courseId: number): Promise<
+  | (Omit<PublicCourseDetail, "classes" | "promotion"> & {
+      classes: Omit<PublicClass, "seatsLeft" | "salePrice" | "percent">[];
+    })
+  | null
+> {
   const course = await conn().course.findFirst({
     where: { id: courseId, status: "PUBLISHED" },
     select: {

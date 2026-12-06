@@ -12,9 +12,12 @@ export default async function RegisterPage() {
   const actor = await getActor();
   if (actor) redirect(homePathFor(actor.role));
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm rounded-xl border border-neutral-200 p-6 shadow-sm">
-        <h1 className="mb-6 text-center text-2xl font-bold">Đăng ký học viên</h1>
+    <main className="flex flex-1 items-center justify-center px-4 py-10">
+      <div className="border-line shadow-float grid w-full max-w-[460px] gap-4 rounded-xl border bg-white p-5 sm:p-8">
+        <div>
+          <h1 className="text-ink text-[28px] leading-9 font-bold">Đăng ký học viên</h1>
+          <p className="text-subtle mt-1 text-xs">Tài khoản giảng viên và quản trị do Admin tạo.</p>
+        </div>
         <RegisterForm />
       </div>
     </main>

@@ -57,10 +57,38 @@ const COURSES = [
   },
 ];
 
+/**
+ * Khuyến mãi mẫu (Sprint 3, US-51 → US-53): môn Python giảm 20% (tối đa 500.000 ₫) từ hôm qua tới 10 ngày sau.
+ * Chạy riêng với phần trên để CSDL đã có dữ liệu cũ cũng nhận được; chỉ tạo khi chưa có chương trình nào.
+ */
+async function seedPromotions() {
+  if ((await db.promotion.count()) > 0) return;
+  const admin = await db.admin.findFirst({ where: { user: { email: "admin@elearning.local" } } });
+  const python = await db.course.findFirst({ where: { name: "Lập trình Python cơ bản" } });
+  if (!admin || !python) return;
+  const now = new Date();
+  await db.promotion.create({
+    data: {
+      adminId: admin.userId,
+      name: "Khai giảng tháng 12",
+      description: "Giảm 20% học phí các lớp Python khi trả đủ.",
+      discountType: "PERCENT",
+      discountValue: 20,
+      maxDiscount: 500_000,
+      startAt: addDays(now, -1),
+      endAt: addDays(now, 10),
+      status: "PUBLISHED",
+      courses: { create: [{ courseId: python.id }] },
+    },
+  });
+  console.log("Đã nạp khuyến mãi mẫu: Khai giảng tháng 12 (Python −20%).");
+}
+
 async function main() {
   const userCount = await db.user.count();
   if (userCount > 0) {
     console.log(`CSDL đã có ${userCount} tài khoản — bỏ qua dữ liệu mẫu.`);
+    await seedPromotions();
     return;
   }
 
@@ -223,6 +251,7 @@ async function main() {
 
   console.log("Đã nạp dữ liệu mẫu: 1 Admin, 3 giảng viên, 10 học viên, 4 môn học, 4 lớp.");
   console.log(`Mật khẩu chung của tài khoản mẫu: ${DEMO_PASSWORD} (ví dụ admin@elearning.local).`);
+  await seedPromotions();
 }
 
 main()

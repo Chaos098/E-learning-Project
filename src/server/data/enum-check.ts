@@ -11,4 +11,13 @@ export const enumsMatch: [
   Same<Db.CourseStatus, Domain.CourseStatus>,
   Same<Db.ClassStatus, Domain.ClassStatus>,
   Same<Db.ExamStatus, Domain.ExamStatus>,
-] = [true, true, true, true, true];
+  Same<Db.EnrollmentStatus, Domain.EnrollmentStatus>,
+  Same<Db.CourseDetailStatus, Domain.CourseDetailStatus>,
+  Same<Db.PaymentType, Domain.PaymentType>,
+  Same<Db.PaymentMethod, Domain.PaymentMethod>,
+  Same<Db.PaymentStatus, Domain.PaymentStatus>,
+  Same<Db.PaymentPlan, Domain.PaymentPlan>,
+  Same<Db.DiscountSource, Domain.DiscountSource>,
+  Same<Db.DiscountType, Domain.DiscountType>,
+  Same<Db.PromotionStatus, Domain.PromotionStatus>,
+] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true];

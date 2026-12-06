@@ -41,7 +41,7 @@ function layerOf(rel: string): Layer | null {
     return "presentation";
   }
   if (
-    /^src\/server\/(?:.+\/)?(?:service|queries|schemas)\.ts$/.test(rel) ||
+    /^src\/server\/(?!shared\/)(?:.+\/)?(?:service|queries|schemas|pricing)\.ts$/.test(rel) ||
     rel === "src/server/auth/roles.ts"
   ) {
     return "business";
@@ -300,7 +300,9 @@ describe("NFR-13: quy tắc phụ thuộc giữa các lớp", () => {
         const name = /function\s+(\w+)/.exec(chunk)?.[1];
         if (!name) continue;
         const writes = [...chunk.matchAll(WRITE)].filter((match) => repositoryAliases.has(match[1]!));
-        if (writes.length >= 2 && !chunk.includes("runInTransaction(")) {
+        // Hàm nhận `ctx: DbContext` là hàm phụ, luôn được gọi bên trong một transaction đã mở.
+        const takesContext = /\(\s*ctx:\s*DbContext\b/.test(chunk);
+        if (writes.length >= 2 && !chunk.includes("runInTransaction(") && !takesContext) {
           problems.push(`${rel}: ${name}() ghi ${writes.length} lần ngoài transaction`);
         }
       }

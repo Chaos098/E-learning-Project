@@ -1,13 +1,26 @@
 // Đối tượng dữ liệu (DTO) của phân hệ môn học: môn học, chương, bài học.
 import type { CourseStatus } from "@/server/shared/enums";
 
-/** Thẻ môn học ở danh mục công khai (US-10). */
+/** Ưu đãi đang chạy của một môn, hiện kiểu Udemy (US-52). */
+export type PromotionBadge = {
+  name: string;
+  endAt: Date;
+  /** Nhãn "−20%"; giảm theo số tiền cũng quy ra % (Q-43). */
+  percent: number;
+};
+
+/** Thẻ môn học ở danh mục công khai (US-10, US-52). */
 export type CatalogCourse = {
   id: number;
   name: string;
   description: string | null;
   openClassCount: number;
   sectionCount: number;
+  /** Học phí thấp nhất trong các lớp đang nhận đăng ký; `null` nếu chưa có lớp. */
+  minFee: number | null;
+  /** Học phí thấp nhất sau khuyến mãi (trả đủ); `null` nếu không có khuyến mãi. */
+  minSalePrice: number | null;
+  promotion: PromotionBadge | null;
 };
 
 /** Lớp đang nhận đăng ký, hiện ở trang chi tiết môn (US-11). */
@@ -21,6 +34,9 @@ export type PublicClass = {
   endDate: Date;
   maxStudents: number;
   seatsLeft: number;
+  /** Học phí sau khuyến mãi khi trả đủ; `null` nếu không có khuyến mãi (US-52). */
+  salePrice: number | null;
+  percent: number;
 };
 
 /** Chi tiết môn học cho khách: chỉ tên chương, tên bài học — không có nội dung bài (US-11). */
@@ -35,6 +51,7 @@ export type PublicCourseDetail = {
     lessons: { id: number; title: string; orderNo: number }[];
   }[];
   classes: PublicClass[];
+  promotion: PromotionBadge | null;
 };
 
 export type AdminCourseListItem = {

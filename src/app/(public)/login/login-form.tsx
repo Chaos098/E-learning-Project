@@ -31,13 +31,13 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
         errors={state.fieldErrors?.password}
       />
       <FormMessage state={state} />
-      <SubmitButton size="lg" pendingText="Đang đăng nhập…">
+      <SubmitButton className="w-full" pendingText="Đang đăng nhập…">
         Đăng nhập
       </SubmitButton>
-      <p className="text-center text-sm text-neutral-600">
+      <p className="text-subtle text-center text-xs">
         Chưa có tài khoản?{" "}
-        <Link href="/register" className="font-medium text-neutral-900 underline">
-          Đăng ký
+        <Link href="/register" className="text-brand-text font-semibold hover:underline">
+          Đăng ký học viên
         </Link>
       </p>
     </form>

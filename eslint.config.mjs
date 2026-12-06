@@ -26,6 +26,7 @@ const BUSINESS_FILES = [
   "src/server/**/service.ts",
   "src/server/**/queries.ts",
   "src/server/**/schemas.ts",
+  "src/server/**/pricing.ts",
   "src/server/auth/roles.ts",
 ];
 const SHARED_FILES = [

@@ -33,12 +33,17 @@ function toListItem({ teacher, ...row }: ListRow): Omit<ClassListItem, "studentC
   return { ...row, teacherId: teacher.userId, teacherName: teacher.user.name };
 }
 
-/**
- * Số học viên còn hiệu lực (đã cọc hoặc trả đủ) của từng lớp, dùng cho sĩ số và số chỗ còn lại (BR-08).
- * Chưa có bảng đăng ký nên mọi lớp đều là 0; Sprint 3 (T-3.4, TD-09) thay bằng truy vấn bảng `study`.
- */
+/** Số học viên còn hiệu lực (đã cọc hoặc trả đủ) của từng lớp, dùng cho sĩ số và số chỗ còn lại (BR-08, TD-09). */
 export async function countActiveStudents(classIds: number[]): Promise<Map<number, number>> {
-  return new Map(classIds.map((id) => [id, 0]));
+  const result = new Map(classIds.map((id) => [id, 0]));
+  if (classIds.length === 0) return result;
+  const rows = await conn().studentCourseDetail.groupBy({
+    by: ["classId"],
+    where: { classId: { in: classIds }, status: { in: ["STUDYING", "COMPLETED"] } },
+    _count: { _all: true },
+  });
+  for (const row of rows) result.set(row.classId, row._count._all);
+  return result;
 }
 
 export async function listClasses(
@@ -135,6 +140,24 @@ export async function findClass(classId: number, ctx?: DbContext): Promise<Class
 
 export async function countClassesWithStatus(status: ClassStatus): Promise<number> {
   return conn().class.count({ where: { status } });
+}
+
+/** Lớp đang nhận đăng ký của môn đã mở, sớm nhất trước (trang chủ công khai). */
+export async function listUpcomingPublicClasses(limit: number) {
+  const rows = await conn().class.findMany({
+    where: { status: "UPCOMING", course: { status: "PUBLISHED" } },
+    orderBy: [{ startDate: "asc" }, { id: "asc" }],
+    take: limit,
+    select: {
+      id: true,
+      name: true,
+      startDate: true,
+      maxStudents: true,
+      course: { select: { id: true, name: true } },
+      teacher: { select: { user: { select: { name: true } } } },
+    },
+  });
+  return rows.map(({ teacher, ...row }) => ({ ...row, teacherName: teacher.user.name }));
 }
 
 /** Giảng viên đang hoạt động, dùng cho ô chọn khi mở lớp / đổi giảng viên. */

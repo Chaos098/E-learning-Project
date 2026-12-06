@@ -14,6 +14,12 @@ import * as classesQueries from "@/server/classes/queries";
 import * as classesService from "@/server/classes/service";
 import * as coursesQueries from "@/server/courses/queries";
 import * as coursesService from "@/server/courses/service";
+import * as enrollmentsQueries from "@/server/enrollments/queries";
+import * as enrollmentsService from "@/server/enrollments/service";
+import * as learningQueries from "@/server/learning/queries";
+import * as learningService from "@/server/learning/service";
+import * as promotionsQueries from "@/server/promotions/queries";
+import * as promotionsService from "@/server/promotions/service";
 import { ForbiddenError } from "@/server/errors";
 import { USER_ROLES, type UserRole } from "@/server/shared/enums";
 import * as systemService from "@/server/system/service";
@@ -26,6 +32,12 @@ const MODULES: Record<string, Record<string, unknown>> = {
   "classes/service": classesService,
   "courses/queries": coursesQueries,
   "courses/service": coursesService,
+  "enrollments/queries": enrollmentsQueries,
+  "enrollments/service": enrollmentsService,
+  "learning/queries": learningQueries,
+  "learning/service": learningService,
+  "promotions/queries": promotionsQueries,
+  "promotions/service": promotionsService,
   "system/service": systemService,
 };
 
@@ -59,6 +71,25 @@ const GUARDED: Record<string, UserRole[]> = {
   "courses/service.updateLesson": ["ADMIN"],
   "courses/service.deleteLesson": ["ADMIN"],
   "courses/service.moveLesson": ["ADMIN"],
+  "enrollments/queries.getCartPreview": ["STUDENT"],
+  "enrollments/queries.studentListOrders": ["STUDENT"],
+  "enrollments/queries.studentGetOrder": ["STUDENT"],
+  "enrollments/queries.studentDebtNotices": ["STUDENT"],
+  "enrollments/service.createEnrollment": ["STUDENT"],
+  "enrollments/service.paySimulated": ["STUDENT"],
+  "learning/queries.studentMyCourses": ["STUDENT"],
+  "learning/queries.studentClassContent": ["STUDENT"],
+  "learning/queries.studentGetLesson": ["STUDENT"],
+  "learning/service.completeLesson": ["STUDENT"],
+  "promotions/queries.adminListPromotions": ["ADMIN"],
+  "promotions/queries.adminGetPromotion": ["ADMIN"],
+  "promotions/queries.listPromotionCourseOptions": ["ADMIN"],
+  "promotions/service.createPromotion": ["ADMIN"],
+  "promotions/service.updatePromotion": ["ADMIN"],
+  "promotions/service.publishPromotion": ["ADMIN"],
+  "promotions/service.endPromotionEarly": ["ADMIN"],
+  "promotions/service.cancelPromotion": ["ADMIN"],
+  "promotions/service.deletePromotion": ["ADMIN"],
 };
 
 /** Hàm công khai hoặc tự quyết định quyền theo cách riêng (có test riêng bên dưới hoặc ở file test của phân hệ). */
@@ -73,6 +104,11 @@ const PUBLIC: Record<string, string> = {
   "courses/service.downloadLessonAttachment":
     "FR-2.4: tự kiểm tra quyền, trả về trạng thái cho Route Handler",
   "system/service.checkDatabase": "kiểm tra sức khoẻ hệ thống",
+  "classes/queries.publicUpcomingClasses": "trang chủ công khai: lớp sắp khai giảng",
+  "classes/queries.publicStats": "trang chủ công khai: số liệu tổng",
+  "enrollments/queries.simulatedPaymentEnabled": "Q-89: chỉ đọc biến môi trường",
+  "enrollments/service.settleClasses": "US-16, G-5: hệ thống tự chốt sĩ số, không có người thao tác",
+  "promotions/queries.runningPromotionsFor": "US-52: giá khuyến mãi hiện công khai",
 };
 
 function exportedFunctions(): Map<string, (...args: unknown[]) => unknown> {
