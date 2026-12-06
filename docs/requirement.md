@@ -437,7 +437,7 @@ Mỗi user story mô tả một nhu cầu theo góc nhìn của tác nhân, kèm
 | US-17 | Là **học viên**, tôi muốn chọn một hoặc nhiều lớp và tạo một đơn đăng ký | Must | Tạo 1 `ENROLLMENT` (`tuition` = tổng học phí, `deposit` = tổng tiền cọc, `status = PENDING_PAYMENT`, `date_course_enroll`); mỗi lớp tạo 1 dòng `STUDENT COURSES DETAIL` (lưu `tuition_fee` của lớp lúc đăng ký, `status = PENDING`); không đăng ký trùng lớp đã đăng ký; chỉ đăng ký lớp `UPCOMING` còn chỗ; học viên còn đơn chưa trả đủ (`DEPOSITED`) thì không tạo được đơn mới, hệ thống thông báo yêu cầu trả phần còn lại trước. **[v1.3]** Khi tạo đơn học viên chọn **trả đủ** hoặc **đặt cọc**; chỉ đơn trả đủ được khuyến mãi và voucher (US-53, US-56); thông báo nợ tính theo từng lớp (Q-90) |
 | US-18 | Là **học viên**, tôi muốn thanh toán đơn đăng ký | Must | Thanh toán qua Stripe chế độ test; khi chạy không có Stripe thì dùng nút "Thanh toán giả lập"; mỗi giao dịch tạo 1 `PAYMENT` (`amount`, `payment_type`, `method`, `transaction_code`, `status`, `paid_at`); chọn trả cọc hoặc trả đủ; đơn đã cọc thì trả tiếp phần còn lại (`REMAINDER`). **[v1.3]** Nút "Thanh toán giả lập" chỉ hiện khi máy chưa cấu hình khoá Stripe test (Q-89); lúc thanh toán, giá khuyến mãi được tính lại theo giờ server (US-53) |
 | US-19 | Là **hệ thống**, tôi muốn kích hoạt đơn sau khi thanh toán thành công | Must | `ENROLLMENT` chuyển `DEPOSITED` hoặc `PAID`; các dòng `STUDENT COURSES DETAIL` chuyển `STUDYING`; thêm `STUDY` (học viên, lớp); từ đó học viên được vào bài học và quiz của lớp; đề thi cuối kỳ chỉ mở cho đơn đã `PAID` |
-| US-20 | Là **học viên**, tôi muốn huỷ đơn khi chưa thanh toán | Should | Chỉ huỷ khi chưa có `PAYMENT` thành công; đơn và các dòng chi tiết chuyển `CANCELLED` |
+| US-20 | Là **học viên**, tôi muốn huỷ đơn khi chưa thanh toán | Should | Chỉ huỷ khi chưa có `PAYMENT` thành công; đơn và các dòng chi tiết chuyển `CANCELLED`. **[v1.3]** Có hộp xác nhận; đơn đã huỷ không còn giữ chỗ đăng ký, học viên đăng ký lại được chính lớp đó (BR-21) |
 | US-21 | Là **học viên**, tôi muốn xem lịch sử đơn đăng ký và thanh toán | Should | Liệt kê đơn, các lớp trong đơn, số tiền đã trả, còn thiếu, trạng thái |
 | US-22 | Là **Admin**, tôi muốn theo dõi thanh toán | Should | Danh sách giao dịch, lọc theo trạng thái; xác nhận thủ công giao dịch giả lập; hoàn tiền khi huỷ lớp |
 
@@ -759,6 +759,10 @@ Quy tắc nghiệp vụ là những điều hệ thống luôn phải tuân theo
 | BR-33 | Nạp Excel: chỉ áp dụng khi cả file hợp lệ, trong một transaction; không xoá dữ liệu khi dòng biến mất khỏi file; mọi quy tắc nghiệp vụ áp dụng như khi nhập trên giao diện; mỗi lần nạp đều được ghi lịch sử | Q-72, Q-74 |
 | BR-34 | Môn học Ngừng (`ARCHIVED`) không hiện trên trang công khai và không mở lớp mới; Admin quyết định ngừng, không xoá môn | Q-66 |
 | BR-35 | Ngày khai giảng phải cách ngày mở lớp ít nhất 7 ngày | Q-84 |
+| BR-36 | Bài học đã có học viên hoàn thành thì không xoá được; muốn đổi thì sửa nội dung. Thêm hoặc xoá bài thì tiến độ của học viên đang học được tính lại | Q-94 (phương án a, làm theo đề xuất vì quá hạn), nhóm 1 ngày 06/12 |
+| BR-37 | Sĩ số tối đa của lớp không được nhỏ hơn số học viên đã cọc hoặc trả đủ | Nhóm 1 ngày 06/12 |
+| BR-38 | Không khoá tài khoản giảng viên đang dạy lớp chưa kết thúc, chưa huỷ; phải đổi giảng viên cho các lớp đó trước | Nhóm 1 ngày 06/12 |
+| BR-39 | Email không phân biệt hoa / thường: lưu chữ thường, CSDL có chỉ mục duy nhất trên `lower(email)` | Nhóm 1 ngày 06/12 |
 
 ---
 

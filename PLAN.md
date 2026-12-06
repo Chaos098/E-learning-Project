@@ -15,7 +15,7 @@
 
 ## 1. Tiến độ tổng quan
 
-**Tổng tiến độ phát triển: `▓▓▓░░░░░░░` 90 / 259 SP user story code xong (35%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
+**Tổng tiến độ phát triển: `▓▓▓░░░░░░░` 92 / 259 SP user story code xong (36%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
 
 | Sprint | Thời gian | Mục tiêu | SP kế hoạch | SP xong | Trạng thái |
 |---|---|---|---:|---:|---|
@@ -28,7 +28,7 @@
 | S5 | 06 – 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 0 | ⬜ (lương ⛔ chờ PO duyệt bảng lịch học, chấm công — Q-95) |
 | S6 | Nếu còn thời gian | Các story Should & Could cũ | 38 | 0 | ⬜ Chỉ làm khi xong Must (quyết định 05/12) |
 | S7 | 07/12 | Hoàn thiện & bàn giao, nộp đồ án | — | — | ⬜ |
-| | | **Tổng** | **259** + 13 | **90** + 13 | |
+| | | **Tổng** | **259** + 13 | **92** + 13 | |
 
 > **Lịch xếp lại ngày 02/12** theo Q-39: hạn nộp **07/12/2026**, PO chọn làm đủ cả yêu cầu cũ lẫn mới và **ưu tiên yêu cầu mới**. Tổng còn lại 221 SP user story + 13 SP việc kỹ thuật trong 5 ngày. Thứ tự: kiến trúc 3 lớp trước (PO chọn tái cấu trúc ngay, Q-80) → đăng ký và thanh toán (nền cho khuyến mãi, voucher, thống kê) cùng khuyến mãi → voucher, thống kê, Excel / PDF → các story Must cũ còn lại (thi, quiz, lương) → Should / Could. **Rủi ro rất cao** (R1): S5 có 81 SP trong một ngày. Khi một sprint trễ, Claude Code báo PO ngay và đề xuất story Should / Could để PO chọn bỏ; không tự bỏ story.
 
@@ -175,7 +175,7 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 | US-17 | E4 Đăng ký | Tạo đơn đăng ký một hoặc nhiều lớp, chọn trả đủ / đặt cọc (chặn khi còn nợ) | Must | 8 | S3 | 👀 |
 | US-18 | E4 Đăng ký | Thanh toán Stripe test / giả lập, cọc hoặc trả đủ | Must | 8 | S3 | 👀 (giả lập; Stripe chờ khoá test — TD-02) |
 | US-19 | E4 Đăng ký | Kích hoạt đơn, mở quyền vào lớp | Must | 5 | S3 | 👀 |
-| US-20 | E4 Đăng ký | Huỷ đơn chưa thanh toán | Should | 2 | S6 | ⬜ |
+| US-20 | E4 Đăng ký | Huỷ đơn chưa thanh toán | Should | 2 | S6 | 👀 Làm sớm ngày 06/12 (nhóm 1, B4) |
 | US-21 | E4 Đăng ký | Lịch sử đơn và thanh toán | Should | 2 | S6 | ⬜ |
 | US-22 | E4 Đăng ký | Admin theo dõi thanh toán, hoàn tiền | Should | 3 | S6 | ⬜ |
 | US-23 | E5 Học tập | "Môn học của tôi" | Must | 3 | S3 | 👀 |
@@ -424,3 +424,4 @@ docs/
 | 05/12/2026 | PO yêu cầu ghi **nhật ký từng ngày** trong sprint: thêm mục "Nhật ký trong sprint" vào `docs/sprint-reports.md` (ghi cuối mỗi phiên làm việc). Ghi nhận lịch trễ 2 ngày: S3, S4 chưa bắt đầu (TD-14, chờ PO quyết định). Commit tài liệu và Sprint 2 lên PR #2, CI pass. |
 | 05/12/2026 | PO duyệt ERD v1.2 (Q-91) và chọn **chỉ làm phần Must của yêu cầu mới** để xử lý lịch trễ (TD-14): bỏ US-57; story Should / Could cũ chỉ làm khi còn thời gian. Lịch mới: S3 05/12, S4 06/12, S5 06 – 07/12, bàn giao 07/12. `So_do_CSDL.drawio` và từ điển dữ liệu lên v1.2 (8 bảng mới). Bắt đầu Sprint 3. |
 | 06/12/2026 | Docker Desktop hỏng (hết dung lượng) tối 05/12, khởi động lại sáng 06/12. Sửa 3 lỗi Tester tìm ra và lỗi mất thông báo sau khi thanh toán. Giao diện đổi theo bản demo HTML (Q-87) theo yêu cầu PO. Sprint 3 code xong: 247 test Vitest, 34 lượt Playwright, build thành công; chưa commit. Còn khoảng 169 SP cho ngày 06 – 07/12 (S4, S5). |
+| 06/12/2026 | Nhóm 1 sửa dữ liệu chưa chặt (theo yêu cầu PO): B1 → B4, B6, B10, C2 (BR-36 → BR-39, US-20 làm sớm), D1 → D3 (dữ liệu demo theo ngày tương đối, `npm run db:clean-test`, `npm run db:reset`). 256 test Vitest, 36 lượt Playwright. |

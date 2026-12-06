@@ -43,6 +43,8 @@ Ký hiệu trong các bảng dưới: **PK** khoá chính, **FK** khoá ngoại,
 
 Chỉ mục: `UQ(email)`, `(role)`.
 
+Từ 06/12 (BR-39): ngoài `UQ(email)` còn chỉ mục duy nhất `user_email_lower_key` trên `lower(email)` (viết tay trong migration `user_email_case_insensitive`), nên hai email chỉ khác hoa / thường không cùng tồn tại.
+
 #### `admin`, `teacher`, `student` — bảng con của `user`
 
 | Bảng | Cột | Kiểu | Ràng buộc | Ghi chú |
@@ -561,6 +563,9 @@ Những quy tắc sau không diễn đạt được bằng ràng buộc của CS
 | Câu trắc nghiệm có tối thiểu 2 phương án; câu tự luận không có phương án | US-27 |
 | Giảng viên chỉ thao tác trên lớp được phân công và câu hỏi của môn mình dạy | BR-20 |
 | Câu hỏi đã có trong bài làm và quiz đã có bài làm thì không sửa được | BR-23 |
+| Bài học đã có `lesson_progress` thì không xoá; thêm / xoá bài thì tính lại `course_process` | BR-36 |
+| `max_students` không nhỏ hơn số dòng `STUDYING` / `COMPLETED` của lớp | BR-37 |
+| Giảng viên còn lớp `UPCOMING` / `ONGOING` thì không chuyển `LOCKED` | BR-38 |
 | Lịch thi nằm trong thời gian học của lớp; random lại đề chỉ trước `open_at` | US-30, US-31 |
 | Đã duyệt bảng lương thì không tính lại | US-46 |
 
