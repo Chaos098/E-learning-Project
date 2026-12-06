@@ -2,7 +2,7 @@
 
 | Mục | Nội dung |
 |---|---|
-| Phiên bản | v0.3 — PO đã trả lời Q-39 → Q-90 (01 – 02/12); **đợt 4 Q-91 → Q-98 chờ PO trả lời** ([mục 12](#12-đợt-4--giải-thích-và-câu-hỏi-tiếp-theo-q-91--q-98)) |
+| Phiên bản | v0.4 — 05/12: PO duyệt Q-91 (ERD v1.2) và chọn chỉ làm phần Must của yêu cầu mới; Q-92 → Q-98 quá hạn nên làm theo đề xuất của BA (trừ phần đổi CSDL của Q-95) ([mục 12](#12-đợt-4--giải-thích-và-câu-hỏi-tiếp-theo-q-91--q-98)) |
 | Ngày | 02/12/2026 |
 | Người soạn | Claude Code (vai trò BA) |
 | Người trả lời | Product Owner |
@@ -43,7 +43,7 @@ File này gom **mọi câu hỏi BA đã đặt ra cho PO từ đầu dự án**
 | Điểm sửa sơ đồ CSDL | D-01 → D-19 | 19 | Trước 02/11/2026 (cùng đợt Q-26) | ✅ PO đồng ý tất cả (Q-26) | [Mục 2.4](#24-các-điểm-sửa-sơ-đồ-csdl-d-01--d-19-po-đồng-ý-tất-cả-ở-q-26) |
 | Yêu cầu mới: khuyến mãi, voucher, thống kê, Excel / PDF, kiến trúc | Q-39 → Q-81 | 43 | 30/11/2026 | ✅ PO trả lời 01 – 02/12. Q-49, Q-54 để trống → làm theo đề xuất, ghi thành giả định G-6, G-7. Q-40, Q-47, Q-50, Q-51 → Q-53, Q-70, Q-81 cần làm rõ thêm → hỏi tiếp ở Q-91 → Q-98 | Mục 3 → 9 |
 | Câu còn mở từ Sprint 1 và giao diện demo | Q-82 → Q-90 | 9 | 30/11/2026 | ✅ PO trả lời 01 – 02/12. Q-86 PO hỏi lại → Q-94 | [Mục 10](#10-câu-hỏi-còn-mở-từ-quá-trình-làm-q-82--q-90) |
-| Đợt 4: giải thích lại và câu hỏi phát sinh từ câu trả lời của PO | Q-91 → Q-98 | 8 | 02/12/2026 | ⏳ Chờ PO trả lời | [Mục 12](#12-đợt-4--giải-thích-và-câu-hỏi-tiếp-theo-q-91--q-98) |
+| Đợt 4: giải thích lại và câu hỏi phát sinh từ câu trả lời của PO | Q-91 → Q-98 | 8 | 02/12/2026 | ✅ Q-91 PO duyệt 05/12 · ⏳ Q-92 → Q-98 quá hạn 03/12: làm theo đề xuất của BA, ghi là giả định; riêng bảng lịch học, chấm công của Q-95 vẫn cần PO duyệt | [Mục 12](#12-đợt-4--giải-thích-và-câu-hỏi-tiếp-theo-q-91--q-98) |
 
 **Tổng:** 124 mục; 116 mục đã có câu trả lời hoặc đã ghi thành giả định (G-6, G-7 chờ PO xác nhận); 8 câu của đợt 4 (Q-91 → Q-98) chờ trả lời.
 
@@ -874,7 +874,10 @@ erDiagram
 
 - **Câu hỏi:** PO đồng ý thêm 9 bảng và các cột trên vào ERD v1.2 không? Claude Code sẽ sửa cùng lúc `So_do_CSDL.drawio`, từ điển dữ liệu, `schema.prisma` và migration; **PO đóng file draw.io trước khi sửa** và mở lại sau.
 - **Đề xuất của BA:** đồng ý.
-- **Trả lời của PO:**
+- **Trả lời của PO (05/12):** Duyệt ERD v1.2.
+- **BA ghi nhận (05/12):**
+  - Vì PO chỉ làm phần Must của yêu cầu mới, bảng `REFERRAL` và cột `STUDENT.referral_code` (US-57, Should) không đưa vào; ERD v1.2 có **8 bảng mới**.
+  - Thêm một cột kỹ thuật `STUDENT COURSES DETAIL.deposit_fee` (tiền cọc của lớp lúc đăng ký) để hoàn đúng số tiền khi lớp bị huỷ mà đơn mới đặt cọc, kể cả khi Admin sửa tiền cọc của lớp sau đó.
 
 ### Q-92 · "Khi chương trình đã có đơn dùng: không xoá, chỉ huỷ" nghĩa là gì? (PO hỏi ở Q-47)
 
@@ -994,11 +997,19 @@ BA hiểu câu trả lời của PO như sau. PO xác nhận hoặc sửa từng
 
 | Mã | Chủ đề | Đề xuất của BA | Trả lời của PO |
 |---|---|---|---|
-| Q-91 | Duyệt ERD v1.2 (9 bảng mới, cột thêm) | Đồng ý | |
-| Q-92 | Xoá / huỷ chương trình khuyến mãi | Chưa có đơn dùng thì xoá được; có rồi thì chỉ huỷ hoặc kết thúc sớm | |
-| Q-93 | Đặt tên MVC | Giữ tên 3 lớp, thêm bảng đối chiếu; PO hỏi giảng viên | |
-| Q-94 | Xoá chương, bài đã có người học | (a) Chặn xoá, không đổi ERD | |
-| Q-95 | Lương theo giờ dạy và chấm công | Lịch học sinh buổi; giảng viên tự chấm công; tính theo phút thực tế; lương giờ chung | |
-| Q-96 | Nạp lại file thống kê | (a) Thống kê chỉ xuất; người quản lý = Admin | |
-| Q-97 | Không cộng dồn | Tối đa 1 voucher / đơn; voucher môn chỉ bỏ khuyến mãi của môn đó | |
-| Q-98 | Chia cột thu theo tháng | Thu đơn mới · thu phần còn lại đơn cũ · hoàn tiền · tổng | |
+| Q-91 | Duyệt ERD v1.2 (9 bảng mới, cột thêm) | Đồng ý | ✅ Duyệt 05/12 (8 bảng vì bỏ `REFERRAL`) |
+| Q-92 | Xoá / huỷ chương trình khuyến mãi | Chưa có đơn dùng thì xoá được; có rồi thì chỉ huỷ hoặc kết thúc sớm | ⏳ Quá hạn: làm theo đề xuất (giả định) |
+| Q-93 | Đặt tên MVC | Giữ tên 3 lớp, thêm bảng đối chiếu; PO hỏi giảng viên | ⏳ Quá hạn: làm theo đề xuất (giả định) |
+| Q-94 | Xoá chương, bài đã có người học | (a) Chặn xoá, không đổi ERD | ⏳ Quá hạn: làm theo đề xuất (giả định) |
+| Q-95 | Lương theo giờ dạy và chấm công | Lịch học sinh buổi; giảng viên tự chấm công; tính theo phút thực tế; lương giờ chung | ⏳ Quá hạn: theo đề xuất, nhưng bảng lịch học / chấm công cần PO duyệt trước Sprint 5 |
+| Q-96 | Nạp lại file thống kê | (a) Thống kê chỉ xuất; người quản lý = Admin | ⏳ Quá hạn: làm theo đề xuất (giả định) |
+| Q-97 | Không cộng dồn | Tối đa 1 voucher / đơn; voucher môn chỉ bỏ khuyến mãi của môn đó | ⏳ Quá hạn: làm theo đề xuất (giả định) |
+| Q-98 | Chia cột thu theo tháng | Thu đơn mới · thu phần còn lại đơn cũ · hoàn tiền · tổng | ⏳ Quá hạn: làm theo đề xuất (giả định) |
+
+### Quyết định ngày 05/12/2026
+
+| Quyết định | Áp dụng |
+|---|---|
+| PO duyệt ERD v1.2 (Q-91) | `So_do_CSDL.drawio`, từ điển dữ liệu v1.2; bảng tạo dần theo sprint (S3: đăng ký, khuyến mãi) |
+| Lịch trễ 2 ngày (TD-14): PO chọn **chỉ làm phần Must của yêu cầu mới** | US-57 (mã giới thiệu, Should) ra khỏi phạm vi giai đoạn này. Các story cũ giữ nguyên ưu tiên; story Should / Could cũ chỉ làm khi còn thời gian |
+| Q-92 → Q-98 quá hạn trả lời (03/12) | Làm theo đề xuất của BA, ghi là giả định; PO vẫn có thể sửa. Riêng Q-95 cần thêm bảng lịch học và chấm công nên vẫn chờ PO duyệt trước khi làm US-45 |

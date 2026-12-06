@@ -4,18 +4,18 @@
 |---|---|
 | Sản phẩm | Ứng dụng web học trực tuyến cho trung tâm đào tạo: môn học, lớp, đăng ký & thanh toán, quiz theo chương, thi cuối kỳ, lương giảng viên |
 | Yêu cầu | [docs/requirement.md](docs/requirement.md) — tài liệu yêu cầu người dùng (URD) v1.3 · câu hỏi ở [docs/QA.md](docs/QA.md) |
-| Sơ đồ CSDL | [So_do_CSDL.drawio](So_do_CSDL.drawio) (ERD v1.1, 27 bảng); ERD v1.2 thêm 9 bảng, chờ PO duyệt (Q-91) |
+| Sơ đồ CSDL | [So_do_CSDL.drawio](So_do_CSDL.drawio) — ERD v1.2, 35 bảng (PO duyệt Q-91 ngày 05/12) |
 | Phương pháp | Agile / Scrum; từ 02/12 mỗi sprint **1 ngày** |
 | Hạn nộp | **07/12/2026** (Q-39, PO dời từ 06/12 sang 07/12 ngày 02/12; làm đủ cũ và mới, ưu tiên yêu cầu mới) |
 | Nhóm | 4 thành viên + Claude Code (Planner, Coder, Tester, E2E) |
-| Sprint hiện tại | **Sprint 2 — Kiến trúc 3 lớp** (02/12): code xong, chờ review · Sprint 3 bắt đầu 03/12 |
-| Cập nhật lần cuối | 02/12/2026 |
+| Sprint hiện tại | **Sprint 3** code xong 06/12, chờ review · tiếp theo Sprint 4 |
+| Cập nhật lần cuối | 05/12/2026 |
 
 ---
 
 ## 1. Tiến độ tổng quan
 
-**Tổng tiến độ phát triển: `▓▓░░░░░░░░` 43 / 264 SP user story xong (16%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
+**Tổng tiến độ phát triển: `▓▓▓░░░░░░░` 90 / 259 SP user story code xong (35%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
 
 | Sprint | Thời gian | Mục tiêu | SP kế hoạch | SP xong | Trạng thái |
 |---|---|---|---:|---:|---|
@@ -23,12 +23,12 @@
 | S1 | 23/11 – 25/11 | Tài khoản, môn học & lớp học | 43 | 43 | ✅ Merge vào `main` qua PR #1 ngày 30/11 |
 | — | 26/11 – 02/12 | Không có sprint: PO đưa yêu cầu mới R-1 → R-5, BA hỏi Q-39 → Q-90, PO trả lời | — | — | ✅ |
 | S2 | 02/12 | Kiến trúc 3 lớp (NFR-13), tái cấu trúc mã Sprint 1 | 13 (kỹ thuật) | 13 👀 | 👀 Code xong 02/12, chưa commit, chờ PO cho commit và nhóm review |
-| S3 | 03/12 | Đăng ký, thanh toán, học tập + khuyến mãi theo môn | 47 | 0 | ⬜ Trễ: chưa bắt đầu tới 05/12 (TD-14); khuyến mãi ⛔ chờ Q-91 |
-| S4 | 04/12 | Voucher, thống kê, nhập xuất Excel / PDF | 50 | 0 | ⬜ Trễ: chưa bắt đầu tới 05/12 (TD-14); ⛔ chờ Q-91, Q-96, Q-97, Q-98 |
-| S5 | 05/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 0 | ⬜ (lương ⛔ chờ Q-95) |
-| S6 | 06/12 | Các story Should & Could | 43 | 0 | ⬜ |
+| S3 | 05 – 06/12 (kế hoạch cũ 03/12) | Đăng ký, thanh toán, học tập + khuyến mãi theo môn; giao diện theo bản demo | 47 | 47 👀 | 👀 Code xong 06/12, chưa commit (US-18 mới có thanh toán giả lập, chưa có Stripe — TD-02) |
+| S4 | 06/12 (kế hoạch cũ 04/12) | Voucher, thống kê, nhập xuất Excel / PDF (chỉ Must) | 50 | 0 | ⬜ |
+| S5 | 06 – 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 0 | ⬜ (lương ⛔ chờ PO duyệt bảng lịch học, chấm công — Q-95) |
+| S6 | Nếu còn thời gian | Các story Should & Could cũ | 38 | 0 | ⬜ Chỉ làm khi xong Must (quyết định 05/12) |
 | S7 | 07/12 | Hoàn thiện & bàn giao, nộp đồ án | — | — | ⬜ |
-| | | **Tổng** | **264** + 13 | **43** | |
+| | | **Tổng** | **259** + 13 | **90** + 13 | |
 
 > **Lịch xếp lại ngày 02/12** theo Q-39: hạn nộp **07/12/2026**, PO chọn làm đủ cả yêu cầu cũ lẫn mới và **ưu tiên yêu cầu mới**. Tổng còn lại 221 SP user story + 13 SP việc kỹ thuật trong 5 ngày. Thứ tự: kiến trúc 3 lớp trước (PO chọn tái cấu trúc ngay, Q-80) → đăng ký và thanh toán (nền cho khuyến mãi, voucher, thống kê) cùng khuyến mãi → voucher, thống kê, Excel / PDF → các story Must cũ còn lại (thi, quiz, lương) → Should / Could. **Rủi ro rất cao** (R1): S5 có 81 SP trong một ngày. Khi một sprint trễ, Claude Code báo PO ngay và đề xuất story Should / Could để PO chọn bỏ; không tự bỏ story.
 
@@ -171,15 +171,15 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 | US-13 | E3 Lớp học | Giảng viên xem lớp được phân công | Must | 3 | S1 | ✅ (danh sách học viên có dữ liệu từ S3) |
 | US-14 | E3 Lớp học | Giảng viên đề xuất không dạy lớp | Should | 3 | S6 | ⬜ |
 | US-15 | E3 Lớp học | Admin duyệt / từ chối đề xuất | Should | 3 | S6 | ⬜ |
-| US-16 | E3 Lớp học | Mở lớp theo sĩ số tối thiểu, huỷ + hoàn tiền, kết thúc lớp | Must | 5 | S3 | ⬜ |
-| US-17 | E4 Đăng ký | Tạo đơn đăng ký một hoặc nhiều lớp, chọn trả đủ / đặt cọc (chặn khi còn nợ) | Must | 8 | S3 | ⬜ |
-| US-18 | E4 Đăng ký | Thanh toán Stripe test / giả lập, cọc hoặc trả đủ | Must | 8 | S3 | ⬜ |
-| US-19 | E4 Đăng ký | Kích hoạt đơn, mở quyền vào lớp | Must | 5 | S3 | ⬜ |
+| US-16 | E3 Lớp học | Mở lớp theo sĩ số tối thiểu, huỷ + hoàn tiền, kết thúc lớp | Must | 5 | S3 | 👀 |
+| US-17 | E4 Đăng ký | Tạo đơn đăng ký một hoặc nhiều lớp, chọn trả đủ / đặt cọc (chặn khi còn nợ) | Must | 8 | S3 | 👀 |
+| US-18 | E4 Đăng ký | Thanh toán Stripe test / giả lập, cọc hoặc trả đủ | Must | 8 | S3 | 👀 (giả lập; Stripe chờ khoá test — TD-02) |
+| US-19 | E4 Đăng ký | Kích hoạt đơn, mở quyền vào lớp | Must | 5 | S3 | 👀 |
 | US-20 | E4 Đăng ký | Huỷ đơn chưa thanh toán | Should | 2 | S6 | ⬜ |
 | US-21 | E4 Đăng ký | Lịch sử đơn và thanh toán | Should | 2 | S6 | ⬜ |
 | US-22 | E4 Đăng ký | Admin theo dõi thanh toán, hoàn tiền | Should | 3 | S6 | ⬜ |
-| US-23 | E5 Học tập | "Môn học của tôi" | Must | 3 | S3 | ⬜ |
-| US-24 | E5 Học tập | Học bài, đánh dấu hoàn thành, tiến độ | Must | 5 | S3 | ⬜ |
+| US-23 | E5 Học tập | "Môn học của tôi" | Must | 3 | S3 | 👀 |
+| US-24 | E5 Học tập | Học bài, đánh dấu hoàn thành, tiến độ | Must | 5 | S3 | 👀 |
 | US-25 | E5 Học tập | Giảng viên xem tiến độ học viên | Should | 3 | S6 | ⬜ |
 | US-26 | E6 Câu hỏi | Giảng viên soạn câu hỏi (trắc nghiệm, tự luận) cho môn | Must | 5 | S5 | ⬜ |
 | US-27 | E6 Câu hỏi | Phương án và đáp án đúng | Must | 5 | S5 | ⬜ |
@@ -206,13 +206,13 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 | US-48 | E10 Thống kê | Dashboard Admin | Should | 3 | S6 | ⬜ |
 | US-49 | E10 Thống kê | Dashboard giảng viên | Could | 2 | S6 | ⬜ |
 | US-50 | E9 Quiz | Giảng viên báo sai sót quiz, Admin sửa điểm | Should | 3 | S6 | ⬜ |
-| US-51 | E11 Khuyến mãi | Admin quản lý chương trình khuyến mãi theo môn | Must | 5 | S3 | ⛔ Q-91 (xoá / huỷ: Q-92) |
-| US-52 | E11 Khuyến mãi | Hiện giá khuyến mãi, % giảm, đếm ngược kiểu Udemy | Must | 3 | S3 | ⛔ Q-91 |
-| US-53 | E11 Khuyến mãi | Áp khuyến mãi cho đơn trả đủ, tính lại lúc thanh toán | Must | 5 | S3 | ⛔ Q-91 |
+| US-51 | E11 Khuyến mãi | Admin quản lý chương trình khuyến mãi theo môn | Must | 5 | S3 | 👀 |
+| US-52 | E11 Khuyến mãi | Hiện giá khuyến mãi, % giảm, đếm ngược kiểu Udemy | Must | 3 | S3 | 👀 |
+| US-53 | E11 Khuyến mãi | Áp khuyến mãi cho đơn trả đủ, tính lại lúc thanh toán | Must | 5 | S3 | 👀 |
 | US-54 | E11 Voucher | Admin tạo voucher môn / hoá đơn, tặng cho học viên | Must | 5 | S4 | ⛔ Q-91 |
 | US-55 | E11 Voucher | Ví voucher của học viên | Must | 2 | S4 | ⛔ Q-91 |
 | US-56 | E11 Voucher | Dùng voucher khi đăng ký, không cộng dồn | Must | 5 | S4 | ⛔ Q-91, Q-97 |
-| US-57 | E11 Voucher | Mã giới thiệu | Should | 5 | S6 | ⛔ Q-91 |
+| US-57 | E11 Voucher | ~~Mã giới thiệu~~ — ngoài phạm vi (PO chỉ làm Must của yêu cầu mới, 05/12) | Should | — | — | ➖ Bỏ |
 | US-58 | E11 Voucher | Trả voucher, hoàn tiền sau giảm khi huỷ đơn / huỷ lớp | Must | 3 | S4 | ⛔ Q-91 |
 | US-59 | E12 Thống kê | Khoản chi khác | Must | 2 | S4 | ⛔ Q-91 |
 | US-60 | E12 Thống kê | Thu, chi, lợi nhuận theo tháng, quý, năm | Must | 8 | S4 | ⛔ Q-98 (một phần) |
@@ -223,7 +223,7 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 | US-65 | E13 Nhập xuất | Xuất PDF báo cáo thống kê và bảng danh sách | Must | 5 | S4 | ⬜ |
 | TS-01 | NFR-13 Kiến trúc | Kiến trúc 3 lớp: repository, DTO, luật chặn import sai tầng, tái cấu trúc mã S1, tài liệu kiến trúc | Must | 13 | S2 | 👀 |
 
-**Tổng:** 63 user story còn hiệu lực, **264 SP** (Must 47 story · Should 14 · Could 2) + việc kỹ thuật TS-01 13 SP.
+**Tổng:** 62 user story còn hiệu lực, **259 SP** (Must 47 story · Should 13 · Could 2; US-57 bỏ ngày 05/12) + việc kỹ thuật TS-01 13 SP.
 
 ---
 
@@ -285,20 +285,20 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 
 **Demo cuối sprint:** `npm run check` pass; cố ý thêm một dòng `import { db }` vào một trang thì lint báo lỗi; toàn bộ test Vitest và Playwright của Sprint 1 vẫn pass; mở lớp có ngày khai giảng sau 3 ngày bị từ chối.
 
-### Sprint 3 — Đăng ký, thanh toán, học tập + khuyến mãi (03/12) · 47 SP
+### Sprint 3 — Đăng ký, thanh toán, học tập + khuyến mãi (05 – 06/12) · 47 SP 👀
 
 **Mục tiêu:** học viên đăng ký nhiều lớp trong một đơn, chọn trả đủ hoặc đặt cọc, thanh toán, vào lớp học bài; lớp mở hoặc huỷ đúng quy tắc sĩ số; môn đang khuyến mãi hiện giá giảm và đơn trả đủ được giảm.
 **User story:** US-16, US-17, US-18, US-19, US-23, US-24 (34 SP) · US-51, US-52, US-53 (13 SP, ⛔ Q-91)
 
-- [ ] T-3.1 Schema: `ENROLLMENT`, `STUDENT COURSES DETAIL`, `STUDY`, `PAYMENT`, `LESSON_PROGRESS` (kèm cột giảm giá của ERD v1.2 nếu PO đã duyệt Q-91)
-- [ ] T-3.2 Chọn nhiều lớp, tạo đơn, chọn trả đủ / đặt cọc; chặn khi còn đơn chưa trả đủ; thông báo nợ theo từng lớp (US-17, BR-22, Q-90)
-- [ ] T-3.3 Nút thanh toán giả lập (chỉ hiện khi chưa có khoá Stripe, Q-89); Stripe Checkout + webhook nếu PO đã cấp khoá (TD-02) (US-18)
-- [ ] T-3.4 Kích hoạt đơn, mở quyền vào lớp; học viên tải file bài học (US-19, TD-10); số chỗ còn lại và danh sách học viên thật (TD-09)
-- [ ] T-3.5 Chốt sĩ số tại ngày khai giảng, huỷ lớp + hoàn tiền theo số đã trả (US-16, G-6); kết thúc lớp
-- [ ] T-3.6 "Môn học của tôi", học bài, đánh dấu hoàn thành, tiến độ (US-23, US-24)
-- [ ] T-3.7 ⛔ Q-91 — Schema `PROMOTION`, `PROMOTION_COURSE`; Admin quản lý chương trình khuyến mãi (US-51)
-- [ ] T-3.8 ⛔ Q-91 — Hiển thị giá giảm, % và đếm ngược ở thẻ môn, chi tiết môn, giỏ (US-52); áp và tính lại giá khi thanh toán (US-53)
-- [ ] T-3.9 Tester: tính tiền, giảm giá, làm tròn, hết hạn khuyến mãi lúc thanh toán, trùng lớp, hết chỗ, chặn nợ, kích hoạt, huỷ lớp hoàn tiền · E2E: đăng ký 2 lớp → thanh toán → vào lớp → học bài; khách thấy giá khuyến mãi
+- [x] T-3.1 Schema: `ENROLLMENT`, `STUDENT COURSES DETAIL`, `STUDY`, `PAYMENT`, `LESSON_PROGRESS` (kèm cột giảm giá của ERD v1.2 nếu PO đã duyệt Q-91)
+- [x] T-3.2 Chọn nhiều lớp, tạo đơn, chọn trả đủ / đặt cọc; chặn khi còn đơn chưa trả đủ; thông báo nợ theo từng lớp (US-17, BR-22, Q-90)
+- [x] T-3.3 *(một phần: chưa có Stripe vì chưa có khoá test, TD-02)* Nút thanh toán giả lập (chỉ hiện khi chưa có khoá Stripe, Q-89); Stripe Checkout + webhook nếu PO đã cấp khoá (TD-02) (US-18)
+- [x] T-3.4 Kích hoạt đơn, mở quyền vào lớp; học viên tải file bài học (US-19, TD-10); số chỗ còn lại và danh sách học viên thật (TD-09)
+- [x] T-3.5 Chốt sĩ số tại ngày khai giảng, huỷ lớp + hoàn tiền theo số đã trả (US-16, G-6); kết thúc lớp
+- [x] T-3.6 "Môn học của tôi", học bài, đánh dấu hoàn thành, tiến độ (US-23, US-24)
+- [x] T-3.7 ⛔ Q-91 — Schema `PROMOTION`, `PROMOTION_COURSE`; Admin quản lý chương trình khuyến mãi (US-51)
+- [x] T-3.8 ⛔ Q-91 — Hiển thị giá giảm, % và đếm ngược ở thẻ môn, chi tiết môn, giỏ (US-52); áp và tính lại giá khi thanh toán (US-53)
+- [x] T-3.9 Tester: tính tiền, giảm giá, làm tròn, hết hạn khuyến mãi lúc thanh toán, trùng lớp, hết chỗ, chặn nợ, kích hoạt, huỷ lớp hoàn tiền · E2E: đăng ký 2 lớp → thanh toán → vào lớp → học bài; khách thấy giá khuyến mãi
 
 **Demo cuối sprint:** học viên chọn 2 lớp, trả đủ bằng thanh toán giả lập với giá khuyến mãi, vào lớp học 3 bài và thấy tiến độ tăng; chuyển sang đặt cọc thì giá về gốc; lớp không đủ sĩ số bị huỷ và hoàn đúng số đã trả.
 
@@ -336,7 +336,7 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 ### Sprint 6 — Các story Should & Could (06/12) · 43 SP
 
 **Mục tiêu:** bổ sung chức năng nên có theo thứ tự ưu tiên; hết ngày 06/12 thì ngừng thêm tính năng.
-**User story:** US-04, US-14, US-15, US-20, US-21, US-22, US-25, US-32, US-39, US-46, US-47, US-48, US-50, US-57 (Should, 38 SP) · US-06, US-49 (Could, 5 SP)
+**User story:** US-04, US-14, US-15, US-20, US-21, US-22, US-25, US-32, US-39, US-46, US-47, US-48, US-50 (Should, 33 SP) · US-06, US-49 (Could, 5 SP)
 
 - [ ] T-6.1 Schema: `CLASS_DECLINE_REQUEST`, `QUIZ_FEEDBACK`, `REFERRAL`
 - [ ] T-6.2 Đề xuất không dạy lớp, Admin duyệt (US-14, US-15)
@@ -422,3 +422,5 @@ docs/
 | 23/11/2026 | Code xong Sprint 1 (T-1.1 → T-1.11, 12 user story, 43 SP) trên nhánh `feature/sprint-1`, chờ nhóm review: migration 9 bảng đầu tiên kèm ràng buộc CHECK, dữ liệu mẫu, Auth.js v5 (đăng nhập bằng email + mật khẩu, phiên JWT), `proxy.ts` và trang 403, quản lý tài khoản, môn học / chương / bài học có file đính kèm, mở lớp tự tạo đề thi cuối kỳ, trang giảng viên. 61 test Vitest, 24 kịch bản Playwright (máy tính và điện thoại). CI thêm PostgreSQL để chạy test tích hợp. |
 | 02/12/2026 | PO trả lời Q-39 → Q-90: hạn nộp dời sang **07/12/2026**, làm đủ cũ và mới, ưu tiên yêu cầu mới. Requirement lên **v1.3** (65 user story, thêm E11 → E13, US-51 → US-65, NFR-13 kiến trúc 3 lớp); gộp US-28 vào US-63, US-40 vào US-62; US-45 đổi công thức lương (13 SP). Lập lại lịch S2 → S7 (02 – 07/12). Hỏi tiếp Q-91 → Q-98 (đánh dấu ⛔). Sprint 1 ✅ (PR #1 đã merge 30/11). Bắt đầu Sprint 2 — kiến trúc 3 lớp. |
 | 05/12/2026 | PO yêu cầu ghi **nhật ký từng ngày** trong sprint: thêm mục "Nhật ký trong sprint" vào `docs/sprint-reports.md` (ghi cuối mỗi phiên làm việc). Ghi nhận lịch trễ 2 ngày: S3, S4 chưa bắt đầu (TD-14, chờ PO quyết định). Commit tài liệu và Sprint 2 lên PR #2, CI pass. |
+| 05/12/2026 | PO duyệt ERD v1.2 (Q-91) và chọn **chỉ làm phần Must của yêu cầu mới** để xử lý lịch trễ (TD-14): bỏ US-57; story Should / Could cũ chỉ làm khi còn thời gian. Lịch mới: S3 05/12, S4 06/12, S5 06 – 07/12, bàn giao 07/12. `So_do_CSDL.drawio` và từ điển dữ liệu lên v1.2 (8 bảng mới). Bắt đầu Sprint 3. |
+| 06/12/2026 | Docker Desktop hỏng (hết dung lượng) tối 05/12, khởi động lại sáng 06/12. Sửa 3 lỗi Tester tìm ra và lỗi mất thông báo sau khi thanh toán. Giao diện đổi theo bản demo HTML (Q-87) theo yêu cầu PO. Sprint 3 code xong: 247 test Vitest, 34 lượt Playwright, build thành công; chưa commit. Còn khoảng 169 SP cho ngày 06 – 07/12 (S4, S5). |

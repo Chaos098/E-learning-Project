@@ -3,10 +3,10 @@
 | Mục | Nội dung |
 |---|---|
 | Loại tài liệu | Tài liệu yêu cầu người dùng (User Requirements Document) |
-| Phiên bản | **v1.3** — thêm yêu cầu ngày 30/11 (khuyến mãi, voucher, thống kê, Excel / PDF, kiến trúc 3 lớp) theo câu trả lời Q-39 → Q-90; phần chờ Q-91 → Q-98 được đánh dấu **[Chờ PO]** |
+| Phiên bản | **v1.3** — thêm yêu cầu ngày 30/11 (khuyến mãi, voucher, thống kê, Excel / PDF, kiến trúc 3 lớp) theo câu trả lời Q-39 → Q-90; phần chờ Q-91 → Q-98 được đánh dấu **[Chờ PO]**. **05/12:** PO duyệt ERD v1.2 (Q-91); Q-92 → Q-98 quá hạn nên các mục [Chờ PO] làm theo đề xuất của BA, trừ bảng lịch học / chấm công của Q-95; US-57 ra khỏi phạm vi (chỉ làm Must của yêu cầu mới) |
 | Ngày | 02/12/2026 |
 | Chủ sở hữu | Product Owner (trưởng nhóm) |
-| Sơ đồ CSDL | [`So_do_CSDL.drawio`](../So_do_CSDL.drawio) — ERD v1.1, 27 bảng; ERD v1.2 (thêm 9 bảng) chờ PO duyệt ở [Q-91](QA.md#q-91--giải-thích-các-bảng-mới-của-erd-v12-trả-lời-câu-hỏi-của-po-ở-q-40) |
+| Sơ đồ CSDL | [`So_do_CSDL.drawio`](../So_do_CSDL.drawio) — ERD v1.1, 27 bảng; ERD v1.2 (thêm 8 bảng) PO duyệt ngày 05/12 ở [Q-91](QA.md#q-91--giải-thích-các-bảng-mới-của-erd-v12-trả-lời-câu-hỏi-của-po-ở-q-40) |
 | Tài liệu liên quan | [PLAN.md](../PLAN.md) · [Tổng hợp câu hỏi](QA.md) · [Cấu trúc hệ thống](architecture.md) · [Từ điển dữ liệu](database/data-dictionary.md) · [Giao diện demo](ui/E-Learning_Demo.html) |
 
 ## Mục lục
@@ -516,7 +516,7 @@ Mỗi user story mô tả một nhu cầu theo góc nhìn của tác nhân, kèm
 | US-54 | Là **Admin**, tôi muốn tạo voucher và tặng cho học viên | Must | Voucher **môn** (chọn danh sách môn) hoặc **hoá đơn** (có giá trị đơn tối thiểu); giảm % (có mức tối đa) hoặc số tiền; ngày bắt đầu và hết hạn (Q-57); tặng cho một học viên hoặc nhiều học viên một lúc (chọn trong danh sách hoặc nạp Excel, US-63) (Q-55, Q-60); huỷ được mẫu voucher chưa ai dùng |
 | US-55 | Là **học viên**, tôi muốn xem ví voucher | Must | Mục "Ví voucher" trong menu học viên, chia ba nhóm: còn dùng được, đã dùng, hết hạn; mỗi voucher hiện mức giảm, điều kiện, hạn dùng, các môn áp dụng (Q-59) |
 | US-56 | Là **học viên**, tôi muốn dùng voucher khi đăng ký | Must | Chỉ đơn trả đủ dùng được voucher (Q-57); mỗi đơn tối đa 1 voucher; kiểm tra hạn dùng, đơn tối thiểu, môn áp dụng; **không cộng dồn** với khuyến mãi (Q-52, Q-53, BR-28); giỏ hiện hai tổng tiền để học viên so sánh và tự chọn; voucher hoá đơn được chia cho từng lớp theo tỉ lệ giá gốc (G-7); hoá đơn ghi rõ từng dòng giảm; voucher được giữ cho đơn khi tạo đơn và trả về ví khi đơn chưa thanh toán bị huỷ (Q-58). **[Chờ PO]** voucher môn bỏ khuyến mãi của riêng môn đó hay của cả đơn (Q-97) |
-| US-57 | Là **học viên**, tôi muốn giới thiệu bạn bè bằng mã giới thiệu | Should | Mỗi học viên có một mã riêng; người mới nhập mã khi đăng ký tài khoản và nhận ngay voucher hoá đơn giảm 100.000 ₫; người giới thiệu nhận voucher hoá đơn giảm 100.000 ₫ khi người kia trả đủ đơn đầu tiên, tối đa 10 lượt; không tự giới thiệu mình; mỗi email chỉ được giới thiệu một lần (Q-56) |
+| US-57 | Là **học viên**, tôi muốn giới thiệu bạn bè bằng mã giới thiệu | ~~Should~~ **Ngoài phạm vi (05/12)** | Mỗi học viên có một mã riêng; người mới nhập mã khi đăng ký tài khoản và nhận ngay voucher hoá đơn giảm 100.000 ₫; người giới thiệu nhận voucher hoá đơn giảm 100.000 ₫ khi người kia trả đủ đơn đầu tiên, tối đa 10 lượt; không tự giới thiệu mình; mỗi email chỉ được giới thiệu một lần (Q-56) |
 | US-58 | Là **hệ thống**, tôi muốn xử lý ưu đãi khi huỷ đơn hoặc huỷ lớp | Must | Đơn chưa thanh toán bị huỷ: voucher trả về ví nếu còn hạn; lớp bị huỷ vì không đủ sĩ số: hoàn đúng số đã trả cho lớp sau giảm (G-6) và trả voucher về ví nếu còn hạn (Q-58); ưu đãi không làm thay đổi quy tắc chặn đơn mới khi còn nợ (Q-61, BR-22) |
 
 ### E12 — Thống kê & báo cáo *(v1.3)*
@@ -819,7 +819,7 @@ Hệ thống lưu dữ liệu trong 27 bảng theo sơ đồ [`So_do_CSDL.drawio
 | | `QUIZ_RESULT_DETAIL` | `detail_id`; `result_id`, `quiz_question_id`, `chosen_option_id` FK; `is_correct`, `point_earned` |
 | | `QUIZ_FEEDBACK` | `feedback_id`; `quiz_id`, `teacher_id` (người gửi), `admin_id` (người xử lý) FK; `content`, `status`, `admin_note`, `created_at`, `resolved_at` |
 
-### 10.1a Bảng và cột dự kiến thêm ở ERD v1.2 *(chờ PO duyệt ở Q-91)*
+### 10.1a Bảng và cột thêm ở ERD v1.2 *(PO duyệt ngày 05/12 ở Q-91)*
 
 Giải thích quan hệ và ràng buộc của từng bảng ở [Q-91](QA.md#q-91--giải-thích-các-bảng-mới-của-erd-v12-trả-lời-câu-hỏi-của-po-ở-q-40). Kiểu dữ liệu chi tiết sẽ vào từ điển dữ liệu sau khi PO duyệt.
 
@@ -830,13 +830,11 @@ Giải thích quan hệ và ràng buộc của từng bảng ở [Q-91](QA.md#q-
 | Voucher | `VOUCHER` | `voucher_id`; `admin_id` FK (có thể trống); `code` UQ, `name`, `scope`, `discount_type`, `discount_value`, `max_discount`, `min_order_value`, `valid_from`, `valid_to`, `source`, `status`, `created_at` |
 | | `VOUCHER_COURSE` | `voucher_id` + `course_id` (khoá chính kép, đều là FK) |
 | | `STUDENT_VOUCHER` | `student_voucher_id`; `voucher_id`, `student_id`, `granted_by`, `used_enrollment_id` (UQ) FK; `granted_at`, `status`, `used_at` |
-| | `REFERRAL` | `referral_id`; `referrer_id`, `referred_id` (UQ) FK → `STUDENT`; `created_at`, `rewarded_at` |
 | Thống kê | `EXPENSE` | `expense_id`; `admin_id` FK; `expense_date`, `category`, `amount`, `note`, `status`, `created_at` |
 | Nhập xuất | `IMPORT_LOG` | `import_id`; `admin_id` FK; `data_type`, `file_name`, `row_count`, `rows_added`, `rows_updated`, `status`, `errors`, `changes`, `created_at` |
 | Lương | `SALARY_CONFIG` | `config_id`; `admin_id` FK; `effective_from`, các tham số lương (chờ Q-95), `created_at` |
 | Cột thêm | `ENROLLMENT` | `payment_plan`, `original_total`, `discount_total` |
-| | `STUDENT COURSES DETAIL` | `discount_amount`, `discount_source`, `promotion_id` FK, `final_fee` |
-| | `STUDENT` | `referral_code` UQ |
+| | `STUDENT COURSES DETAIL` | `deposit_fee`, `discount_amount`, `discount_source`, `promotion_id` FK, `final_fee` |
 
 Chưa có trong danh sách: bảng lịch học và chấm công giảng viên (chờ Q-95).
 

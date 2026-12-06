@@ -8,7 +8,8 @@
 
 Tài liệu này mô tả hệ thống được chia thành những phần nào, mỗi phần nằm ở đâu trong mã nguồn và các phần nói chuyện với nhau ra sao. Yêu cầu nghiệp vụ nằm ở tài liệu yêu cầu; chi tiết từng bảng nằm ở từ điển dữ liệu.
 
-> **Hiện trạng (Sprint 2, 02/12/2026):** đã có đăng nhập và phân quyền 3 vai trò, quản lý tài khoản, môn học / chương / bài học có file đính kèm, mở lớp kèm đề thi cuối kỳ, trang giảng viên; 9 / 27 bảng. Từ Sprint 2 mã nguồn theo **kiến trúc 3 lớp** có lớp truy cập dữ liệu riêng (repository), DTO và luật ESLint chặn gọi sai tầng (mục 4). Yêu cầu mới v1.3 (khuyến mãi, voucher, thống kê, Excel / PDF) sẽ thêm các phân hệ `promotions/`, `vouchers/`, `reports/`, `imports/` theo cùng quy ước. Các phần đánh dấu ⬜ là **thiết kế dự kiến**, sẽ được xây ở các sprint sau và có thể được điều chỉnh khi làm. Phần đánh dấu ✅ đã có trong mã nguồn. Tài liệu này được cập nhật cuối mỗi sprint.
+> **Hiện trạng (Sprint 3, 05/12/2026):** thêm đăng ký nhiều lớp, thanh toán giả lập, chốt sĩ số và hoàn tiền tự động, học bài và tiến độ, khuyến mãi theo môn; 16 / 35 bảng (ERD v1.2). Trước đó —
+> **Sprint 2, 02/12/2026:** đã có đăng nhập và phân quyền 3 vai trò, quản lý tài khoản, môn học / chương / bài học có file đính kèm, mở lớp kèm đề thi cuối kỳ, trang giảng viên; 9 / 27 bảng. Từ Sprint 2 mã nguồn theo **kiến trúc 3 lớp** có lớp truy cập dữ liệu riêng (repository), DTO và luật ESLint chặn gọi sai tầng (mục 4). Yêu cầu mới v1.3 (khuyến mãi, voucher, thống kê, Excel / PDF) sẽ thêm các phân hệ `promotions/`, `vouchers/`, `reports/`, `imports/` theo cùng quy ước. Các phần đánh dấu ⬜ là **thiết kế dự kiến**, sẽ được xây ở các sprint sau và có thể được điều chỉnh khi làm. Phần đánh dấu ✅ đã có trong mã nguồn. Tài liệu này được cập nhật cuối mỗi sprint.
 
 ## Mục lục
 
@@ -128,7 +129,7 @@ flowchart TB
     subgraph B["Lớp nghiệp vụ (Business Logic)"]
         B1["src/server/*/service.ts — thao tác ghi, quy tắc nghiệp vụ, transaction"]
         B2["src/server/*/queries.ts — thao tác đọc"]
-        B3["src/server/*/schemas.ts — kiểm tra dữ liệu (Zod)"]
+        B3["src/server/*/schemas.ts — kiểm tra dữ liệu (Zod); pricing.ts — ghép giá"]
         B4["src/server/auth/roles.ts — assertRole"]
     end
     subgraph D["Lớp truy cập dữ liệu (Data Access)"]
@@ -241,11 +242,12 @@ E-Learning Project/
 │   ├── server/                     lớp nghiệp vụ + lớp truy cập dữ liệu, mỗi phân hệ một thư mục (mục 4)
 │   │   ├── auth/                   ✅ config, session (trình bày) · service, roles (nghiệp vụ)
 │   │   ├── data/                   ✅ conn, runInTransaction, DuplicateKeyError, kiểm tra enum (dữ liệu)
-│   │   ├── shared/                 ✅ enum nghiệp vụ, phân trang (dùng chung)
+│   │   ├── shared/                 ✅ enum nghiệp vụ, phân trang, quy tắc tính giá `pricing.ts` (dùng chung)
 │   │   ├── files/                  ✅ rules.ts (quy tắc file, dùng chung) · storage.ts (đọc ghi uploads/, dữ liệu)
 │   │   ├── system/                 ✅ kiểm tra kết nối CSDL
-│   │   ├── accounts/  courses/  classes/   ✅ (S1, tái cấu trúc S2)
-│   │   ├── enrollments/  learning/  promotions/  vouchers/          ⬜ S3, S4
+│   │   ├── accounts/  courses/  classes/   ✅ (S1, tái cấu trúc S2; S3 thêm sĩ số thật, giá khuyến mãi ở trang công khai)
+│   │   ├── enrollments/  learning/  promotions/                    ✅ S3: đơn, thanh toán giả lập, chốt sĩ số, học bài, khuyến mãi
+│   │   ├── vouchers/                                                ⬜ S4
 │   │   ├── reports/  imports/                                       ⬜ S4
 │   │   └── questions/  exams/  attempts/  quizzes/  salary/         ⬜ S5
 │   ├── lib/
@@ -504,3 +506,7 @@ flowchart LR
 | 14 | Kiến trúc 3 lớp có lớp truy cập dữ liệu riêng (repository) và DTO; chỉ repository dùng Prisma (Sprint 2) | PO chọn ở Q-78 → Q-80; lớp nghiệp vụ không phụ thuộc Prisma, thấy rõ ranh giới khi chấm đồ án | Thêm một lớp gọi hàm và các kiểu DTO; truyền `ctx` qua tham số khi cần transaction |
 | 15 | Kiểm tra phân tầng bằng luật `no-restricted-imports` của ESLint, không dùng thư viện riêng | Chạy sẵn trong `npm run check` và CI; thông báo lỗi tiếng Việt chỉ rõ cách sửa | Không bắt được `import()` động; test được miễn luật |
 | 16 | Giữ tên thư mục theo 3 lớp, không đổi sang Model / View / Controller | Next.js bắt buộc `src/app/`; đổi tên sát hạn nộp dễ gây lỗi (Q-93) | Người quen MVC cần đọc bảng đối chiếu ở mục 4.4 |
+| 17 | Giỏ đăng ký lưu trong cookie HttpOnly chỉ gồm mã lớp; giá luôn tính lại ở server | Không cần bảng giỏ hàng trong ERD; trình duyệt không gửi được giá giả | Giỏ mất khi đổi trình duyệt; tối đa 10 lớp |
+| 18 | Chốt sĩ số, huỷ lớp, hoàn tiền, kết thúc lớp chạy trong `settleClasses()`, được gọi khi mở trang công khai, trang học viên, trang lớp của Admin và giảng viên (tiếp tục quyết định 9) | Không cần tiến trình chạy nền; kết quả đúng ngay khi có người xem | Trang đầu tiên sau ngày khai giảng chạy thêm một transaction; mã hoàn tiền `REFUND-<lớp>-<dòng>` là duy nhất nên chạy lại không hoàn hai lần |
+| 19 | Giá đơn chưa thanh toán tính lại lúc thanh toán; trình duyệt gửi kèm số tiền đã thấy, lệch thì từ chối (BR-29) | Học viên luôn thấy giá mới trước khi trả khi khuyến mãi vừa hết | Thêm một lần tải lại trang khi giá đổi |
+

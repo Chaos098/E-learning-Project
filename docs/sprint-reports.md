@@ -33,20 +33,25 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 | TD-06 | `npm audit` báo 7 lỗ hổng mức trung bình trong thư viện phụ thuộc, chưa xem xét | S0 | Sprint 6 | ⬜ 23/11: còn 7 lỗ hổng (4 trung bình, 3 cao) sau khi cài lại thư viện |
 | TD-07 | Lịch đang trễ: Sprint 1 dự kiến 15 – 17/11 nhưng tới 16/11 chưa bắt đầu | S0 | Ngay | ✅ 23/11: PO dời hạn nộp sang 06/12/2026, giữ đủ 195 SP; lịch mới S1 23 – 25/11 → S6 05 – 06/12 trong PLAN.md |
 | TD-08 | Sprint 1 chưa commit và chưa được nhóm review: toàn bộ thay đổi nằm trên nhánh `feature/sprint-1` (chưa commit), chưa merge vào `main` | S1 | Trước khi bắt đầu Sprint 2 | ✅ 30/11: PO merge PR #1 vào `main` (commit `ebf3c58`). PR không có review chính thức của thành viên nhóm |
-| TD-09 | US-13 và US-11 phụ thuộc Sprint 2: giảng viên chưa thấy học viên trong lớp, số chỗ còn lại đang bằng sĩ số tối đa (chưa có bảng `study` / `enrollment`). Chỗ cần sửa: `src/server/classes/counts.ts` và `teacherGetClass` | S1 | Sprint 3 (T-3.4) | ⬜ Dời sang Sprint 3 theo lịch mới ngày 02/12 |
-| TD-10 | Học viên chưa tải được file đính kèm bài học (`canDownloadLessonAttachment` trả `false` cho học viên) vì chưa có quyền vào lớp | S1 | Sprint 3 (T-3.4) | ⬜ Dời sang Sprint 3 theo lịch mới ngày 02/12 |
-| TD-11 | 8 câu hỏi đợt 4 chờ PO (Q-91 → Q-98 trong `docs/QA.md`), nhất là Q-91 duyệt ERD v1.2: chặn khuyến mãi, voucher, thống kê, nạp Excel, lương | Giai đoạn yêu cầu mới (02/12) | Hết 03/12 (Sprint 3) | ⬜ Chờ PO — **quá hạn** từ 04/12 |
+| TD-09 | US-13 và US-11 phụ thuộc Sprint 2: giảng viên chưa thấy học viên trong lớp, số chỗ còn lại đang bằng sĩ số tối đa (chưa có bảng `study` / `enrollment`). Chỗ cần sửa: `src/server/classes/counts.ts` và `teacherGetClass` | S1 | Sprint 3 (T-3.4) | ✅ 05/12: `countActiveStudents` đếm dòng đang học / đã học; giảng viên thấy danh sách học viên (test `classes/students.test.ts`) |
+| TD-10 | Học viên chưa tải được file đính kèm bài học (`canDownloadLessonAttachment` trả `false` cho học viên) vì chưa có quyền vào lớp | S1 | Sprint 3 (T-3.4) | ✅ 05/12: học viên đã cọc / trả đủ tải được file bài học (test `learning/service.test.ts`) |
+| TD-11 | 8 câu hỏi đợt 4 chờ PO (Q-91 → Q-98 trong `docs/QA.md`), nhất là Q-91 duyệt ERD v1.2: chặn khuyến mãi, voucher, thống kê, nạp Excel, lương | Giai đoạn yêu cầu mới (02/12) | Hết 03/12 (Sprint 3) | 🔄 05/12: PO duyệt Q-91; Q-92 → Q-98 quá hạn, làm theo đề xuất của BA; bảng lịch học / chấm công (Q-95) còn chờ PO |
 | TD-12 | Không có sprint nào từ 26/11 tới 01/12: PO đưa yêu cầu mới R-1 → R-5 ngày 30/11, BA hỏi Q-39 → Q-90; lịch cũ S2 → S4 không được làm, phải xếp lại | Giai đoạn yêu cầu mới | Ngay | ✅ 02/12: PO dời hạn sang 07/12; PLAN.md xếp lại S2 → S7 |
 | TD-13 | Góp ý nhỏ của Tester ở Sprint 2 chưa sửa: (1) trang `admin/classes/[id]` tự tính `editable` / `canChangeTeacher`, trùng quy tắc ở service — nên để `adminGetClass` trả sẵn; (2) vài quy tắc nhỏ nằm trong repository (đề thi `DISABLED`, chọn bảng con theo vai trò, lọc giảng viên `ACTIVE`); (3) `findCourseForAdmin`, `findClassForAdmin` trải `...rest` của Prisma, cột mới sẽ tự lộ ra; (4) đăng nhập gọi `authenticate` hai lần (bcrypt chạy hai lần) | S2 | Sprint 3 (khi sửa các file này) | ⬜ |
-| TD-14 | Lịch trễ 2 ngày so với PLAN.md (xếp ngày 02/12): S3 (03/12) và S4 (04/12) chưa bắt đầu, ngày 05/12 theo kế hoạch đã là S5; còn khoảng 221 SP user story cho 06 – 07/12. Cần PO chọn: bỏ bớt story Should / Could, hoặc chỉ làm phần Must của yêu cầu mới | S2 | Ngay (05/12) | ⬜ Chờ PO |
+| TD-14 | Lịch trễ 2 ngày so với PLAN.md (xếp ngày 02/12): S3 (03/12) và S4 (04/12) chưa bắt đầu, ngày 05/12 theo kế hoạch đã là S5; còn khoảng 221 SP user story cho 06 – 07/12. Cần PO chọn: bỏ bớt story Should / Could, hoặc chỉ làm phần Must của yêu cầu mới | S2 | Ngay (05/12) | ✅ 05/12: PO chọn chỉ làm phần Must của yêu cầu mới (bỏ US-57; Should / Could cũ làm khi còn thời gian); lịch mới trong PLAN.md |
+| TD-15 | Dữ liệu demo không còn hợp lệ: lớp mẫu WEB-01 đã bị tự huỷ (quá ngày khai giảng, thiếu sĩ số); PY-01 khai giảng 07/12 — đúng ngày nộp — sẽ bị huỷ nếu chưa đủ 5 học viên đã cọc / trả đủ. Cần seed lại lớp có ngày khai giảng sau buổi bảo vệ, có sẵn học viên, đơn, giao dịch nhiều tháng | S3 | Trước buổi demo (T-7.3) | ⬜ |
+| TD-16 | Docker Desktop hỏng tối 05/12 vì ổ hệ thống gần đầy ("no space left on device"); phải buộc tắt tiến trình nền rồi mở lại. Ổ hệ thống còn khoảng 6 GB | S3 | Trước buổi demo | ⬜ PO dọn ổ hệ thống |
 
 ---
 
 ## Nhật ký trong sprint
 
-### Sprint 3 — Đăng ký, thanh toán, học tập + khuyến mãi (kế hoạch 03/12)
+### Sprint 3 — Đăng ký, thanh toán, học tập + khuyến mãi (05/12, kế hoạch cũ 03/12)
 
-Chưa bắt đầu. Lý do ở dòng 05/12 của Sprint 2 và ở việc tồn TD-14.
+| Ngày | Đã làm | Lỗi, vướng mắc | Đang dở | Việc tiếp theo |
+|---|---|---|---|---|
+| 06/12 | Khởi động lại Docker (buộc tắt tiến trình nền bị treo, không Reset; CSDL còn nguyên). `npm run check` 247 / 247 test (gồm 109 test mới của Tester). Xem giao diện mới trên trình duyệt (trang chủ, đăng nhập, chi tiết môn, giỏ, khung trang học viên, ngăn kéo menu trên điện thoại). Dọn dữ liệu test sót lại. Sửa lỗi mất thông báo sau khi thanh toán và lỗi ẩn nút trả phần còn lại sau khi đặt cọc. Cập nhật 2 kịch bản E2E theo nhãn mới. Playwright 34 / 34 lượt, build thành công. Viết báo cáo cuối Sprint 3. PO cho commit: commit tài liệu và Sprint 3, push lên PR #2 | Agent E2E đã bắt đúng lỗi mất thông báo bằng `expect.soft`. Ngày "Cập nhật" ở trang chủ tính theo UTC nên lệch một ngày (đã sửa). Docker tự tắt lúc 00:44 ngày 06/12, mở lại trước khi chạy `npm run check` (247 / 247). Còn khoảng 169 SP cho 06 – 07/12 | Chờ nhóm review PR #2 | Làm Sprint 4 (voucher, thống kê, Excel / PDF — chỉ Must); làm lại dữ liệu demo (TD-15) |
+| 05/12 | PO duyệt ERD v1.2 (Q-91) và chọn chỉ làm Must của yêu cầu mới (bỏ US-57). Cập nhật `So_do_CSDL.drawio` (35 bảng), từ điển dữ liệu v1.2, QA.md, requirement.md, PLAN.md. Migration `sprint3_enrollment_payment_promotion` (7 bảng, CHECK, chỉ mục duy nhất một phần BR-21). Code US-16 → US-19, US-23, US-24, US-51 → US-53: phân hệ `enrollments`, `learning`, `promotions`; giỏ, đơn, thanh toán giả lập, chốt sĩ số và hoàn tiền tự động, học bài, tiến độ, khuyến mãi kiểu Udemy, quản lý khuyến mãi. Tester viết 109 test mới (giá, khuyến mãi, đơn, chốt sĩ số, học tập, sĩ số / học viên của lớp); E2E viết `enrollment-flow.spec.ts`, `promotion-admin.spec.ts`. Theo yêu cầu PO, đổi giao diện theo bản demo HTML: token màu, nút, ô nhập, nhãn, bảng, khung trang (thanh gradient, breadcrumb, sidebar), header / footer công khai, trang chủ, thẻ môn, đăng nhập, chi tiết môn, bài học hai cột | Prisma 7 không tự sinh client sau `migrate dev` (phải `prisma generate`). Tester tìm lỗi: `settleClasses` chạy đồng thời → lỗi 500 (đã sửa bằng "giành" lớp có điều kiện); nhiều truy vấn song song trên cùng transaction (đã đổi sang tuần tự); đăng ký được lớp đã tới ngày khai giảng mà chưa chốt (đã chặn). Lớp mẫu WEB-01 bị tự huỷ khi chạy test (đúng G-5) — dữ liệu demo cần làm lại. **Docker Desktop hỏng giữa chừng ("no space left on device")**: `npm run check` toàn bộ và E2E chưa chạy lại được sau các sửa đổi trên. PO dừng agent E2E giữa chừng | Chưa kiểm chứng: toàn bộ Vitest sau khi sửa 3 lỗi, toàn bộ Playwright (kịch bản cũ và mới) sau khi đổi giao diện, xem giao diện trên trình duyệt. Chưa commit | PO cho Docker chạy lại (Quit rồi mở lại, không Reset). Chạy `npm run check`, `npm run test:e2e`, xem giao diện trên máy tính và điện thoại; sửa lỗi; làm lại dữ liệu demo; viết báo cáo cuối Sprint 3 |
 
 ### Sprint 2 — Kiến trúc 3 lớp (02/12)
 
@@ -55,6 +60,77 @@ Chưa bắt đầu. Lý do ở dòng 05/12 của Sprint 2 và ở việc tồn T
 | 05/12 | PO cho commit: tài liệu `197e786`, Sprint 2 `5d3f294`; push lên PR #2, CI pass (1 phút 9 giây). Sửa tiêu đề và mô tả PR #2 cho khớp ba phần nội dung. Thêm nhật ký trong sprint vào file này theo yêu cầu của PO | Báo cáo Sprint 2 viết ngày 02/12 nhưng 05/12 mới commit, nên 3 ngày nhóm không thấy được trên GitHub; trên `main` vẫn chưa thấy vì PR #2 chưa merge. **Lịch trễ 2 ngày:** S3 (03/12) và S4 (04/12) theo PLAN.md chưa bắt đầu (TD-14). Hạn trả lời Q-91 → Q-98 (03/12) đã qua (TD-11) | PR #2 chờ một thành viên nhóm review rồi merge. Báo cáo Sprint 2 ghi "chưa commit" là đúng với lúc viết (02/12); từ 05/12 đã commit | PO trả lời Q-91 (chặn khuyến mãi, voucher, thống kê, nạp Excel); PO quyết định cách xử lý lịch trễ (TD-14); bắt đầu Sprint 3 bằng phần không chờ câu hỏi: đăng ký và thanh toán theo giá gốc |
 | 03 – 04/12 | Không có commit và không có phiên làm việc nào được ghi nhận | Sprint 3 chưa bắt đầu: chờ PO cho commit Sprint 2 và trả lời Q-91 → Q-98 | — | — |
 | 02/12 | **Tài liệu:** ghi câu trả lời Q-39 → Q-90 vào QA.md v0.3, hỏi tiếp Q-91 → Q-98, thêm giả định G-6, G-7; requirement.md lên v1.3; PLAN.md xếp lại theo hạn 07/12; cập nhật TD-04, TD-08 → TD-12. **Code (T-2.1 → T-2.6):** repository, DTO, `src/server/data`, `shared`; tái cấu trúc mã Sprint 1; luật ESLint phân tầng; BR-35; architecture.md v1.1. **Kiểm tra (T-2.7):** Tester kiểm tra độc lập, thêm 56 test; `npm run check` 119 / 119; E2E 24 / 24 (chạy 2 lần); build thành công. Viết báo cáo cuối Sprint 2 | Docker Desktop không chạy, phải bật lại. Lệnh `git reset` thiếu `--` làm bỏ qua bước tạo `files/rules.ts`, phải tạo lại. Tester tìm ra lỗi `updateClass` không kiểm tra mã lớp; đếm bài học ngoài transaction khi xoá chương; luật ESLint để lọt import tương đối và `import()` động — cả ba đã sửa trong ngày | Toàn bộ thay đổi chưa commit, chờ PO cho phép; 4 góp ý nhỏ của Tester (TD-13) | PO cho commit; PO trả lời Q-91 → Q-98 |
+
+---
+
+## Sprint 3 — Đăng ký, thanh toán, học tập + khuyến mãi (05 – 06/12/2026)
+
+Báo cáo viết ngày 06/12/2026. Làm trên nhánh `docs/qa-requirements-demo`, **chưa commit** (chờ PO cho phép). Nhật ký từng ngày ở mục "Nhật ký trong sprint".
+
+### 1. Kết quả so với mục tiêu
+
+**Mục tiêu:** học viên đăng ký nhiều lớp trong một đơn, chọn trả đủ hoặc đặt cọc, thanh toán, vào lớp học bài; lớp mở hoặc huỷ đúng quy tắc sĩ số; môn đang khuyến mãi hiện giá giảm và đơn trả đủ được giảm. Thêm theo yêu cầu PO trong sprint: giao diện theo bản demo HTML (Q-87).
+**Kết quả:** 9 / 9 user story, 47 / 47 SP code xong. US-18 mới có thanh toán giả lập, chưa có Stripe (chưa có khoá test, TD-02). Trạng thái 👀: chưa commit, chưa có thành viên nhóm review.
+
+| Hạng mục demo | Kết quả | Cách kiểm chứng |
+|---|---|---|
+| Học viên chọn 2 lớp, trả đủ với giá khuyến mãi, vào lớp học bài, tiến độ tăng | Đạt | `e2e/enrollment-flow.spec.ts` (máy tính, điện thoại); `enrollments/service.test.ts`, `learning/service.test.ts` |
+| Đặt cọc thì giá gốc, thấy thông báo nợ, bị chặn đơn mới, trả phần còn lại thì hết nợ | Đạt | Cùng file E2E; test BR-22, BR-27 |
+| Lớp không đủ sĩ số bị huỷ và hoàn đúng số đã trả | Đạt (test tích hợp) | `enrollments/settlement.test.ts` (cọc, trả đủ sau giảm, chạy lại không hoàn hai lần, chạy đồng thời) — chưa có kịch bản trình duyệt vì cần đổi ngày |
+| Khách thấy giá gạch ngang, −x%, đếm ngược; Admin tạo / công bố / kết thúc sớm / huỷ / xoá khuyến mãi, chặn trùng thời gian | Đạt | `e2e/promotion-admin.spec.ts`, `promotions/service.test.ts` |
+| Giao diện giống bản demo HTML | Đạt phần chung và các trang chính | Xem trên trình duyệt (máy tính, khung 375 px); Playwright cũ vẫn pass |
+| PO / nhóm chạy thử | **Chưa có kết quả** | |
+
+### 2. Đã hoàn thành
+
+| User story / việc | Sản phẩm | Test |
+|---|---|---|
+| ERD v1.2 (Q-91) | `So_do_CSDL.drawio` 35 bảng, từ điển dữ liệu v1.2; migration `sprint3_enrollment_payment_promotion` (7 bảng, CHECK, chỉ mục duy nhất một phần BR-21) | Ràng buộc kiểm tra trong test tích hợp |
+| US-17, US-18, US-19 | Giỏ đăng ký (cookie chỉ chứa mã lớp), chọn trả đủ / đặt cọc, tạo đơn, thanh toán giả lập, kích hoạt đơn, mở quyền vào lớp; thông báo nợ theo lớp (Q-90); khoá dòng lớp khi lấy chỗ cuối | `enrollments/service.test.ts` (36 test), E2E |
+| US-16 | `settleClasses`: chốt sĩ số tại ngày khai giảng, huỷ lớp + hoàn tiền, kết thúc lớp; chạy khi có người mở trang | `enrollments/settlement.test.ts` (15 test) |
+| US-23, US-24 | "Môn học của tôi", mục lục lớp, bài học hai cột, nút Hoàn thành, tiến độ %; học viên tải file bài học (TD-10) | `learning/service.test.ts` (14 test), E2E |
+| US-51 → US-53 | Phân hệ `promotions`: quản lý chương trình (Q-92 xoá khi chưa có đơn dùng), giá kiểu Udemy, áp và tính lại giá lúc thanh toán (BR-29) | `promotions/service.test.ts` (22 test), `shared/pricing.test.ts` (19 test), E2E |
+| TD-09 | Sĩ số thật, danh sách học viên cho giảng viên | `classes/students.test.ts` |
+| Giao diện demo (Q-87) | Token màu, nút, ô nhập, nhãn, bảng, thông báo; khung trang gradient + breadcrumb + sidebar + ngăn kéo điện thoại; header / footer công khai; trang chủ, thẻ môn, đăng nhập, đăng ký, danh mục, chi tiết môn, bài học hai cột | Playwright 34 / 34 |
+
+Kết quả ngày 06/12: `npm run check` pass (lint, typecheck, format, **247 / 247** test, 18 file); `npm run test:e2e` **34 / 34**; `npm run build` thành công.
+
+### 3. Chưa thực hiện
+
+| Việc | Lý do | Xử lý |
+|---|---|---|
+| Thanh toán Stripe Checkout + webhook | Chưa có khoá Stripe test | TD-02; nút giả lập dùng thay (Q-89) |
+| Kịch bản trình duyệt cho huỷ lớp và hoàn tiền | Cần đổi ngày hệ thống; đã có test tích hợp | Giữ ở Vitest |
+| Trang Admin, giảng viên, đơn / giỏ chỉ đổi qua component chung, chưa đối chiếu từng màn với demo | Ưu tiên các trang chính | Sprint 4 – 7 khi chạm tới |
+| Nhóm review, PO cho commit | Chưa có | — |
+
+### 4. Thiếu sót
+
+- `settleClasses` chạy khi có người mở trang (quyết định kiến trúc 18): ngày khai giảng không ai mở trang thì lớp chưa được chốt; đơn và thanh toán đã chặn lớp tới ngày khai giảng để bù.
+- Giỏ đăng ký lưu trong cookie nên mất khi đổi trình duyệt.
+- Dữ liệu demo không còn hợp lệ (TD-15).
+- Thẻ môn ở danh mục: dòng đếm ngược xuống hàng khi thẻ hẹp.
+
+### 5. Lỗi đã mắc và cách tránh
+
+| Lỗi | Hậu quả | Cách tránh từ nay |
+|---|---|---|
+| Lỗi trong sản phẩm, do Tester tìm ra: `settleClasses` chạy đồng thời → lỗi 500 (trùng mã hoàn tiền) | Người mở trang thứ hai vào ngày khai giảng gặp lỗi | "Giành" bản ghi bằng UPDATE có điều kiện trạng thái trước khi ghi; có test chạy đồng thời |
+| Lỗi trong sản phẩm, do Tester tìm ra: `Promise.all` trên cùng transaction | Cảnh báo của `pg`, sẽ hỏng khi nâng cấp | Trong transaction luôn truy vấn lần lượt |
+| Lỗi trong sản phẩm, do Tester tìm ra: đăng ký được lớp đã tới ngày khai giảng mà chưa chốt | Học viên trả tiền cho lớp sắp bị chốt | Kiểm tra `start_date > hôm nay` khi tạo đơn và khi thanh toán |
+| Lỗi trong sản phẩm, do E2E tìm ra: form thanh toán bị gỡ khi đơn hết nợ nên mất thông báo thành công; sau khi đặt cọc nút trả phần còn lại bị ẩn | Người dùng không thấy xác nhận đã trả | Form kết quả của Server Action phải nằm cố định trên trang |
+| Ngày "Cập nhật" dùng `formatDate(new Date())` (định dạng cột DATE, theo UTC) | Lệch một ngày sau 17:00 giờ Việt Nam | Ngày hiện tại luôn lấy qua `todayDate()` |
+| Prisma 7 không tự sinh client sau `migrate dev` | Typecheck báo thiếu kiểu | Sau mỗi migration chạy `npx prisma generate` |
+| Chạy test song song với Docker khi ổ hệ thống gần đầy | Docker hỏng, mất nửa ngày kiểm chứng; test bị ngắt để lại dữ liệu rác | Kiểm tra `df -h /` trước khi chạy bộ test dài; sau khi bị ngắt chạy `scripts/e2e-cleanup.ts` |
+| Agent Tester để lại vòng lặp `docker ps` chạy nền | Tiến trình thừa | Khi giao việc cho agent, yêu cầu không để lại tiến trình nền |
+
+### 6. Lưu ý cho Sprint 4
+
+- Chỉ làm Must của yêu cầu mới (quyết định 05/12): US-54 → US-56, US-58, US-59 → US-65. Q-96, Q-97, Q-98 làm theo đề xuất của BA (giả định).
+- Voucher dùng chung bảng giá: thêm nguồn giảm `VOUCHER` vào `priceLine` / `orderTotals`, không cộng dồn với khuyến mãi (BR-28).
+- Bảng tạo ở Sprint 4: `voucher`, `voucher_course`, `student_voucher`, `expense`, `import_log` (từ điển dữ liệu mục 2.7, 2.8).
+- Thống kê thu dựa trên bảng `payment` (đã có REFUND); lương chưa có (Sprint 5), nên cột chi lương tạm bằng 0.
+- Còn khoảng 169 SP cho 06 – 07/12: báo PO danh sách cắt nếu không kịp.
 
 ---
 
