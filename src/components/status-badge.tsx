@@ -57,6 +57,8 @@ const LABELS: Record<string, { label: string; tone: Tone }> = {
   GRADED: { label: "Đã chấm", tone: "green" },
   // Trạng thái đề thi tính theo giờ (G-11)
   UNSCHEDULED: { label: "Chưa có lịch", tone: "gray" },
+  // salary.status
+  APPROVED: { label: "Đã duyệt", tone: "blue" },
 };
 
 export function statusLabel(status: string): string {

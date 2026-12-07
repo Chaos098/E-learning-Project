@@ -31,7 +31,11 @@ export const enumsMatch: [
   Same<Db.AttemptStatus, Domain.AttemptStatus>,
   Same<Db.QuizType, Domain.QuizType>,
   Same<Db.QuizStatus, Domain.QuizStatus>,
+  Same<Db.SessionStatus, Domain.SessionStatus>,
+  Same<Db.SalaryStatus, Domain.SalaryStatus>,
 ] = [
+  true,
+  true,
   true,
   true,
   true,

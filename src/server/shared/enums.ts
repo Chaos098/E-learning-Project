@@ -78,3 +78,11 @@ export type QuizType = (typeof QUIZ_TYPES)[number];
 
 export const QUIZ_STATUSES = ["DRAFT", "PUBLISHED", "CLOSED"] as const;
 export type QuizStatus = (typeof QUIZ_STATUSES)[number];
+
+// ---------- US-45: buổi học, bảng lương (ERD v1.3) ----------
+
+export const SESSION_STATUSES = ["SCHEDULED", "CANCELLED"] as const;
+export type SessionStatus = (typeof SESSION_STATUSES)[number];
+
+export const SALARY_STATUSES = ["DRAFT", "APPROVED", "PAID"] as const;
+export type SalaryStatus = (typeof SALARY_STATUSES)[number];

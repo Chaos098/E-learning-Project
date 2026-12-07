@@ -16,6 +16,7 @@ import {
   Upload,
   User,
   Users,
+  Clock,
   FileQuestion,
   Wallet,
   X,
@@ -40,6 +41,7 @@ const ICONS = {
   chart: ChartColumn,
   upload: Upload,
   question: FileQuestion,
+  clock: Clock,
 } as const;
 
 export type ShellNavItem = { href: string; label: string; icon: keyof typeof ICONS; exact?: boolean };

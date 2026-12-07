@@ -153,7 +153,7 @@ Ngoài ra, **hệ thống** tự thực hiện một số việc không cần ng
 - Đánh giá / xếp hạng môn học, cấp chứng chỉ
 - Tự lưu trữ và phát video (bài học dùng link YouTube / Google Drive)
 - Ứng dụng di động, học trực tiếp (livestream)
-- Hợp đồng, thuế thu nhập của giảng viên. **Chấm công** giảng viên được đưa vào phạm vi theo Q-50, cách làm **[Chờ PO]** ở Q-95
+- Hợp đồng, thuế thu nhập của giảng viên. **Chấm công** giảng viên được đưa vào phạm vi theo Q-50; cách làm PO đã trả lời ở Q-95 (07/12): giảng viên tự chấm công, tính theo phút thực tế
 - Thẻ thành viên tích điểm, hạng thành viên — Q-55 (Admin tặng voucher thủ công thay thế)
 - Mã giảm giá công khai (ai biết mã cũng dùng được) — Q-51
 - Ghi đè trực tiếp con số thống kê — Q-70, **[Chờ PO]** ở Q-96
@@ -499,7 +499,7 @@ Mỗi user story mô tả một nhu cầu theo góc nhìn của tác nhân, kèm
 
 | Mã | User story | Ưu tiên | Tiêu chí chấp nhận |
 |---|---|---|---|
-| US-45 | Là **Admin**, tôi muốn tính lương tháng cho giảng viên | Must | **[v1.3] Đổi công thức (Q-50):** lương = `salary_coefficient` × số giờ dạy trong tháng × lương theo giờ; số giờ dạy tính theo lịch dạy của lớp được phân công và thời điểm chấm công thực tế; khuyến mãi không ảnh hưởng lương. Tham số lưu ở `SALARY_CONFIG` có ngày hiệu lực (Q-83). Lưu `SALARY` (giữ lại các số đã dùng để tính) trạng thái `DRAFT`. **[Chờ PO]** lịch học, cách chấm công, lương theo giờ chung hay riêng (Q-95) |
+| US-45 | Là **Admin**, tôi muốn tính lương tháng cho giảng viên | Must | **[v1.3] Đổi công thức (Q-50, Q-95):** lương = `salary_coefficient` × số giờ dạy trong tháng × lương theo giờ, làm tròn xuống tới đồng; khuyến mãi không ảnh hưởng lương. Lương theo giờ **một mức chung**, lưu ở `SALARY_CONFIG` có ngày hiệu lực (Q-83); giảng viên khác nhau qua hệ số (thâm niên). Admin đặt **lịch học** theo tuần cho lớp → hệ thống sinh buổi học (`CLASS_SESSION`); Admin cho nghỉ buổi, sửa chấm công (bắt buộc lý do). **Giảng viên tự chấm công**: "Vào ca" từ 15 phút trước giờ bắt đầu tới hết giờ, "Ra ca" khi dạy xong (giờ server). Số phút dạy = phần giao nhau giữa [vào, ra] và [giờ bắt đầu, giờ kết thúc] theo lịch: đi muộn, về sớm bị trừ; vào sớm, về muộn không cộng. Quên "Ra ca": tạm tính tới giờ kết thúc và đánh dấu để Admin xem lại (G-13). Lưu `SALARY` (hệ số, tổng phút, lương theo giờ đã dùng) trạng thái `DRAFT` |
 | US-46 | Là **Admin**, tôi muốn duyệt bảng lương và đánh dấu đã trả | Should | `DRAFT` → `APPROVED` → `PAID`; đã duyệt thì không tính lại |
 | US-47 | Là **giảng viên**, tôi muốn xem bảng lương của mình | Should | Chỉ thấy bảng lương đã duyệt của chính mình, có chi tiết cách tính |
 | US-48 | Là **Admin**, tôi muốn xem bảng tổng quan hệ thống | Should | Số người dùng theo vai trò, số môn học, lớp đang mở, số đơn đăng ký, tổng tiền đã thu, tổng lương tháng |
@@ -661,8 +661,8 @@ Danh sách dưới đây liệt kê **mọi chức năng hệ thống phải cun
 
 | Mã | Chức năng | Tác nhân | Ưu tiên | User story |
 |---|---|---|---|---|
-| FR-10.1 | Cấu hình tham số lương có ngày hiệu lực (`SALARY_CONFIG`, Q-83). **[v1.3]** Tham số mới: lương theo giờ; **[Chờ PO]** Q-95 | Admin | Must | US-45 |
-| FR-10.2 | Tính lương tháng = hệ số × số giờ dạy × lương theo giờ; giờ dạy theo lịch và chấm công (**[v1.3]** Q-50; **[Chờ PO]** Q-95) | Admin | Must | US-45 |
+| FR-10.1 | Cấu hình tham số lương có ngày hiệu lực (`SALARY_CONFIG`, Q-83). **[v1.3]** Tham số mới: lương theo giờ, một mức chung (Q-95 (a)) | Admin | Must | US-45 |
+| FR-10.2 | Tính lương tháng = hệ số × số giờ dạy × lương theo giờ; giờ dạy theo lịch và chấm công (**[v1.3]** Q-50, Q-95: lịch học sinh buổi, giảng viên tự chấm công, tính phút trong khung giờ) | Admin | Must | US-45 |
 | FR-10.3 | Duyệt bảng lương và đánh dấu đã trả | Admin | Should | US-46 |
 | FR-10.4 | Xem bảng lương của mình kèm chi tiết cách tính | Giảng viên | Should | US-47 |
 | FR-10.5 | Bảng tổng quan của Admin: người dùng, môn học, lớp, đơn đăng ký, tiền đã thu, tổng lương | Admin | Should | US-48 |
@@ -731,7 +731,7 @@ Quy tắc nghiệp vụ là những điều hệ thống luôn phải tuân theo
 | BR-15 | Câu trắc nghiệm hệ thống tự chấm; câu tự luận giảng viên chấm | Q-21 |
 | BR-16 | Học viên chỉ xem được đáp án đúng và điểm sau khi giảng viên chấm xong và công bố | Q-22 |
 | BR-17 | Mỗi chương có 1 quiz trong mỗi lớp, do giảng viên đứng lớp soạn; quiz là dạng trắc nghiệm (làm tối đa 2 lần, lấy điểm lần sau cùng) hoặc dạng nộp file (1 lần, có hạn nộp); câu hỏi và đáp án quiz thuộc riêng quiz đó | Yêu cầu ngày 23/10, Q-29, Q-38 |
-| BR-18 | Admin tính lương giảng viên = hệ số lương × số giờ dạy × lương theo giờ; giờ dạy theo lịch dạy và chấm công thực tế; khuyến mãi không ảnh hưởng lương **[v1.3, chi tiết chờ Q-95]** | Q-07, Q-31, Q-50 |
+| BR-18 | Admin tính lương giảng viên = hệ số lương × số giờ dạy × lương theo giờ; giờ dạy theo lịch dạy và chấm công thực tế (tính phút trong khung giờ của lịch, vào sớm / về muộn không cộng); khuyến mãi không ảnh hưởng lương **[v1.3, Q-95]** | Q-07, Q-31, Q-50, Q-95 |
 
 ### 8.2 Bổ sung để hệ thống chạy được
 
@@ -1055,6 +1055,7 @@ Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO 
 | G-10 | (Q-96, quá hạn) Thống kê chỉ xuất Excel / PDF, không nạp lại; "người quản lý trung tâm" là một tài khoản Admin | US-63 | ⏳ Làm theo đề xuất từ 06/12, PO có thể sửa |
 | G-11 | (Sprint 5, không cần hỏi PO) Hệ thống không có tiến trình chạy nền: trạng thái đề thi tính theo giờ server lúc đọc; bài thi / quiz quá giờ được tự nộp khi có người mở trang và bằng đồng hồ đếm ngược ở trình duyệt | US-33, US-34, US-42 | ✅ Làm từ 07/12 |
 | G-12 | (Sprint 5) Đề thi thang 10, mỗi câu 10 / số câu làm tròn 2 chữ số; câu tự luận bỏ trống tự được 0 điểm. Điểm quá trình = trung bình điểm quiz các chương đã có điểm, quy về thang 10 (quiz trắc nghiệm theo tổng điểm câu, quiz nộp file chấm thang 10) | US-35, US-38, US-44 | ✅ Làm từ 07/12 |
+| G-13 | (Q-95, phần PO chưa nói) Giảng viên quên bấm "Ra ca": tạm tính tới giờ kết thúc theo lịch và đánh dấu để Admin xem lại, sửa chấm công (ghi lý do) | US-45 | ✅ Làm từ 07/12 |
 
 ### A.4 Đã chốt ngày 02/12 (Q-39 → Q-90)
 

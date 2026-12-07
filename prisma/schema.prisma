@@ -55,6 +55,21 @@ enum ExamStatus {
   @@map("exam_status")
 }
 
+enum SessionStatus {
+  SCHEDULED
+  CANCELLED
+
+  @@map("session_status")
+}
+
+enum SalaryStatus {
+  DRAFT
+  APPROVED
+  PAID
+
+  @@map("salary_status")
+}
+
 enum QuestionType {
   SINGLE
   ESSAY
@@ -229,14 +244,18 @@ model Admin {
   userId Int  @id @map("user_id")
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  courses         Course[]
-  classes         Class[]
-  exams           Exam[]
-  promotions      Promotion[]
-  vouchers        Voucher[]
-  grantedVouchers StudentVoucher[]
-  expenses        Expense[]
-  imports         ImportLog[]
+  courses          Course[]
+  classes          Class[]
+  exams            Exam[]
+  promotions       Promotion[]
+  vouchers         Voucher[]
+  grantedVouchers  StudentVoucher[]
+  expenses         Expense[]
+  imports          ImportLog[]
+  // US-45 (ERD v1.3): sửa chấm công, tham số lương, bảng lương.
+  adjustedSessions ClassSession[]
+  salaryConfigs    SalaryConfig[]
+  salaries         Salary[]
 
   @@map("admin")
 }
@@ -250,6 +269,9 @@ model Teacher {
   // Sprint 5: câu hỏi đã soạn, bài thi đã chấm.
   questions     Question[]
   gradedAnswers Answer[]
+  // US-45: buổi dạy (chấm công) và bảng lương.
+  sessions      ClassSession[]
+  salaries      Salary[]
 
   @@map("teacher")
 }
@@ -341,13 +363,14 @@ model Class {
   endDate       DateTime    @map("end_date") @db.Date
   dateCreated   DateTime    @default(now()) @map("date_class_created") @db.Timestamptz(6)
 
-  course  Course                @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  teacher Teacher               @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
-  admin   Admin                 @relation(fields: [adminId], references: [userId], onDelete: Restrict)
-  exam    Exam?
-  quizzes Quiz[]
-  details StudentCourseDetail[]
-  studies Study[]
+  course   Course                @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  teacher  Teacher               @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
+  admin    Admin                 @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+  exam     Exam?
+  quizzes  Quiz[]
+  sessions ClassSession[]
+  details  StudentCourseDetail[]
+  studies  Study[]
 
   @@index([courseId])
   @@index([teacherId])
@@ -802,4 +825,63 @@ model ImportLog {
   @@index([dataType, createdAt])
   @@index([adminId])
   @@map("import_log")
+}
+
+// ---------- 2.3 Lịch học, chấm công và lương (US-45, ERD v1.3, Q-95) ----------
+
+model ClassSession {
+  id           Int           @id @default(autoincrement()) @map("session_id")
+  classId      Int           @map("class_id")
+  teacherId    Int           @map("teacher_id")
+  startsAt     DateTime      @map("starts_at") @db.Timestamptz(6)
+  endsAt       DateTime      @map("ends_at") @db.Timestamptz(6)
+  status       SessionStatus @default(SCHEDULED)
+  checkInAt    DateTime?     @map("check_in_at") @db.Timestamptz(6)
+  checkOutAt   DateTime?     @map("check_out_at") @db.Timestamptz(6)
+  adjustedBy   Int?          @map("adjusted_by")
+  adjustReason String?       @map("adjust_reason")
+  adjustedAt   DateTime?     @map("adjusted_at") @db.Timestamptz(6)
+
+  class    Class   @relation(fields: [classId], references: [id], onDelete: Restrict)
+  teacher  Teacher @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
+  adjuster Admin?  @relation(fields: [adjustedBy], references: [userId], onDelete: Restrict)
+
+  @@index([classId, startsAt])
+  @@index([teacherId, startsAt])
+  @@index([adjustedBy])
+  @@map("class_session")
+}
+
+model SalaryConfig {
+  id            Int      @id @default(autoincrement()) @map("config_id")
+  adminId       Int      @map("admin_id")
+  effectiveFrom DateTime @unique @map("effective_from") @db.Date
+  hourlyRate    Int      @map("hourly_rate")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  admin Admin @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+
+  @@index([adminId])
+  @@map("salary_config")
+}
+
+model Salary {
+  id                Int          @id @default(autoincrement()) @map("salary_id")
+  teacherId         Int          @map("teacher_id")
+  adminId           Int          @map("admin_id")
+  month             DateTime     @db.Date
+  salaryCoefficient Decimal      @map("salary_coefficient") @db.Decimal(4, 2)
+  totalMinutes      Int          @map("total_minutes")
+  hourlyRate        Int          @map("hourly_rate")
+  totalAmount       Int          @map("total_amount")
+  status            SalaryStatus @default(DRAFT)
+  dateCreated       DateTime     @default(now()) @map("date_created") @db.Timestamptz(6)
+
+  teacher Teacher @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
+  admin   Admin   @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+
+  @@unique([teacherId, month])
+  @@index([adminId])
+  @@index([month, status])
+  @@map("salary")
 }

@@ -25,6 +25,8 @@ import * as questionsService from "@/server/questions/service";
 import * as quizzesQueries from "@/server/quizzes/queries";
 import * as quizzesService from "@/server/quizzes/service";
 import * as reportsQueries from "@/server/reports/queries";
+import * as salaryQueries from "@/server/salary/queries";
+import * as salaryService from "@/server/salary/service";
 import { ForbiddenError } from "@/server/errors";
 import * as examsQueries from "@/server/exams/queries";
 import * as examsService from "@/server/exams/service";
@@ -65,6 +67,8 @@ const MODULES: Record<string, Record<string, unknown>> = {
   "quizzes/queries": quizzesQueries,
   "quizzes/service": quizzesService,
   "reports/queries": reportsQueries,
+  "salary/queries": salaryQueries,
+  "salary/service": salaryService,
   "vouchers/queries": vouchersQueries,
   "vouchers/service": vouchersService,
 };
@@ -145,6 +149,18 @@ const GUARDED: Record<string, UserRole[]> = {
   "exams/queries.studentGetAttempt": ["STUDENT"],
   "exams/queries.teacherExamView": ["TEACHER"],
   "exams/queries.teacherGetAnswer": ["TEACHER"],
+  "salary/service.setClassSchedule": ["ADMIN"],
+  "salary/service.setSessionCancelled": ["ADMIN"],
+  "salary/service.adjustAttendance": ["ADMIN"],
+  "salary/service.createSalaryConfig": ["ADMIN"],
+  "salary/service.calculateSalaries": ["ADMIN"],
+  "salary/service.advanceSalary": ["ADMIN"],
+  "salary/service.checkIn": ["TEACHER"],
+  "salary/service.checkOut": ["TEACHER"],
+  "salary/queries.adminClassSchedule": ["ADMIN"],
+  "salary/queries.adminSalaryOverview": ["ADMIN"],
+  "salary/queries.teacherSessions": ["TEACHER"],
+  "salary/queries.teacherSalaries": ["TEACHER"],
   "quizzes/service.createQuiz": ["TEACHER"],
   "quizzes/service.updateQuiz": ["TEACHER"],
   "quizzes/service.addQuizQuestion": ["TEACHER"],

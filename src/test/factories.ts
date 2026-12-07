@@ -314,6 +314,20 @@ export class TestData {
       where: { OR: [{ quiz: { class: classFilter } }, { studentId: { in: this.userIds } }] },
     });
     await db.quiz.deleteMany({ where: { class: classFilter } });
+    // US-45: buổi học, bảng lương, mức lương theo giờ.
+    await db.classSession.deleteMany({
+      where: {
+        OR: [
+          { class: classFilter },
+          { teacherId: { in: this.userIds } },
+          { adjustedBy: { in: this.userIds } },
+        ],
+      },
+    });
+    await db.salary.deleteMany({
+      where: { OR: [{ teacherId: { in: this.userIds } }, { adminId: { in: this.userIds } }] },
+    });
+    await db.salaryConfig.deleteMany({ where: { adminId: { in: this.userIds } } });
     await db.exam.deleteMany({ where: { class: classFilter } });
     await db.question.deleteMany({
       where: { OR: [{ courseId: { in: this.courseIds } }, { teacherId: { in: this.userIds } }] },

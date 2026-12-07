@@ -9,6 +9,7 @@ import {
   financeFilterSchema,
   type FinanceFilterInput,
 } from "@/server/reports/schemas";
+import * as salary from "@/server/salary/repository";
 import {
   aggregateCourseStats,
   buildFinanceTable,
@@ -20,7 +21,7 @@ import {
 /**
  * US-60: thu, chi, lợi nhuận theo quý (3 tháng) hoặc theo năm (12 tháng, 4 quý), kèm "% so với kỳ trước".
  * Thu tính theo ngày thanh toán thành công, hoàn tiền trừ vào thu (Q-62, Q-63, G-9).
- * Chi = lương đã trả (bảng lương làm ở Sprint 5, hiện bằng 0) + khoản chi khác còn hiệu lực.
+ * Chi = lương đã trả (bảng lương `PAID` của tháng, US-46) + khoản chi khác còn hiệu lực.
  */
 export async function financeReport(
   actor: Actor | null,
@@ -32,9 +33,13 @@ export async function financeReport(
   // Lấy cả năm trước để so sánh tháng 1, quý I và cả năm.
   const from = vnMonthStart(filter.year - 1, 1);
   const to = vnMonthStart(filter.year + 1, 1);
-  const [income, expenses] = await Promise.all([
+  const [income, expenses, salaries] = await Promise.all([
     reports.monthlyIncome(from, to),
     reports.monthlyExpenses(`${filter.year - 1}-01-01`, `${filter.year + 1}-01-01`),
+    salary.monthlyPaidSalaries(
+      new Date(Date.UTC(filter.year - 1, 0, 1)),
+      new Date(Date.UTC(filter.year + 1, 0, 1)),
+    ),
   ]);
   const amounts = new Map<string, MonthAmounts>();
   const entry = (key: string) => {
@@ -49,6 +54,8 @@ export async function financeReport(
     target.refunds = row.refunds;
   }
   for (const row of expenses) entry(row.month).expenses = row.amount;
+  // G-9: lương đã trả (bảng lương `PAID`) tính theo tháng của bảng lương.
+  for (const row of salaries) entry(row.month).salary = row.amount;
   return { ...buildFinanceTable(amounts, filter.view, filter.year, filter.quarter), generatedAt: now };
 }
 

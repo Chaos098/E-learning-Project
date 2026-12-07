@@ -15,7 +15,7 @@
 
 ## 1. Tiến độ tổng quan
 
-**Tổng tiến độ phát triển: `▓▓▓▓▓▓▓▓░░` 210 / 259 SP user story code xong (81%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
+**Tổng tiến độ phát triển: `▓▓▓▓▓▓▓▓▓░` 227 / 259 SP user story code xong (88%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
 
 | Sprint | Thời gian | Mục tiêu | SP kế hoạch | SP xong | Trạng thái |
 |---|---|---|---:|---:|---|
@@ -25,8 +25,8 @@
 | S2 | 02/12 | Kiến trúc 3 lớp (NFR-13), tái cấu trúc mã Sprint 1 | 13 (kỹ thuật) | 13 | ✅ Merge vào `main` qua PR #2 ngày 07/12 |
 | S3 | 05 – 06/12 (kế hoạch cũ 03/12) | Đăng ký, thanh toán, học tập + khuyến mãi theo môn; giao diện theo bản demo | 47 | 47 👀 | 👀 Code xong 06/12, chưa commit (US-18 mới có thanh toán giả lập, chưa có Stripe — TD-02) |
 | S4 | 06 – 07/12 (kế hoạch cũ 04/12) | Voucher, thống kê, nhập xuất Excel / PDF (chỉ Must) | 50 | 50 | ✅ Merge vào `main` qua PR #2 ngày 07/12; không phải cắt story nào |
-| S5 | 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 68 👀 | 👀 Code xong 68 SP, chưa commit; lương (13 SP) ⛔ chờ PO duyệt bảng lịch học, chấm công — Q-95 |
-| S6 | Nếu còn thời gian | Các story Should & Could cũ | 38 | 0 | ⬜ Chỉ làm khi xong Must (quyết định 05/12) |
+| S5 | 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 81 👀 | 👀 68 SP merge vào `main` qua PR #3; lương US-45 (+ US-46, US-47 Should) code xong sau khi PO trả lời Q-95, chưa commit |
+| S6 | Nếu còn thời gian | Các story Should & Could cũ | 34 | 0 | ⬜ Chỉ làm khi xong Must (quyết định 05/12) |
 | S7 | 07/12 | Hoàn thiện & bàn giao, nộp đồ án | — | — | ⬜ |
 | | | **Tổng** | **259** + 13 | **92** + 13 | |
 
@@ -200,9 +200,9 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 | US-42 | E9 Quiz | Học viên làm quiz (trắc nghiệm 2 lần / nộp file 1 lần) | Must | 8 | S5 | 👀 |
 | US-43 | E9 Quiz | Chấm quiz | Must | 5 | S5 | 👀 |
 | US-44 | E9 Quiz | Xem điểm quiz, điểm quá trình | Must | 3 | S5 | 👀 |
-| US-45 | E10 Lương | Admin tính lương tháng — **công thức mới theo giờ dạy và chấm công** (Q-50), cần lịch học và chấm công | Must | 13 | S5 | ⛔ Q-95 |
-| US-46 | E10 Lương | Duyệt và đánh dấu đã trả lương | Should | 2 | S6 | ⬜ |
-| US-47 | E10 Lương | Giảng viên xem bảng lương | Should | 2 | S6 | ⬜ |
+| US-45 | E10 Lương | Admin tính lương tháng theo giờ dạy và chấm công (Q-50, Q-95); lịch học, giảng viên tự chấm công | Must | 13 | S5 | 👀 |
+| US-46 | E10 Lương | Duyệt và đánh dấu đã trả lương | Should | 2 | S5 | 👀 |
+| US-47 | E10 Lương | Giảng viên xem bảng lương | Should | 2 | S5 | 👀 |
 | US-48 | E10 Thống kê | Dashboard Admin | Should | 3 | S6 | ⬜ |
 | US-49 | E10 Thống kê | Dashboard giảng viên | Could | 2 | S6 | ⬜ |
 | US-50 | E9 Quiz | Giảng viên báo sai sót quiz, Admin sửa điểm | Should | 3 | S6 | ⬜ |
@@ -348,8 +348,8 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 - [x] T-5.3 Học viên xem đề, làm bài, lưu từng câu, nộp bài, tự nộp khi hết giờ, chỉ đơn đã trả đủ (US-33, US-34)
 - [x] T-5.4 Tự chấm trắc nghiệm, giảng viên chấm tự luận, công bố, ghi điểm cuối kỳ (US-35 → US-38)
 - [x] T-5.5 Giảng viên soạn quiz (trắc nghiệm / nộp file), publish, khoá khi có bài làm; học viên làm quiz, chấm quiz, điểm quá trình (US-41 → US-44)
-- [ ] T-5.6 ⛔ Q-95 — Lịch học, buổi học, chấm công giảng viên, `SALARY_CONFIG`, `SALARY`; tính lương tháng (US-45)
-- [x] T-5.7 Tester: random đề, chấm điểm, hết giờ, ẩn đáp án, số lần làm quiz, khoá quiz · E2E: AT-06, AT-07 (AT-08 chờ US-45)
+- [x] T-5.6 Q-95 (PO trả lời 07/12, ERD v1.3) — Lịch học, buổi học, chấm công giảng viên, `SALARY_CONFIG`, `SALARY`; tính lương tháng, duyệt, giảng viên xem (US-45 → US-47)
+- [x] T-5.7 Tester: random đề, chấm điểm, hết giờ, ẩn đáp án, số lần làm quiz, khoá quiz · E2E: AT-06, AT-07, AT-08
 
 **Demo cuối sprint:** chạy AT-06, AT-07 (kịch bản Playwright `e2e/sprint5.spec.ts`, dữ liệu lớp đã khai giảng dựng bằng `scripts/e2e-fixture.ts`).
 
@@ -448,3 +448,4 @@ docs/
 | 06/12/2026 | Bắt đầu Sprint 4. Q-96, Q-97, Q-98 quá hạn nên làm theo đề xuất của BA, ghi thành giả định G-8 → G-10. Thu hẹp phạm vi nạp / xuất Excel cho các bảng đã có (câu hỏi, điểm, lương chờ Sprint 5, TD-17). Báo PO thứ tự cắt nếu không kịp. |
 | 07/12/2026 | Sprint 4 code xong đủ 11 story Must (50 SP), không phải cắt story nào: 400 test Vitest, Playwright 42 / 42 (6 lượt mới cho AT-09 → AT-11). Phát hiện lệch múi giờ giữa adapter Prisma và CSDL đặt `Asia/Ho_Chi_Minh` (TD-18): đã sửa truy vấn thống kê, sửa tận gốc chờ PO. Chưa commit. |
 | 07/12/2026 | PO cho commit, push và merge PR #2 (Sprint 2 – 4) vào `main` sau khi CI pass. Sprint 5 làm trên nhánh `feature/sprint-5-exam-quiz`: 10 bảng mới theo ERD v1.2, ngân hàng câu hỏi, thi cuối kỳ, quiz theo chương (68 SP). US-45 lương chưa làm vì Q-95 chưa có câu trả lời. Giả định G-11, G-12. |
+| 07/12/2026 | PR #3 (Sprint 5, 68 SP) merge vào `main`. PO trả lời Q-95 và duyệt ERD v1.3 (`CLASS_SESSION`, sửa `SALARY`); làm US-45 → US-47 trên nhánh `feature/us-45-salary` (13 + 4 SP). PO chọn sửa TD-18 bằng cách đặt phiên kết nối CSDL ở UTC và seed lại CSDL demo. |

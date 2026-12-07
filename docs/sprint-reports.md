@@ -42,7 +42,7 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 | TD-15 | Dữ liệu demo không còn hợp lệ: lớp mẫu WEB-01 đã bị tự huỷ (quá ngày khai giảng, thiếu sĩ số); PY-01 khai giảng 07/12 — đúng ngày nộp — sẽ bị huỷ nếu chưa đủ 5 học viên đã cọc / trả đủ. Cần seed lại lớp có ngày khai giảng sau buổi bảo vệ, có sẵn học viên, đơn, giao dịch nhiều tháng | S3 | Trước buổi demo (T-7.3) | ✅ 06/12: `npm run db:seed` thêm dữ liệu demo theo ngày tương đối (PY-00, DB-00 đã kết thúc; lớp Python sắp khai giảng đủ 5 học viên; WEB-02); `npm run db:reset` để làm lại sạch |
 | TD-16 | Docker Desktop hỏng tối 05/12 vì ổ hệ thống gần đầy ("no space left on device"); phải buộc tắt tiến trình nền rồi mở lại. Ổ hệ thống còn khoảng 6 GB | S3 | Trước buổi demo | ⬜ PO dọn ổ hệ thống |
 | TD-17 | Nạp / xuất Excel cho câu hỏi, điểm, bảng lương, tham số lương, môn học + chương + bài (nạp) chưa làm vì các bảng câu hỏi, điểm, lương tạo ở Sprint 5; Sprint 4 chỉ làm phần dữ liệu đã có | S4 | Sprint 5 | ⬜ |
-| TD-18 | Lệch múi giờ: `docker-compose.yml` đặt CSDL `TZ: Asia/Ho_Chi_Minh`, còn adapter Prisma (`@prisma/adapter-pg`) gửi / đọc mốc giờ theo giờ "UTC trên đồng hồ" mà không kèm múi giờ. Mốc giờ do ứng dụng ghi bị lưu sớm 7 tiếng; Prisma đọc lại vẫn đúng, nhưng hàm giờ trong SQL và cột `DEFAULT now()` lệch 7 tiếng. CI dùng UTC nên không thấy. Đã sửa truy vấn thống kê thu theo tháng và ghi `created_at` từ server cho bảng của Sprint 4. Sửa tận gốc: kết nối đặt `TimeZone=UTC` (hoặc bỏ `TZ` trong docker-compose) rồi chạy lại seed / chuyển đổi dữ liệu cũ | S4 | Trước buổi demo hoặc sau khi nộp | ⬜ Chờ PO chọn |
+| TD-18 | Lệch múi giờ: `docker-compose.yml` đặt CSDL `TZ: Asia/Ho_Chi_Minh`, còn adapter Prisma (`@prisma/adapter-pg`) gửi / đọc mốc giờ theo giờ "UTC trên đồng hồ" mà không kèm múi giờ. Mốc giờ do ứng dụng ghi bị lưu sớm 7 tiếng; Prisma đọc lại vẫn đúng, nhưng hàm giờ trong SQL và cột `DEFAULT now()` lệch 7 tiếng. CI dùng UTC nên không thấy. Đã sửa truy vấn thống kê thu theo tháng và ghi `created_at` từ server cho bảng của Sprint 4. Sửa tận gốc: kết nối đặt `TimeZone=UTC` (hoặc bỏ `TZ` trong docker-compose) rồi chạy lại seed / chuyển đổi dữ liệu cũ | S4 | Trước buổi demo hoặc sau khi nộp | ✅ 07/12: PO chọn đặt phiên kết nối ở UTC (`src/lib/pg-options.ts`) cho ứng dụng, seed và script; CSDL demo được seed lại (PO đồng ý xoá) |
 | TD-19 | Dev server chạy trên ổ ngoài (`/Volumes/MySSD`) đôi khi không nhận file vừa sửa, phải khởi động lại `npm run dev` (gặp với `shell-frame.tsx` ngày 06/12) | S4 | Khi gặp | ⬜ Ghi nhận |
 
 ---
@@ -54,6 +54,7 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 | Ngày | Đã làm | Lỗi, vướng mắc | Đang dở | Việc tiếp theo |
 |---|---|---|---|---|
 | 07/12 (chiều) | PO cho commit, push, merge PR #2 vào `main` (CI pass). Sprint 5 trên nhánh `feature/sprint-5-exam-quiz`: migration 10 bảng theo ERD v1.2; phân hệ `questions/`, `exams/`, `quizzes/`; trang ngân hàng câu hỏi, lên lịch thi, làm bài (tự lưu, đồng hồ, tự nộp), chấm tự luận, công bố, quiz trắc nghiệm / nộp file, điểm quá trình; test thuần `scoring`, test tích hợp thi (16) và quiz (8); E2E AT-06, AT-07 | Migration lần đầu lỗi vì trùng tên CHECK `exam_max_attempts_check` (đã có từ Sprint 1) — bỏ dòng trùng; `gh pr edit` cần quyền `read:org` nên cập nhật PR bằng REST API; AT-06 cần lớp đã khai giảng mà giao diện không mở được (BR-35) → thêm `scripts/e2e-fixture.ts` | US-45 lương ⛔ Q-95 | Chờ PO cho commit Sprint 5; Sprint 7 bàn giao. Kết quả: `npm run check` 469 / 469, E2E 46 / 46, build thành công |
+| 07/12 (tối) | PR #3 merge vào `main`. PO trả lời Q-95, duyệt ERD v1.3, chọn cách sửa TD-18. Trên nhánh `feature/us-45-salary`: kết nối CSDL giờ UTC, `db:reset` (thêm bước seed); `class_session`, sửa `salary` (drawio, từ điển dữ liệu, schema, migration); phân hệ `salary/`: lịch học sinh buổi, giảng viên tự chấm công, Admin sửa chấm công, mức lương theo giờ, tính lương tháng, duyệt / trả, giảng viên xem; lương đã trả vào thống kê; seed lương mẫu; test `payroll` (9), `salary` (9); E2E AT-08 | `npm run db:reset` của Prisma 7 không tự seed; Prisma chặn lệnh xoá CSDL cho tới khi PO xác nhận lần nữa | — | Chờ PO cho commit, mở PR. Kết quả: `npm run check` 499 / 499, build thành công; E2E 45 / 48 khi chạy cả bộ (AT-07, AT-10, AT-11 quá thời gian chờ do dev server quá tải), chạy lại riêng 3 kịch bản này 6 / 6 pass |
 
 ### Sprint 4 — Voucher, thống kê, nhập xuất Excel / PDF (06/12, kế hoạch cũ 04/12)
 
@@ -89,13 +90,13 @@ Báo cáo viết ngày 07/12/2026. Làm trên nhánh `feature/sprint-5-exam-quiz
 ### 1. Kết quả so với mục tiêu
 
 **Mục tiêu:** thi cuối kỳ (soạn câu hỏi, lên lịch và random đề, làm bài, chấm, công bố, điểm cuối kỳ) và quiz theo chương (trắc nghiệm 2 lần, nộp file, chấm, điểm quá trình); lương theo giờ dạy nếu PO trả lời Q-95.
-**Kết quả:** 14 / 15 user story, 68 / 81 SP code xong. **US-45 (lương, 13 SP) chưa làm**: Q-95 (bảng lịch học, cách chấm công, lương theo giờ chung hay riêng) chưa có câu trả lời, nên story chưa đạt Definition of Ready và không tự thêm bảng khi PO chưa duyệt. Trạng thái 👀: chưa commit, chưa có thành viên nhóm review.
+**Kết quả (cập nhật tối 07/12):** 15 / 15 user story Must (81 / 81 SP) và 2 story Should US-46, US-47. Ban đầu US-45 (lương, 13 SP) chưa làm: Q-95 (bảng lịch học, cách chấm công, lương theo giờ chung hay riêng) chưa có câu trả lời, nên story chưa đạt Definition of Ready và không tự thêm bảng khi PO chưa duyệt. Trạng thái 👀: chưa commit, chưa có thành viên nhóm review.
 
 | Hạng mục demo | Kết quả | Cách kiểm chứng |
 |---|---|---|
 | AT-06: giảng viên soạn câu hỏi, Admin lên lịch và random đề, học viên trả đủ làm bài và nộp, mới cọc bị chặn, giảng viên chấm tự luận, công bố, học viên thấy điểm và đáp án | Đạt (đề 4 câu thay vì 20 câu để kịch bản chạy nhanh) | `e2e/sprint5.spec.ts` (máy tính, điện thoại); `exams/service.test.ts` (16 test) |
 | AT-07: quiz trắc nghiệm làm 2 lần lấy điểm lần sau cùng, quiz khoá khi có bài làm, quiz nộp file được chấm, điểm quá trình | Đạt | `e2e/sprint5.spec.ts`; `quizzes/service.test.ts` (8 test) |
-| AT-08: lương | **Chưa làm** (⛔ Q-95) | — |
+| AT-08: Admin tính lương tháng cho 3 giảng viên rồi duyệt; giảng viên chỉ thấy bảng lương của mình | Đạt (bổ sung tối 07/12 sau khi PO trả lời Q-95) | `e2e/salary.spec.ts`; `salary/service.test.ts` (9 test), `shared/payroll.test.ts` (9 test) |
 | PO / nhóm chạy thử | **Chưa có kết quả** | |
 
 ### 2. Đã hoàn thành
@@ -107,6 +108,7 @@ Báo cáo viết ngày 07/12/2026. Làm trên nhánh `feature/sprint-5-exam-quiz
 | US-30, US-31 | Admin lên lịch thi ở trang chi tiết lớp: giờ mở / đóng trong thời gian học, thời lượng, số lần làm; random câu `ACTIVE` không trùng; random lại được tới giờ mở | `exams/service.test.ts`, `shared/scoring.test.ts` |
 | US-33, US-34 | Trang thi của học viên (Chưa mở / Đang mở / Đã đóng / Đã làm / Đã có điểm); làm bài lưu từng câu, đồng hồ đếm ngược, tự nộp khi hết giờ (G-11); chỉ đơn trả đủ được thi (BR-10); không gửi đáp án khi đang làm (BR-24) | Test tích hợp, E2E |
 | US-35 → US-38 | Tự chấm trắc nghiệm khi nộp; giảng viên chấm tự luận; công bố khi đề đã đóng và mọi bài đã chấm; ghi điểm cuối kỳ là lần cao nhất | Test tích hợp, E2E |
+| US-45 → US-47 *(bổ sung tối 07/12, PO trả lời Q-95, ERD v1.3)* | Bảng `class_session`, sửa `salary`; Admin đặt lịch học theo tuần (sinh buổi), cho nghỉ buổi, sửa chấm công có lý do; giảng viên tự "Vào ca" / "Ra ca" (menu "Chấm công"); mức lương theo giờ có ngày hiệu lực; tính lương tháng = hệ số × phút dạy trong khung giờ ÷ 60 × lương theo giờ; duyệt, đánh dấu đã trả; giảng viên xem bảng lương của mình (menu "Bảng lương"); lương đã trả vào thống kê thu chi | `salary/service.test.ts`, `shared/payroll.test.ts`, E2E AT-08 |
 | US-41 → US-44 | Quiz theo chương: trắc nghiệm (giới hạn phút, 2 lần) hoặc nộp file (hạn nộp, 1 lần); publish; khoá khi có bài làm; tự chấm, giảng viên chấm bài nộp; điểm quá trình (G-12) ghi vào `middle_exam_point` | `quizzes/service.test.ts`, E2E |
 
 Kết quả ngày 07/12: `npm run check` pass (lint, typecheck, format, **469 / 469** test, 27 file); `npm run test:e2e` **46 / 46** (máy tính và điện thoại, gồm 4 lượt mới của AT-06, AT-07); `npm run build` thành công.
@@ -115,7 +117,7 @@ Kết quả ngày 07/12: `npm run check` pass (lint, typecheck, format, **469 / 
 
 | Việc | Lý do | Xử lý |
 |---|---|---|
-| US-45 tính lương theo giờ dạy, AT-08 | Q-95 chưa trả lời; cần bảng lịch học, chấm công, `salary_config` mà PO chưa duyệt | Chờ PO; nếu PO chọn cách đơn giản (lương theo giờ chung, giờ dạy theo lịch cố định) thì làm trong 1 buổi |
+| ~~US-45 tính lương theo giờ dạy, AT-08~~ | ~~Q-95 chưa trả lời~~ | ✅ Bổ sung tối 07/12 (xem cuối mục 2) |
 | Nạp / xuất câu hỏi, điểm (TD-17) | Ưu tiên luồng thi và quiz | Thêm `RowHandler` cho `imports/` và sheet xuất khi còn thời gian |
 | Xem trước đề kèm đáp án (US-32, Should) | Ngoài phần Must | Sprint 6 nếu còn thời gian |
 | Nhóm review, PO cho commit | Chưa có | — |

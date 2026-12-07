@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { buttonVariants } from "@/components/ui/button";
 import { formatDate, formatDateTime, formatVnd, toDateInputValue, toDateTimeInputValue } from "@/lib/format";
 import { idParam } from "@/lib/params";
 import { requireActor } from "@/server/auth/session";
@@ -57,6 +58,14 @@ export default async function AdminClassDetailPage({ params }: PageProps<"/admin
             </Link>
             · mở ngày {formatDateTime(item.dateCreated)} bởi {item.adminName}
           </span>
+        }
+        actions={
+          <Link
+            href={`/admin/classes/${item.id}/schedule`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Lịch học và chấm công
+          </Link>
         }
       />
 

@@ -13,6 +13,7 @@ import {
 } from "@/server/classes/schemas";
 import * as courses from "@/server/courses/repository";
 import * as enrollments from "@/server/enrollments/repository";
+import * as salary from "@/server/salary/repository";
 import { type DbContext, runInTransaction, withTransaction } from "@/server/data/client";
 import { BusinessError, NotFoundError } from "@/server/errors";
 
@@ -139,6 +140,8 @@ export async function changeTeacher(
       throw new BusinessError("Lớp đã kết thúc hoặc đã huỷ, không đổi giảng viên được.");
     }
     await assertActiveTeacher(ctx, data.teacherId);
+    // US-45: các buổi học từ nay chưa chấm công chuyển sang giảng viên mới (giờ dạy tính cho người dạy thực tế).
+    await salary.reassignFutureSessions(ctx, data.classId, data.teacherId, new Date());
     return classes.setClassTeacher(ctx, data.classId, data.teacherId);
   });
 }

@@ -8,7 +8,7 @@
 
 Tài liệu này mô tả hệ thống được chia thành những phần nào, mỗi phần nằm ở đâu trong mã nguồn và các phần nói chuyện với nhau ra sao. Yêu cầu nghiệp vụ nằm ở tài liệu yêu cầu; chi tiết từng bảng nằm ở từ điển dữ liệu.
 
-> **Hiện trạng (Sprint 5, 07/12/2026):** thêm ngân hàng câu hỏi, lịch thi và random đề, làm bài có tự lưu và tự nộp khi hết giờ, tự chấm trắc nghiệm, giảng viên chấm tự luận, công bố điểm; quiz theo chương (trắc nghiệm 2 lần, nộp file), điểm quá trình; 31 / 35 bảng (thêm `questions`, `question_option`, `exam_question`, `answer`, `answer_detail`, `quiz`, `quiz_question`, `quiz_option`, `quiz_result`, `quiz_result_detail`). Lương theo giờ dạy chờ PO (Q-95). Trước đó —
+> **Hiện trạng (Sprint 5, 07/12/2026):** thêm ngân hàng câu hỏi, lịch thi và random đề, làm bài có tự lưu và tự nộp khi hết giờ, tự chấm trắc nghiệm, giảng viên chấm tự luận, công bố điểm; quiz theo chương (trắc nghiệm 2 lần, nộp file), điểm quá trình; 31 / 35 bảng (thêm `questions`, `question_option`, `exam_question`, `answer`, `answer_detail`, `quiz`, `quiz_question`, `quiz_option`, `quiz_result`, `quiz_result_detail`). Lương theo giờ dạy và chấm công (US-45 → US-47) theo câu trả lời Q-95, thêm bảng `class_session` (ERD v1.3); kết nối CSDL chạy giờ UTC (TD-18). Trước đó —
 >
 > **Sprint 4, 07/12/2026:** thêm voucher (tặng, ví, dùng khi đăng ký, trả khi huỷ), khoản chi, thống kê thu chi và theo môn có biểu đồ SVG, xuất Excel 8 loại dữ liệu, xuất PDF thống kê do server tạo, nạp Excel 4 loại dữ liệu có xem trước và lịch sử nạp; 21 / 35 bảng (thêm `voucher`, `voucher_course`, `student_voucher`, `expense`, `import_log`). Trước đó —
 > **Sprint 3, 05/12/2026:** thêm đăng ký nhiều lớp, thanh toán giả lập, chốt sĩ số và hoàn tiền tự động, học bài và tiến độ, khuyến mãi theo môn; 16 / 35 bảng (ERD v1.2). Trước đó —
@@ -237,8 +237,8 @@ E-Learning Project/
 │   │   │   └── stripe/webhook/     ⬜ nhận kết quả thanh toán (S2)
 │   │   ├── (public)/               ✅ trang chủ, đăng nhập, đăng ký, 403, danh mục và chi tiết môn học
 │   │   ├── student/                ✅ khung; ⬜ môn học của tôi, học bài (S2 → S4)
-│   │   ├── teacher/                ✅ lớp của tôi (S1), ngân hàng câu hỏi, thi cuối kỳ (chấm, công bố), quiz theo chương (S5); ⬜ lương (chờ Q-95)
-│   │   └── admin/                  ✅ tổng quan, tài khoản, môn học, lớp học (S1), khuyến mãi (S3), voucher, khoản chi, thống kê + PDF (`reports/pdf`), xuất Excel (`exports/[kind]`), nạp Excel + lịch sử (`imports/`) (S4); lịch thi và random đề ở trang chi tiết lớp (S5); ⬜ lương (chờ Q-95)
+│   │   ├── teacher/                ✅ lớp của tôi (S1), ngân hàng câu hỏi, thi cuối kỳ (chấm, công bố), quiz theo chương, chấm công, bảng lương (S5)
+│   │   └── admin/                  ✅ tổng quan, tài khoản, môn học, lớp học (S1), khuyến mãi (S3), voucher, khoản chi, thống kê + PDF (`reports/pdf`), xuất Excel (`exports/[kind]`), nạp Excel + lịch sử (`imports/`) (S4); lịch thi và random đề ở trang chi tiết lớp, lịch học và chấm công (`classes/[id]/schedule`), lương (`salaries`) (S5)
 │   ├── components/
 │   │   ├── ui/                     ✅ component shadcn/ui: button, input, label, textarea
 │   │   └── …                       ✅ khung trang theo vai trò, bảng responsive, ô nhập có nhãn, nhãn trạng thái, phân trang
@@ -253,7 +253,7 @@ E-Learning Project/
 │   │   ├── vouchers/  expenses/                                     ✅ S4: voucher, ví voucher, khoản chi
 │   │   ├── reports/  exports/  imports/                             ✅ S4: thống kê, dữ liệu xuất Excel, nạp Excel (savepoint từng dòng) và lịch sử nạp
 │   │   ├── questions/  exams/  quizzes/                             ✅ S5: ngân hàng câu hỏi; thi cuối kỳ (lịch, random, làm bài, chấm, công bố); quiz
-│   │   └── salary/                                                  ⬜ chờ Q-95
+│   │   └── salary/                                                  ✅ lịch học, chấm công, lương tháng (US-45 → US-47, ERD v1.3)
 │   ├── lib/
 │   │   ├── db.ts                   ✅ Prisma Client dùng chung (chỉ lớp dữ liệu được import)
 │   │   ├── password.ts             ✅ băm và kiểm tra mật khẩu (bcrypt)
@@ -521,7 +521,7 @@ flowchart LR
 | 20 | Nạp Excel gọi lại đúng hàm service của giao diện (mở lớp, tạo tài khoản, ghi khoản chi, tặng voucher) với tham số `ctx` tuỳ chọn; cả file chạy trong một transaction dài (`runLongTransaction`), mỗi dòng sau một `SAVEPOINT` (S4) | Quy tắc nghiệp vụ không bị viết hai lần (BR-33); dòng lỗi CSDL không làm hỏng việc kiểm tra các dòng sau; xem trước = chạy thật rồi huỷ | Xem trước tốn thời gian như áp dụng; transaction giữ khoá tới hết file (giới hạn 5.000 dòng) |
 | 21 | Tải file nạp qua Route Handler `POST /admin/imports/run`, không qua Server Action (S4) | Server Action mặc định chỉ nhận 1 MB, file nạp tới 5 MB; không phải đổi `next.config.ts` | Kiểm tra quyền vẫn ở service; route tự đổi lỗi thành JSON |
 | 22 | PDF thống kê vẽ bằng pdfkit trên server với font Roboto; biểu đồ vẽ lại bằng lệnh pdfkit, không chụp ảnh trang (S4) | Tiếng Việt đúng dấu, không cần trình duyệt không giao diện; bảng danh sách thì dùng trang in của trình duyệt (nút "In / Lưu PDF") | Biểu đồ PDF và SVG trên trang là hai bản vẽ, dùng chung bảng màu |
-| 23 | Hàm giờ trong SQL thô đổi mốc giờ bằng `AT TIME ZONE current_setting('TimeZone')` rồi cộng 7 giờ; bảng mới ghi `created_at` từ server thay cho `DEFAULT now()` (S4, TD-18) | Adapter Prisma gửi / đọc mốc giờ theo giờ UTC trên đồng hồ của phiên, còn CSDL Docker đặt múi giờ Việt Nam; cách này đúng ở cả máy PO (giờ VN) và CI (UTC) mà không phải chuyển đổi dữ liệu cũ | Cột `DEFAULT now()` của các bảng cũ vẫn lệch 7 tiếng; sửa tận gốc (kết nối `TimeZone=UTC`) chờ PO |
+| 23 | Mọi kết nối Prisma (ứng dụng, seed, script) đặt phiên `TimeZone=UTC` (`src/lib/pg-options.ts`); giờ Việt Nam chỉ dùng khi hiển thị và khi tính tháng trong SQL (`AT TIME ZONE`) (S4 → S5, TD-18) | Adapter Prisma gửi mốc giờ theo giờ UTC không kèm múi giờ; CSDL Docker đặt `TZ` giờ VN làm giá trị lưu lệch 7 tiếng. Đặt UTC ở phiên kết nối sửa tận gốc mà không đổi cấu hình Docker | Dữ liệu ghi trước khi sửa phải seed lại (`npm run db:reset`, PO đồng ý 07/12) |
 | 24 | Không có tiến trình nền: trạng thái đề (chưa mở / đang mở / đã đóng) tính theo giờ server lúc đọc; bài thi / quiz quá giờ được tự nộp khi học viên hoặc giảng viên mở trang, kèm đồng hồ tự nộp ở trình duyệt (S5, G-11) | Đơn giản, không cần cron; giờ chuẩn là giờ server (BR-25); lưu từng câu nên tự nộp không mất bài | Bài quá hạn chỉ được chấm khi có người mở trang; thời gian cho phép trễ 15 giây cho độ trễ mạng |
 | 25 | Câu hỏi đang làm bài chỉ gửi id và nội dung phương án; DTO "đang làm" và DTO "kết quả" tách riêng (S5, BR-24) | Không lộ đáp án qua công cụ trình duyệt; test kiểm tra chuỗi JSON không chứa `isCorrect` | Hai DTO cho cùng một bài làm |
 

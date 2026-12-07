@@ -944,6 +944,7 @@ erDiagram
   - (c) Đi muộn về sớm sẽ tính theo phút rồi trừ theo hệ số thời gian (ví dụ: ngày 06/12/2026 ca lớp dạy 2 tiếng mà chấm công trễ 5 phút thì lương ngày hôm đó sẽ = lương cơ bản * hệ số lương * hệ số thời gian (= thời gian làm việc thực tế / thời gian được phân công) ), tuy nhiên chấm công sớm hay về muộn sẽ không được tính
   - (e) Theo đề xuất
   - (f) Theo đề xuất
+- **Áp dụng (07/12/2026):** PO duyệt thêm bảng `CLASS_SESSION` và sửa `SALARY` (ERD v1.3). Lương tháng = hệ số × (tổng phút dạy ÷ 60) × lương theo giờ, làm tròn xuống — tương đương công thức của PO "lương cơ bản × hệ số lương × hệ số thời gian" cộng dồn từng buổi. (d) theo ý PO ở (c): vào sớm / về muộn không được tính. Quên "Ra ca" (PO chưa nói): làm theo đề xuất — tạm tính tới giờ kết thúc và đánh dấu để Admin xem lại (giả định G-13).
 
 ### Q-96 · Sửa số liệu thống kê bằng Excel rồi nạp lại (Q-70 và Q-71 đang mâu thuẫn)
 
@@ -1006,7 +1007,7 @@ BA hiểu câu trả lời của PO như sau. PO xác nhận hoặc sửa từng
 | Q-92 | Xoá / huỷ chương trình khuyến mãi | Chưa có đơn dùng thì xoá được; có rồi thì chỉ huỷ hoặc kết thúc sớm | ⏳ Quá hạn: làm theo đề xuất (giả định) |
 | Q-93 | Đặt tên MVC | Giữ tên 3 lớp, thêm bảng đối chiếu; PO hỏi giảng viên | ⏳ Quá hạn: làm theo đề xuất (giả định) |
 | Q-94 | Xoá chương, bài đã có người học | (a) Chặn xoá, không đổi ERD | ⏳ Quá hạn: làm theo đề xuất (giả định) — đã làm ngày 06/12 (BR-36) |
-| Q-95 | Lương theo giờ dạy và chấm công | Lịch học sinh buổi; giảng viên tự chấm công; tính theo phút thực tế; lương giờ chung | ⏳ Quá hạn: theo đề xuất, nhưng bảng lịch học / chấm công cần PO duyệt trước Sprint 5 |
+| Q-95 | Lương theo giờ dạy và chấm công | Lịch học sinh buổi; giảng viên tự chấm công; tính theo phút thực tế; lương giờ chung | ✅ PO trả lời 07/12: (a) lương theo giờ chung, khác nhau qua hệ số (thâm niên); (b) giảng viên tự chấm công; (c), (d) tính theo phút thực tế trong khung giờ, vào sớm / về muộn không cộng; (e), (f) theo đề xuất. PO duyệt ERD v1.3 (`CLASS_SESSION`, sửa `SALARY`). Quên "Ra ca" làm theo đề xuất (G-13). Code US-45 → US-47 ngày 07/12 |
 | Q-96 | Nạp lại file thống kê | (a) Thống kê chỉ xuất; người quản lý = Admin | ⏳ Quá hạn: làm theo đề xuất (giả định G-10), code ở Sprint 4 từ 06/12 |
 | Q-97 | Không cộng dồn | Tối đa 1 voucher / đơn; voucher môn chỉ bỏ khuyến mãi của môn đó | ⏳ Quá hạn: làm theo đề xuất (giả định G-8), code ở Sprint 4 từ 06/12 |
 | Q-98 | Chia cột thu theo tháng | Thu đơn mới · thu phần còn lại đơn cũ · hoàn tiền · tổng | ⏳ Quá hạn: làm theo đề xuất (giả định G-9), code ở Sprint 4 từ 06/12 |

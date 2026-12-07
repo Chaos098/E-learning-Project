@@ -11,8 +11,11 @@ import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "../src/generated/prisma/client";
+import { PG_SESSION_OPTIONS } from "../src/lib/pg-options";
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+const db = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL, options: PG_SESSION_OPTIONS }),
+});
 
 const ALL = process.argv.includes("--all");
 const testEmail = ALL
@@ -80,6 +83,11 @@ async function main() {
     where: { OR: [{ quiz: { class: classFilter } }, { student: e2eStudent }] },
   });
   await db.quiz.deleteMany({ where: { class: classFilter } });
+  // US-45: buổi học của lớp / giảng viên E2E, bảng lương của giảng viên E2E.
+  await db.classSession.deleteMany({
+    where: { OR: [{ class: classFilter }, { teacher: { user: testEmail } }] },
+  });
+  await db.salary.deleteMany({ where: { OR: [{ teacher: { user: testEmail } }, { admin: testAdmin }] } });
   await db.exam.deleteMany({ where: { class: classFilter } });
   await db.question.deleteMany({
     where: {
