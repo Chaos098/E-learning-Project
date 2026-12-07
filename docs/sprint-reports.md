@@ -41,10 +41,21 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 | TD-14 | Lịch trễ 2 ngày so với PLAN.md (xếp ngày 02/12): S3 (03/12) và S4 (04/12) chưa bắt đầu, ngày 05/12 theo kế hoạch đã là S5; còn khoảng 221 SP user story cho 06 – 07/12. Cần PO chọn: bỏ bớt story Should / Could, hoặc chỉ làm phần Must của yêu cầu mới | S2 | Ngay (05/12) | ✅ 05/12: PO chọn chỉ làm phần Must của yêu cầu mới (bỏ US-57; Should / Could cũ làm khi còn thời gian); lịch mới trong PLAN.md |
 | TD-15 | Dữ liệu demo không còn hợp lệ: lớp mẫu WEB-01 đã bị tự huỷ (quá ngày khai giảng, thiếu sĩ số); PY-01 khai giảng 07/12 — đúng ngày nộp — sẽ bị huỷ nếu chưa đủ 5 học viên đã cọc / trả đủ. Cần seed lại lớp có ngày khai giảng sau buổi bảo vệ, có sẵn học viên, đơn, giao dịch nhiều tháng | S3 | Trước buổi demo (T-7.3) | ✅ 06/12: `npm run db:seed` thêm dữ liệu demo theo ngày tương đối (PY-00, DB-00 đã kết thúc; lớp Python sắp khai giảng đủ 5 học viên; WEB-02); `npm run db:reset` để làm lại sạch |
 | TD-16 | Docker Desktop hỏng tối 05/12 vì ổ hệ thống gần đầy ("no space left on device"); phải buộc tắt tiến trình nền rồi mở lại. Ổ hệ thống còn khoảng 6 GB | S3 | Trước buổi demo | ⬜ PO dọn ổ hệ thống |
+| TD-17 | Nạp / xuất Excel cho câu hỏi, điểm, bảng lương, tham số lương, môn học + chương + bài (nạp) chưa làm vì các bảng câu hỏi, điểm, lương tạo ở Sprint 5; Sprint 4 chỉ làm phần dữ liệu đã có | S4 | Sprint 5 | ⬜ |
+| TD-18 | Lệch múi giờ: `docker-compose.yml` đặt CSDL `TZ: Asia/Ho_Chi_Minh`, còn adapter Prisma (`@prisma/adapter-pg`) gửi / đọc mốc giờ theo giờ "UTC trên đồng hồ" mà không kèm múi giờ. Mốc giờ do ứng dụng ghi bị lưu sớm 7 tiếng; Prisma đọc lại vẫn đúng, nhưng hàm giờ trong SQL và cột `DEFAULT now()` lệch 7 tiếng. CI dùng UTC nên không thấy. Đã sửa truy vấn thống kê thu theo tháng và ghi `created_at` từ server cho bảng của Sprint 4. Sửa tận gốc: kết nối đặt `TimeZone=UTC` (hoặc bỏ `TZ` trong docker-compose) rồi chạy lại seed / chuyển đổi dữ liệu cũ | S4 | Trước buổi demo hoặc sau khi nộp | ⬜ Chờ PO chọn |
+| TD-19 | Dev server chạy trên ổ ngoài (`/Volumes/MySSD`) đôi khi không nhận file vừa sửa, phải khởi động lại `npm run dev` (gặp với `shell-frame.tsx` ngày 06/12) | S4 | Khi gặp | ⬜ Ghi nhận |
 
 ---
 
 ## Nhật ký trong sprint
+
+### Sprint 4 — Voucher, thống kê, nhập xuất Excel / PDF (06/12, kế hoạch cũ 04/12)
+
+| Ngày | Đã làm | Lỗi, vướng mắc | Đang dở | Việc tiếp theo |
+|---|---|---|---|---|
+| 06/12 (đêm) | Bắt đầu Sprint 4 theo yêu cầu PO: lập kế hoạch (thứ tự T-4.1 → T-4.8, giả định G-8 → G-10 cho Q-96 → Q-98 quá hạn, thu hẹp phạm vi nạp / xuất Excel cho bảng đã có, TD-17) | Còn 131 SP (S4 + S5) cho 07/12: đã báo PO thứ tự cắt | T-4.1 | Schema, voucher |
+| 06/12 (chiều) | Voucher (US-54 → US-58), khoản chi, thống kê thu chi / theo môn có biểu đồ, xuất Excel 8 loại, xuất PDF thống kê (pdfkit + Roboto) và nút In / Lưu PDF cho danh sách, nạp Excel 4 loại (xem trước, savepoint từng dòng, cả file hoặc không gì) và lịch sử nạp; `npm run check` pass (360 test) | Tester tìm 2 lỗi voucher (cuộc đua huỷ mẫu – tạo đơn; lớp phần chia 0 ₫ bị cộng khuyến mãi) — đã sửa; `npm install` làm mất 32 mục gói native trong lockfile — đã khôi phục; dev server trên ổ ngoài không nhận sửa `shell-frame.tsx` (cần khởi động lại) | Test Vitest cho thống kê / khoản chi / nạp Excel; E2E AT-09 → AT-11; báo cáo Sprint 4 | T-4.8 |
+| 07/12 (sáng) | Viết test còn thiếu: thống kê (13), đọc Excel / CSV (6), khoản chi + thu chi khớp giao dịch (9), nạp Excel (12); E2E AT-09 → AT-11 (`e2e/sprint4.spec.ts`), dọn dữ liệu E2E cho bảng mới; cập nhật menu trong `auth.spec.ts`; PLAN, báo cáo Sprint 4 | Docker tắt qua đêm, mở lại; test thu chi phát hiện lệch múi giờ CSDL (TD-18) — đã sửa truy vấn; AT-11 mở lớp Python giá thấp làm lệch giá "Từ …" của kịch bản khác chạy song song — đổi giá | — | Chờ PO cho commit; Sprint 5. Kết quả: `npm run check` 400 / 400, E2E 42 / 42 |
 
 ### Sprint 3 — Đăng ký, thanh toán, học tập + khuyến mãi (05/12, kế hoạch cũ 03/12)
 
@@ -62,6 +73,73 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 | 05/12 | PO cho commit: tài liệu `197e786`, Sprint 2 `5d3f294`; push lên PR #2, CI pass (1 phút 9 giây). Sửa tiêu đề và mô tả PR #2 cho khớp ba phần nội dung. Thêm nhật ký trong sprint vào file này theo yêu cầu của PO | Báo cáo Sprint 2 viết ngày 02/12 nhưng 05/12 mới commit, nên 3 ngày nhóm không thấy được trên GitHub; trên `main` vẫn chưa thấy vì PR #2 chưa merge. **Lịch trễ 2 ngày:** S3 (03/12) và S4 (04/12) theo PLAN.md chưa bắt đầu (TD-14). Hạn trả lời Q-91 → Q-98 (03/12) đã qua (TD-11) | PR #2 chờ một thành viên nhóm review rồi merge. Báo cáo Sprint 2 ghi "chưa commit" là đúng với lúc viết (02/12); từ 05/12 đã commit | PO trả lời Q-91 (chặn khuyến mãi, voucher, thống kê, nạp Excel); PO quyết định cách xử lý lịch trễ (TD-14); bắt đầu Sprint 3 bằng phần không chờ câu hỏi: đăng ký và thanh toán theo giá gốc |
 | 03 – 04/12 | Không có commit và không có phiên làm việc nào được ghi nhận | Sprint 3 chưa bắt đầu: chờ PO cho commit Sprint 2 và trả lời Q-91 → Q-98 | — | — |
 | 02/12 | **Tài liệu:** ghi câu trả lời Q-39 → Q-90 vào QA.md v0.3, hỏi tiếp Q-91 → Q-98, thêm giả định G-6, G-7; requirement.md lên v1.3; PLAN.md xếp lại theo hạn 07/12; cập nhật TD-04, TD-08 → TD-12. **Code (T-2.1 → T-2.6):** repository, DTO, `src/server/data`, `shared`; tái cấu trúc mã Sprint 1; luật ESLint phân tầng; BR-35; architecture.md v1.1. **Kiểm tra (T-2.7):** Tester kiểm tra độc lập, thêm 56 test; `npm run check` 119 / 119; E2E 24 / 24 (chạy 2 lần); build thành công. Viết báo cáo cuối Sprint 2 | Docker Desktop không chạy, phải bật lại. Lệnh `git reset` thiếu `--` làm bỏ qua bước tạo `files/rules.ts`, phải tạo lại. Tester tìm ra lỗi `updateClass` không kiểm tra mã lớp; đếm bài học ngoài transaction khi xoá chương; luật ESLint để lọt import tương đối và `import()` động — cả ba đã sửa trong ngày | Toàn bộ thay đổi chưa commit, chờ PO cho phép; 4 góp ý nhỏ của Tester (TD-13) | PO cho commit; PO trả lời Q-91 → Q-98 |
+
+---
+
+## Sprint 4 — Voucher, thống kê, nhập xuất Excel / PDF (06 – 07/12/2026)
+
+Báo cáo viết ngày 07/12/2026. Làm trên nhánh `docs/qa-requirements-demo`, **chưa commit** (chờ PO cho phép). Nhật ký từng ngày ở mục "Nhật ký trong sprint".
+
+### 1. Kết quả so với mục tiêu
+
+**Mục tiêu:** Admin tặng voucher, học viên dùng voucher không cộng dồn; Admin ghi khoản chi, xem thống kê thu chi và theo môn, xuất Excel / PDF, nạp Excel có lịch sử. Chỉ làm phần Must (quyết định 05/12); Q-96 → Q-98 quá hạn nên làm theo giả định G-8 → G-10.
+**Kết quả:** 11 / 11 user story, 50 / 50 SP code xong, **không phải cắt** mục nào trong danh sách "Rủi ro lịch". Trạng thái 👀: chưa commit, chưa có thành viên nhóm review.
+
+| Hạng mục demo | Kết quả | Cách kiểm chứng |
+|---|---|---|
+| AT-09: Admin tạo voucher hoá đơn, tặng học viên; giỏ hiện hai tổng; dùng voucher thì bỏ khuyến mãi; voucher chuyển "Đã dùng" | Đạt | `e2e/sprint4.spec.ts` (máy tính, điện thoại); `vouchers/service.test.ts` (48 test), `shared/pricing.test.ts` |
+| AT-10: nhập 2 khoản chi, thống kê quý khớp số, thống kê theo môn có nhãn "Cân nhắc ngừng", xuất Excel và PDF đúng bộ lọc | Đạt | `e2e/sprint4.spec.ts`; `expenses/service.test.ts` (thu chi khớp giao dịch, ranh giới tháng theo giờ VN), `shared/statistics.test.ts`; PDF đã mở ra xem: tiếng Việt đúng dấu |
+| AT-11: nạp lớp có 1 dòng sai → không ghi gì, báo đúng dòng; sửa rồi nạp lại → thêm 2, sửa 1; lịch sử có cả hai lần với giá trị trước / sau | Đạt | `e2e/sprint4.spec.ts`; `imports/service.test.ts` (12 test), `lib/excel.test.ts` |
+| PO / nhóm chạy thử | **Chưa có kết quả** | |
+
+### 2. Đã hoàn thành
+
+| User story / việc | Sản phẩm | Test |
+|---|---|---|
+| Schema (T-4.1) | 5 bảng `voucher`, `voucher_course`, `student_voucher`, `expense`, `import_log`; migration `sprint4_voucher_expense_import` có CHECK theo từ điển dữ liệu | Ràng buộc kiểm tra trong test tích hợp |
+| US-54, US-55 | Tạo voucher môn / hoá đơn (mã tự sinh), tặng nhiều học viên một lần, huỷ mẫu chưa ai dùng; ví voucher ba nhóm | `vouchers/service.test.ts` |
+| US-56, US-58 | Chọn voucher ở giỏ, hai tổng để so sánh, chia voucher hoá đơn theo tỉ lệ (G-7, G-8); giữ voucher khi tạo đơn; trả voucher khi huỷ đơn / huỷ lớp | `vouchers/service.test.ts`, `shared/pricing.test.ts`, E2E AT-09 |
+| US-59 | Ghi, sửa (khi nạp), huỷ khoản chi; lọc theo ngày, trạng thái | `expenses/service.test.ts` |
+| US-60, US-61 | Thống kê thu chi theo tháng / quý / năm có % so kỳ trước (G-9); theo môn: học viên, doanh thu thuần, lớp mở / huỷ / sắp mở, tỉ lệ lấp đầy, ngưỡng "Cân nhắc ngừng", nút chuyển môn sang Ngừng; biểu đồ SVG, nút Biểu đồ / Bảng / Cả hai | `shared/statistics.test.ts`, `expenses/service.test.ts`, E2E AT-10 |
+| US-62 | Xuất Excel 8 loại (tài khoản, môn học, lớp, khuyến mãi, voucher, khoản chi, giao dịch, thống kê) đúng bộ lọc đang chọn | E2E AT-10; đã tải thử cả 8 loại |
+| US-65 | PDF thống kê do server tạo (pdfkit + Roboto): đầu trang, bộ lọc, KPI, biểu đồ, bảng, ô ký, số trang; danh sách dùng nút "In / Lưu PDF" của trình duyệt | E2E AT-10 |
+| US-63, US-64 | Nạp khoản chi, lớp, tài khoản GV / HV, danh sách tặng voucher: file mẫu, xem trước, lỗi theo dòng, cả file hoặc không gì (SAVEPOINT từng dòng trong một transaction), gọi lại đúng service của giao diện; lịch sử nạp lọc theo loại / ngày, chi tiết trước / sau | `imports/service.test.ts`, `lib/excel.test.ts`, E2E AT-11 |
+
+Kết quả ngày 07/12: `npm run check` pass (lint, typecheck, format, **400 / 400** test, 24 file); `npm run test:e2e` **42 / 42** (máy tính và điện thoại, gồm 6 lượt mới của AT-09 → AT-11).
+
+### 3. Chưa thực hiện
+
+| Việc | Lý do | Xử lý |
+|---|---|---|
+| Nạp / xuất câu hỏi, điểm, bảng lương, tham số lương; nạp môn + chương + bài | Các bảng tạo ở Sprint 5 | TD-17 |
+| Sửa tận gốc lệch múi giờ giữa adapter Prisma và CSDL | Phải chuyển đổi dữ liệu cũ, cần PO chọn | TD-18 |
+| Kiểm tra bản in "In / Lưu PDF" trên dev server của PO | Dev server trên ổ ngoài không nhận file sửa (TD-19) | Đã kiểm tra CSS in được sinh; PO khởi động lại `npm run dev` rồi thử |
+| Nhóm review, PO cho commit | Chưa có | — |
+
+### 4. Thiếu sót
+
+- Mốc giờ do CSDL tự điền (`DEFAULT now()`) ở các bảng cũ vẫn hiện lệch 7 tiếng trên máy PO (TD-18); bảng của Sprint 4 đã ghi giờ từ server.
+- Xem trước khi nạp Excel chạy thật rồi huỷ nên mất thời gian như khi áp dụng; file 5.000 dòng tài khoản (băm mật khẩu) có thể mất vài phút.
+- Biểu đồ trong PDF là bản vẽ lại bằng pdfkit, không phải ảnh chụp biểu đồ trên trang (cùng bảng màu).
+- Tài khoản tạo bằng file nạp phải ghi mật khẩu ban đầu trong file Excel; nhắc người dùng xoá file sau khi nạp.
+
+### 5. Lỗi đã mắc và cách tránh
+
+| Lỗi | Hậu quả | Cách tránh từ nay |
+|---|---|---|
+| Lỗi trong sản phẩm, do Tester tìm ra: huỷ mẫu voucher và tạo đơn dùng voucher chạy chồng | Voucher "đã huỷ" nhưng vẫn có người đã dùng | Tạo đơn khoá chia sẻ (`FOR SHARE`) dòng voucher rồi đọc lại; có test tái hiện tất định |
+| Lỗi trong sản phẩm, do Tester tìm ra: lớp thuộc voucher môn có phần chia 0 ₫ bị cộng khuyến mãi lúc thanh toán | Giá đổi sau khi tạo đơn | Lớp trong phạm vi voucher luôn ghi nguồn giảm `VOUCHER` |
+| Lỗi trong sản phẩm, do test tìm ra: CSDL đặt múi giờ VN còn adapter Prisma gửi giờ UTC không kèm múi giờ | Thu chi theo tháng sai ở ranh giới nửa đêm | Hàm giờ trong SQL đổi theo `current_setting('TimeZone')`; test có ca 00:30 ngày đầu tháng (TD-18) |
+| `npm install` thêm thư viện làm mất 32 mục gói native trong `package-lock.json` (lỗi npm #4828) | Vitest không chạy, `npm ci` ở CI sẽ hỏng | Sau mỗi lần cài thư viện, so `git diff --stat package-lock.json` và chạy `npm ci --dry-run` |
+| Server Action chỉ nhận 1 MB | Nạp file 5 MB sẽ lỗi | Tải file qua Route Handler (quyết định kiến trúc 21) |
+| E2E: chờ thông báo "Đã ghi" khớp luôn thông báo của lần trước; dữ liệu E2E (lớp giá thấp) làm lệch kịch bản khác chạy song song | Test chập chờn | Chờ theo dữ liệu duy nhất của lần chạy (mã ngẫu nhiên); dữ liệu E2E không được đổi giá "Từ …" của môn mẫu |
+
+### 6. Lưu ý cho Sprint 5
+
+- Sprint 5 (81 SP): câu hỏi, đề thi, làm bài, quiz, lương. Lương (US-45) vẫn chờ PO duyệt bảng lịch học / chấm công (Q-95).
+- Khi có bảng lương: cột "Lương đã trả" của thống kê (đang bằng 0) lấy từ bảng lương đã duyệt; thêm nạp / xuất câu hỏi, điểm, lương (TD-17) theo khung `imports/` (thêm một `RowHandler`).
+- Hàm service mới cần ghi trong transaction của người gọi thì nhận tham số `ctx` tuỳ chọn (`withTransaction`), như các hàm đã dùng khi nạp Excel.
+- PO chọn cách xử lý TD-18 trước buổi demo.
 
 ---
 

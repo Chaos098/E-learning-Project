@@ -8,7 +8,8 @@
 
 Tài liệu này mô tả hệ thống được chia thành những phần nào, mỗi phần nằm ở đâu trong mã nguồn và các phần nói chuyện với nhau ra sao. Yêu cầu nghiệp vụ nằm ở tài liệu yêu cầu; chi tiết từng bảng nằm ở từ điển dữ liệu.
 
-> **Hiện trạng (Sprint 3, 05/12/2026):** thêm đăng ký nhiều lớp, thanh toán giả lập, chốt sĩ số và hoàn tiền tự động, học bài và tiến độ, khuyến mãi theo môn; 16 / 35 bảng (ERD v1.2). Trước đó —
+> **Hiện trạng (Sprint 4, 07/12/2026):** thêm voucher (tặng, ví, dùng khi đăng ký, trả khi huỷ), khoản chi, thống kê thu chi và theo môn có biểu đồ SVG, xuất Excel 8 loại dữ liệu, xuất PDF thống kê do server tạo, nạp Excel 4 loại dữ liệu có xem trước và lịch sử nạp; 21 / 35 bảng (thêm `voucher`, `voucher_course`, `student_voucher`, `expense`, `import_log`). Trước đó —
+> **Sprint 3, 05/12/2026:** thêm đăng ký nhiều lớp, thanh toán giả lập, chốt sĩ số và hoàn tiền tự động, học bài và tiến độ, khuyến mãi theo môn; 16 / 35 bảng (ERD v1.2). Trước đó —
 > **Sprint 2, 02/12/2026:** đã có đăng nhập và phân quyền 3 vai trò, quản lý tài khoản, môn học / chương / bài học có file đính kèm, mở lớp kèm đề thi cuối kỳ, trang giảng viên; 9 / 27 bảng. Từ Sprint 2 mã nguồn theo **kiến trúc 3 lớp** có lớp truy cập dữ liệu riêng (repository), DTO và luật ESLint chặn gọi sai tầng (mục 4). Yêu cầu mới v1.3 (khuyến mãi, voucher, thống kê, Excel / PDF) sẽ thêm các phân hệ `promotions/`, `vouchers/`, `reports/`, `imports/` theo cùng quy ước. Các phần đánh dấu ⬜ là **thiết kế dự kiến**, sẽ được xây ở các sprint sau và có thể được điều chỉnh khi làm. Phần đánh dấu ✅ đã có trong mã nguồn. Tài liệu này được cập nhật cuối mỗi sprint.
 
 ## Mục lục
@@ -235,7 +236,7 @@ E-Learning Project/
 │   │   ├── (public)/               ✅ trang chủ, đăng nhập, đăng ký, 403, danh mục và chi tiết môn học
 │   │   ├── student/                ✅ khung; ⬜ môn học của tôi, học bài (S2 → S4)
 │   │   ├── teacher/                ✅ lớp của tôi (S1); ⬜ quiz, chấm bài, lương (S3 → S5)
-│   │   └── admin/                  ✅ tổng quan, tài khoản, môn học, lớp học (S1); ⬜ phần còn lại (S2 → S5)
+│   │   └── admin/                  ✅ tổng quan, tài khoản, môn học, lớp học (S1), khuyến mãi (S3), voucher, khoản chi, thống kê + PDF (`reports/pdf`), xuất Excel (`exports/[kind]`), nạp Excel + lịch sử (`imports/`) (S4); ⬜ câu hỏi, đề thi, lương (S5)
 │   ├── components/
 │   │   ├── ui/                     ✅ component shadcn/ui: button, input, label, textarea
 │   │   └── …                       ✅ khung trang theo vai trò, bảng responsive, ô nhập có nhãn, nhãn trạng thái, phân trang
@@ -247,13 +248,15 @@ E-Learning Project/
 │   │   ├── system/                 ✅ kiểm tra kết nối CSDL
 │   │   ├── accounts/  courses/  classes/   ✅ (S1, tái cấu trúc S2; S3 thêm sĩ số thật, giá khuyến mãi ở trang công khai)
 │   │   ├── enrollments/  learning/  promotions/                    ✅ S3: đơn, thanh toán giả lập, chốt sĩ số, học bài, khuyến mãi
-│   │   ├── vouchers/                                                ⬜ S4
-│   │   ├── reports/  imports/                                       ⬜ S4
+│   │   ├── vouchers/  expenses/                                     ✅ S4: voucher, ví voucher, khoản chi
+│   │   ├── reports/  exports/  imports/                             ✅ S4: thống kê, dữ liệu xuất Excel, nạp Excel (savepoint từng dòng) và lịch sử nạp
 │   │   └── questions/  exams/  attempts/  quizzes/  salary/         ⬜ S5
 │   ├── lib/
 │   │   ├── db.ts                   ✅ Prisma Client dùng chung (chỉ lớp dữ liệu được import)
 │   │   ├── password.ts             ✅ băm và kiểm tra mật khẩu (bcrypt)
 │   │   ├── format.ts               ✅ định dạng tiền VND, phần trăm (có test)
+│   │   ├── excel.ts                ✅ tạo file .xlsx (exceljs), đọc .xlsx / .csv UTF-8 khi nạp (S4)
+│   │   ├── pdf.ts                  ✅ dựng PDF báo cáo bằng pdfkit + font Roboto: đầu trang, bảng, biểu đồ, ô ký, số trang (S4)
 │   │   └── utils.ts                ✅ tiện ích của shadcn/ui
 │   ├── test/factories.ts           ✅ tạo và dọn dữ liệu cho test tích hợp
 │   ├── generated/prisma/           mã Prisma tự sinh, không commit
@@ -286,7 +289,7 @@ Bên trong mỗi thư mục phân hệ của `src/server/` (đã dùng từ S1):
 
 ## 6. Phân hệ chức năng
 
-Hệ thống gồm 10 phân hệ, tương ứng 10 epic và 10 nhóm chức năng `FR-m.n` trong tài liệu yêu cầu.
+Hệ thống gồm 13 phân hệ: 10 phân hệ ban đầu và 3 phân hệ của yêu cầu mới v1.3 (khuyến mãi & voucher, thống kê, nhập xuất), tương ứng các epic và nhóm chức năng `FR-m.n` trong tài liệu yêu cầu.
 
 | # | Phân hệ | Thư mục nghiệp vụ | Bảng chính | Đường dẫn chính | Sprint |
 |---|---|---|---|---|---|
@@ -300,6 +303,9 @@ Hệ thống gồm 10 phân hệ, tương ứng 10 epic và 10 nhóm chức năn
 | 8 | Làm bài & chấm điểm | `attempts/` | `answer`, `answer_detail` | `/student/classes/[id]/exam`, `/teacher/classes/[id]/exam` | S3 |
 | 9 | Quiz theo chương | `quizzes/` | `quiz`, `quiz_question`, `quiz_option`, `quiz_result`, `quiz_result_detail`, `quiz_feedback` | `…/quizzes` | S4, S5 |
 | 10 | Lương & thống kê | `salary/` | `salary` | `/admin/salaries`, `/teacher/salary`, `/admin` | S4, S5 |
+| 11 | Khuyến mãi & voucher (v1.3, E10 – E11) | `promotions/`, `vouchers/` | `promotion`, `promotion_course`, `voucher`, `voucher_course`, `student_voucher` | `/admin/promotions`, `/admin/vouchers`, `/student/vouchers` | S3, S4 |
+| 12 | Thống kê (v1.3, E12) | `expenses/`, `reports/` | `expense` (+ đọc `payment`, `classes`, `student_courses_detail`) | `/admin/expenses`, `/admin/reports`, `/admin/reports/pdf` | S4 |
+| 13 | Nhập xuất Excel / PDF (v1.3, E13) | `exports/`, `imports/` | `import_log` | `/admin/exports/[kind]`, `/admin/imports`, `/admin/imports/[id]` | S4 |
 
 Phụ thuộc giữa các phân hệ (mũi tên: "cần dữ liệu của"):
 
@@ -509,4 +515,8 @@ flowchart LR
 | 17 | Giỏ đăng ký lưu trong cookie HttpOnly chỉ gồm mã lớp; giá luôn tính lại ở server | Không cần bảng giỏ hàng trong ERD; trình duyệt không gửi được giá giả | Giỏ mất khi đổi trình duyệt; tối đa 10 lớp |
 | 18 | Chốt sĩ số, huỷ lớp, hoàn tiền, kết thúc lớp chạy trong `settleClasses()`, được gọi khi mở trang công khai, trang học viên, trang lớp của Admin và giảng viên (tiếp tục quyết định 9) | Không cần tiến trình chạy nền; kết quả đúng ngay khi có người xem | Trang đầu tiên sau ngày khai giảng chạy thêm một transaction; mã hoàn tiền `REFUND-<lớp>-<dòng>` là duy nhất nên chạy lại không hoàn hai lần |
 | 19 | Giá đơn chưa thanh toán tính lại lúc thanh toán; trình duyệt gửi kèm số tiền đã thấy, lệch thì từ chối (BR-29) | Học viên luôn thấy giá mới trước khi trả khi khuyến mãi vừa hết | Thêm một lần tải lại trang khi giá đổi |
+| 20 | Nạp Excel gọi lại đúng hàm service của giao diện (mở lớp, tạo tài khoản, ghi khoản chi, tặng voucher) với tham số `ctx` tuỳ chọn; cả file chạy trong một transaction dài (`runLongTransaction`), mỗi dòng sau một `SAVEPOINT` (S4) | Quy tắc nghiệp vụ không bị viết hai lần (BR-33); dòng lỗi CSDL không làm hỏng việc kiểm tra các dòng sau; xem trước = chạy thật rồi huỷ | Xem trước tốn thời gian như áp dụng; transaction giữ khoá tới hết file (giới hạn 5.000 dòng) |
+| 21 | Tải file nạp qua Route Handler `POST /admin/imports/run`, không qua Server Action (S4) | Server Action mặc định chỉ nhận 1 MB, file nạp tới 5 MB; không phải đổi `next.config.ts` | Kiểm tra quyền vẫn ở service; route tự đổi lỗi thành JSON |
+| 22 | PDF thống kê vẽ bằng pdfkit trên server với font Roboto; biểu đồ vẽ lại bằng lệnh pdfkit, không chụp ảnh trang (S4) | Tiếng Việt đúng dấu, không cần trình duyệt không giao diện; bảng danh sách thì dùng trang in của trình duyệt (nút "In / Lưu PDF") | Biểu đồ PDF và SVG trên trang là hai bản vẽ, dùng chung bảng màu |
+| 23 | Hàm giờ trong SQL thô đổi mốc giờ bằng `AT TIME ZONE current_setting('TimeZone')` rồi cộng 7 giờ; bảng mới ghi `created_at` từ server thay cho `DEFAULT now()` (S4, TD-18) | Adapter Prisma gửi / đọc mốc giờ theo giờ UTC trên đồng hồ của phiên, còn CSDL Docker đặt múi giờ Việt Nam; cách này đúng ở cả máy PO (giờ VN) và CI (UTC) mà không phải chuyển đổi dữ liệu cũ | Cột `DEFAULT now()` của các bảng cũ vẫn lệch 7 tiếng; sửa tận gốc (kết nối `TimeZone=UTC`) chờ PO |
 

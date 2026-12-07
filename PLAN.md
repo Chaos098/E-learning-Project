@@ -8,14 +8,14 @@
 | Phương pháp | Agile / Scrum; từ 02/12 mỗi sprint **1 ngày** |
 | Hạn nộp | **07/12/2026** (Q-39, PO dời từ 06/12 sang 07/12 ngày 02/12; làm đủ cũ và mới, ưu tiên yêu cầu mới) |
 | Nhóm | 4 thành viên + Claude Code (Planner, Coder, Tester, E2E) |
-| Sprint hiện tại | **Sprint 3** code xong 06/12, chờ review · tiếp theo Sprint 4 |
-| Cập nhật lần cuối | 05/12/2026 |
+| Sprint hiện tại | **Sprint 5** (Sprint 3, Sprint 4 code xong, chờ PO cho commit và nhóm review) |
+| Cập nhật lần cuối | 07/12/2026 |
 
 ---
 
 ## 1. Tiến độ tổng quan
 
-**Tổng tiến độ phát triển: `▓▓▓░░░░░░░` 92 / 259 SP user story code xong (36%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
+**Tổng tiến độ phát triển: `▓▓▓▓▓░░░░░` 142 / 259 SP user story code xong (55%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
 
 | Sprint | Thời gian | Mục tiêu | SP kế hoạch | SP xong | Trạng thái |
 |---|---|---|---:|---:|---|
@@ -24,7 +24,7 @@
 | — | 26/11 – 02/12 | Không có sprint: PO đưa yêu cầu mới R-1 → R-5, BA hỏi Q-39 → Q-90, PO trả lời | — | — | ✅ |
 | S2 | 02/12 | Kiến trúc 3 lớp (NFR-13), tái cấu trúc mã Sprint 1 | 13 (kỹ thuật) | 13 👀 | 👀 Code xong 02/12, chưa commit, chờ PO cho commit và nhóm review |
 | S3 | 05 – 06/12 (kế hoạch cũ 03/12) | Đăng ký, thanh toán, học tập + khuyến mãi theo môn; giao diện theo bản demo | 47 | 47 👀 | 👀 Code xong 06/12, chưa commit (US-18 mới có thanh toán giả lập, chưa có Stripe — TD-02) |
-| S4 | 06/12 (kế hoạch cũ 04/12) | Voucher, thống kê, nhập xuất Excel / PDF (chỉ Must) | 50 | 0 | ⬜ |
+| S4 | 06 – 07/12 (kế hoạch cũ 04/12) | Voucher, thống kê, nhập xuất Excel / PDF (chỉ Must) | 50 | 50 👀 | 👀 Code xong 07/12, chưa commit; không phải cắt story nào |
 | S5 | 06 – 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 0 | ⬜ (lương ⛔ chờ PO duyệt bảng lịch học, chấm công — Q-95) |
 | S6 | Nếu còn thời gian | Các story Should & Could cũ | 38 | 0 | ⬜ Chỉ làm khi xong Must (quyết định 05/12) |
 | S7 | 07/12 | Hoàn thiện & bàn giao, nộp đồ án | — | — | ⬜ |
@@ -209,18 +209,18 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 | US-51 | E11 Khuyến mãi | Admin quản lý chương trình khuyến mãi theo môn | Must | 5 | S3 | 👀 |
 | US-52 | E11 Khuyến mãi | Hiện giá khuyến mãi, % giảm, đếm ngược kiểu Udemy | Must | 3 | S3 | 👀 |
 | US-53 | E11 Khuyến mãi | Áp khuyến mãi cho đơn trả đủ, tính lại lúc thanh toán | Must | 5 | S3 | 👀 |
-| US-54 | E11 Voucher | Admin tạo voucher môn / hoá đơn, tặng cho học viên | Must | 5 | S4 | ⛔ Q-91 |
-| US-55 | E11 Voucher | Ví voucher của học viên | Must | 2 | S4 | ⛔ Q-91 |
-| US-56 | E11 Voucher | Dùng voucher khi đăng ký, không cộng dồn | Must | 5 | S4 | ⛔ Q-91, Q-97 |
+| US-54 | E11 Voucher | Admin tạo voucher môn / hoá đơn, tặng cho học viên | Must | 5 | S4 | 👀 |
+| US-55 | E11 Voucher | Ví voucher của học viên | Must | 2 | S4 | 👀 |
+| US-56 | E11 Voucher | Dùng voucher khi đăng ký, không cộng dồn | Must | 5 | S4 | 👀 |
 | US-57 | E11 Voucher | ~~Mã giới thiệu~~ — ngoài phạm vi (PO chỉ làm Must của yêu cầu mới, 05/12) | Should | — | — | ➖ Bỏ |
-| US-58 | E11 Voucher | Trả voucher, hoàn tiền sau giảm khi huỷ đơn / huỷ lớp | Must | 3 | S4 | ⛔ Q-91 |
-| US-59 | E12 Thống kê | Khoản chi khác | Must | 2 | S4 | ⛔ Q-91 |
-| US-60 | E12 Thống kê | Thu, chi, lợi nhuận theo tháng, quý, năm | Must | 8 | S4 | ⛔ Q-98 (một phần) |
-| US-61 | E12 Thống kê | Số liệu theo môn, nhãn "Cân nhắc ngừng" | Must | 5 | S4 | ⬜ |
-| US-62 | E13 Nhập xuất | Xuất Excel các bảng dữ liệu và thống kê | Must | 5 | S4 | ⬜ |
-| US-63 | E13 Nhập xuất | Nạp Excel dữ liệu gốc (xem trước, cả file hoặc không gì) | Must | 8 | S4 | ⛔ Q-91, Q-96 |
-| US-64 | E13 Nhập xuất | Lịch sử nạp dữ liệu | Must | 2 | S4 | ⛔ Q-91 |
-| US-65 | E13 Nhập xuất | Xuất PDF báo cáo thống kê và bảng danh sách | Must | 5 | S4 | ⬜ |
+| US-58 | E11 Voucher | Trả voucher, hoàn tiền sau giảm khi huỷ đơn / huỷ lớp | Must | 3 | S4 | 👀 |
+| US-59 | E12 Thống kê | Khoản chi khác | Must | 2 | S4 | 👀 |
+| US-60 | E12 Thống kê | Thu, chi, lợi nhuận theo tháng, quý, năm | Must | 8 | S4 | 👀 |
+| US-61 | E12 Thống kê | Số liệu theo môn, nhãn "Cân nhắc ngừng" | Must | 5 | S4 | 👀 |
+| US-62 | E13 Nhập xuất | Xuất Excel các bảng dữ liệu và thống kê | Must | 5 | S4 | 👀 |
+| US-63 | E13 Nhập xuất | Nạp Excel dữ liệu gốc (xem trước, cả file hoặc không gì) | Must | 8 | S4 | 👀 |
+| US-64 | E13 Nhập xuất | Lịch sử nạp dữ liệu | Must | 2 | S4 | 👀 |
+| US-65 | E13 Nhập xuất | Xuất PDF báo cáo thống kê và bảng danh sách | Must | 5 | S4 | 👀 |
 | TS-01 | NFR-13 Kiến trúc | Kiến trúc 3 lớp: repository, DTO, luật chặn import sai tầng, tái cấu trúc mã S1, tài liệu kiến trúc | Must | 13 | S2 | 👀 |
 
 **Tổng:** 62 user story còn hiệu lực, **259 SP** (Must 47 story · Should 13 · Could 2; US-57 bỏ ngày 05/12) + việc kỹ thuật TS-01 13 SP.
@@ -302,21 +302,33 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 
 **Demo cuối sprint:** học viên chọn 2 lớp, trả đủ bằng thanh toán giả lập với giá khuyến mãi, vào lớp học 3 bài và thấy tiến độ tăng; chuyển sang đặt cọc thì giá về gốc; lớp không đủ sĩ số bị huỷ và hoàn đúng số đã trả.
 
-### Sprint 4 — Voucher, thống kê, nhập xuất Excel / PDF (04/12) · 50 SP
+### Sprint 4 — Voucher, thống kê, nhập xuất Excel / PDF (06/12, kế hoạch cũ 04/12) · 50 SP
 
 **Mục tiêu:** Admin tặng voucher, học viên dùng voucher không cộng dồn; Admin xem thống kê thu chi và theo môn, xuất Excel / PDF, nạp Excel có lịch sử.
 **User story:** US-54, US-55, US-56, US-58 (15 SP) · US-59, US-60, US-61 (15 SP) · US-62, US-63, US-64, US-65 (20 SP)
+**Definition of Ready (06/12):** Q-91 đã duyệt (ERD v1.2). Q-96, Q-97, Q-98 quá hạn nên làm theo đề xuất của BA và ghi là **giả định G-8 → G-10** (requirement.md mục 10.2); PO vẫn có thể sửa.
 
-- [ ] T-4.1 ⛔ Q-91 — Schema `VOUCHER`, `VOUCHER_COURSE`, `STUDENT_VOUCHER`, `EXPENSE`, `IMPORT_LOG`
-- [ ] T-4.2 Admin tạo voucher, tặng cho một / nhiều học viên; ví voucher (US-54, US-55)
-- [ ] T-4.3 ⛔ Q-97 — Dùng voucher ở giỏ, so sánh với khuyến mãi, chia voucher hoá đơn theo tỉ lệ (US-56, G-7); trả voucher khi huỷ (US-58)
-- [ ] T-4.4 Khoản chi khác; thống kê thu chi theo tháng, quý, năm (⛔ Q-98 cho cách chia cột thu); thống kê theo môn (US-59 → US-61)
-- [ ] T-4.5 Biểu đồ và nút Biểu đồ / Bảng / Cả hai
-- [ ] T-4.6 Xuất Excel (US-62); xuất PDF do server tạo, font tiếng Việt (US-65)
-- [ ] T-4.7 ⛔ Q-96 — Nạp Excel: file mẫu, xem trước, áp dụng trong một transaction; lịch sử nạp (US-63, US-64)
-- [ ] T-4.8 Tester: không cộng dồn, chia voucher, trả voucher, số liệu thống kê khớp giao dịch, nạp Excel cả file hoặc không gì · E2E: AT-09, AT-10, AT-11
+**Giả định áp dụng trong sprint:**
 
-**Demo cuối sprint:** chạy AT-09 → AT-11 trong requirement.md mục 12.2.
+- **G-8 (Q-97):** mỗi đơn tối đa 1 voucher, chỉ đơn trả đủ. Voucher hoá đơn bỏ **mọi** khuyến mãi trong đơn, chia cho từng lớp theo tỉ lệ giá gốc (G-7: làm tròn xuống, phần lẻ dồn vào lớp cuối). Voucher môn giảm từng lớp thuộc môn áp dụng và chỉ bỏ khuyến mãi của chính các lớp đó. Giỏ hiện hai tổng để học viên tự chọn.
+- **G-9 (Q-98):** thu theo tháng chia 4 cột: thu từ đơn mới (đơn tạo trong tháng) · thu phần còn lại của đơn tạo tháng trước · hoàn tiền (số âm) · tổng thu thuần. Chi = lương đã trả (bằng 0 cho tới Sprint 5) + khoản chi còn hiệu lực.
+- **G-10 (Q-96):** thống kê chỉ xuất (Excel, PDF), không nạp lại; người quản lý trung tâm là một tài khoản Admin.
+- **Phạm vi nạp / xuất trong sprint này** (phần Q-71 phụ thuộc Sprint 5 để lại sau): nạp **khoản chi, lớp, tài khoản giảng viên / học viên, danh sách tặng voucher**; xuất **tài khoản, môn học, lớp, khuyến mãi, voucher, khoản chi, giao dịch, thống kê**. Câu hỏi, điểm, bảng lương, tham số lương xuất / nạp khi Sprint 5 tạo xong các bảng đó (TD-17).
+
+**Thứ tự làm:** T-4.1 → T-4.3 (voucher, AT-09) → T-4.4, T-4.5 (thống kê) → T-4.6 (xuất) → T-4.7 (nạp, AT-11) → T-4.8. Nếu không kịp, cắt theo thứ tự ở mục "Rủi ro lịch" bên dưới.
+
+- [x] T-4.1 Schema `VOUCHER`, `VOUCHER_COURSE`, `STUDENT_VOUCHER`, `EXPENSE`, `IMPORT_LOG` + migration (CHECK theo từ điển dữ liệu mục 2.7, 2.8)
+- [x] T-4.2 Admin tạo voucher, tặng cho một / nhiều học viên, huỷ mẫu chưa ai dùng; ví voucher ba nhóm (US-54, US-55)
+- [x] T-4.3 Dùng voucher ở giỏ, hai tổng để so sánh, chia voucher hoá đơn (US-56, G-7, G-8); giữ voucher khi tạo đơn; trả voucher khi huỷ đơn / huỷ lớp (US-58)
+- [x] T-4.4 Khoản chi khác (ghi, huỷ); thống kê thu chi theo tháng, quý, năm có % so với kỳ trước (G-9); thống kê theo môn, ngưỡng "Cân nhắc ngừng", chuyển môn sang Ngừng (US-59 → US-61)
+- [x] T-4.5 Biểu đồ SVG (cột nhóm thu – chi + đường lợi nhuận, cột ngang có vạch ngưỡng) và nút Biểu đồ / Bảng / Cả hai
+- [x] T-4.6 Xuất Excel theo bộ lọc (US-62); xuất PDF thống kê do server tạo, font tiếng Việt, kèm biểu đồ; bảng danh sách dùng trang in (US-65)
+- [x] T-4.7 Nạp Excel: file mẫu, xem trước lỗi theo dòng, áp dụng trong một transaction; lịch sử nạp có giá trị trước / sau (US-63, US-64)
+- [x] T-4.8 Tester: không cộng dồn, chia voucher, trả voucher, số liệu thống kê khớp giao dịch, nạp Excel cả file hoặc không gì · E2E: AT-09, AT-10, AT-11
+
+**Demo cuối sprint:** chạy AT-09 → AT-11 trong requirement.md mục 12.2 (kịch bản Playwright `e2e/sprint4.spec.ts`, pass trên máy tính và điện thoại).
+
+**Rủi ro lịch (báo PO 06/12):** còn 50 SP (S4) + 81 SP (S5) mà hạn nộp 07/12. Nếu không kịp, đề xuất cắt theo thứ tự: (1) PDF bảng danh sách chỉ dùng trang in trình duyệt (đã chọn sẵn); (2) nạp Excel chỉ còn khoản chi và lớp (đủ AT-11); (3) biểu đồ cơ cấu doanh thu cột chồng 100% của US-61; (4) ở Sprint 5: US-45 lương theo giờ (vẫn chờ PO duyệt bảng lịch học / chấm công của Q-95).
 
 ### Sprint 5 — Câu hỏi, đề thi, làm bài, quiz & lương (05/12) · 81 SP
 
@@ -425,3 +437,5 @@ docs/
 | 05/12/2026 | PO duyệt ERD v1.2 (Q-91) và chọn **chỉ làm phần Must của yêu cầu mới** để xử lý lịch trễ (TD-14): bỏ US-57; story Should / Could cũ chỉ làm khi còn thời gian. Lịch mới: S3 05/12, S4 06/12, S5 06 – 07/12, bàn giao 07/12. `So_do_CSDL.drawio` và từ điển dữ liệu lên v1.2 (8 bảng mới). Bắt đầu Sprint 3. |
 | 06/12/2026 | Docker Desktop hỏng (hết dung lượng) tối 05/12, khởi động lại sáng 06/12. Sửa 3 lỗi Tester tìm ra và lỗi mất thông báo sau khi thanh toán. Giao diện đổi theo bản demo HTML (Q-87) theo yêu cầu PO. Sprint 3 code xong: 247 test Vitest, 34 lượt Playwright, build thành công; chưa commit. Còn khoảng 169 SP cho ngày 06 – 07/12 (S4, S5). |
 | 06/12/2026 | Nhóm 1 sửa dữ liệu chưa chặt (theo yêu cầu PO): B1 → B4, B6, B10, C2 (BR-36 → BR-39, US-20 làm sớm), D1 → D3 (dữ liệu demo theo ngày tương đối, `npm run db:clean-test`, `npm run db:reset`). 256 test Vitest, 36 lượt Playwright. |
+| 06/12/2026 | Bắt đầu Sprint 4. Q-96, Q-97, Q-98 quá hạn nên làm theo đề xuất của BA, ghi thành giả định G-8 → G-10. Thu hẹp phạm vi nạp / xuất Excel cho các bảng đã có (câu hỏi, điểm, lương chờ Sprint 5, TD-17). Báo PO thứ tự cắt nếu không kịp. |
+| 07/12/2026 | Sprint 4 code xong đủ 11 story Must (50 SP), không phải cắt story nào: 400 test Vitest, Playwright 42 / 42 (6 lượt mới cho AT-09 → AT-11). Phát hiện lệch múi giờ giữa adapter Prisma và CSDL đặt `Asia/Ho_Chi_Minh` (TD-18): đã sửa truy vấn thống kê, sửa tận gốc chờ PO. Chưa commit. |
