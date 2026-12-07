@@ -16,6 +16,7 @@ import {
   Upload,
   User,
   Users,
+  FileQuestion,
   Wallet,
   X,
 } from "lucide-react";
@@ -38,6 +39,7 @@ const ICONS = {
   receipt: Receipt,
   chart: ChartColumn,
   upload: Upload,
+  question: FileQuestion,
 } as const;
 
 export type ShellNavItem = { href: string; label: string; icon: keyof typeof ICONS; exact?: boolean };

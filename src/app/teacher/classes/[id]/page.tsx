@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/app-shell";
 import { DataTable, DataTableBody, DataTableHead, EmptyRow, Td, Th, Tr } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
+import { buttonVariants } from "@/components/ui/button";
 import { formatDate, formatVnd } from "@/lib/format";
 import { idParam } from "@/lib/params";
 import { requireActor } from "@/server/auth/session";
@@ -38,6 +39,22 @@ export default async function TeacherClassPage({ params }: PageProps<"/teacher/c
             <StatusBadge status={item.status} /> {item.course.name} · {formatDate(item.startDate)} –{" "}
             {formatDate(item.endDate)}
           </span>
+        }
+        actions={
+          <>
+            <Link
+              href={`/teacher/classes/${item.id}/quizzes`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Quiz theo chương
+            </Link>
+            <Link
+              href={`/teacher/classes/${item.id}/exam`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Thi cuối kỳ
+            </Link>
+          </>
         }
       />
 

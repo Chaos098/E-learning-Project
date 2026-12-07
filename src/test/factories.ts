@@ -158,6 +158,40 @@ export class TestData {
     return created;
   }
 
+  /** Đề thi cuối kỳ `DISABLED` của lớp (như khi mở lớp qua service, US-29). */
+  async exam(classId: number, adminId: number) {
+    return db.exam.create({ data: { classId, adminId } });
+  }
+
+  /**
+   * Học viên đã được mở quyền vào lớp: một đơn `PAID` (trả đủ) hoặc `DEPOSITED` (mới cọc) và dòng chi tiết `STUDYING`.
+   * Ghi thẳng CSDL, không qua thanh toán.
+   */
+  async seat(studentId: number, classId: number, status: "PAID" | "DEPOSITED" = "PAID") {
+    const enrollment = await db.enrollment.create({
+      data: {
+        studentId,
+        tuition: 2_000_000,
+        deposit: 500_000,
+        status,
+        paymentPlan: status === "PAID" ? "FULL" : "DEPOSIT",
+        originalTotal: 2_000_000,
+        details: {
+          create: {
+            studentId,
+            classId,
+            tuitionFee: 2_000_000,
+            depositFee: 500_000,
+            finalFee: 2_000_000,
+            status: "STUDYING",
+          },
+        },
+      },
+      include: { details: true },
+    });
+    return enrollment.details[0]!;
+  }
+
   /** Chương trình khuyến mãi ghi thẳng CSDL (mặc định đã công bố, giảm 20%). */
   async promotion(adminId: number, options: TestPromotionOptions) {
     const created = await db.promotion.create({
@@ -272,7 +306,18 @@ export class TestData {
     // Khoản chi và lịch sử nạp (Sprint 4) trỏ tới admin.
     await db.expense.deleteMany({ where: { adminId: { in: this.userIds } } });
     await db.importLog.deleteMany({ where: { adminId: { in: this.userIds } } });
+    // Sprint 5: bài làm, quiz, câu hỏi (con trước cha; câu hỏi sau đề vì `exam_question` trỏ tới câu hỏi).
+    await db.answer.deleteMany({
+      where: { OR: [{ exam: { class: classFilter } }, { studentId: { in: this.userIds } }] },
+    });
+    await db.quizResult.deleteMany({
+      where: { OR: [{ quiz: { class: classFilter } }, { studentId: { in: this.userIds } }] },
+    });
+    await db.quiz.deleteMany({ where: { class: classFilter } });
     await db.exam.deleteMany({ where: { class: classFilter } });
+    await db.question.deleteMany({
+      where: { OR: [{ courseId: { in: this.courseIds } }, { teacherId: { in: this.userIds } }] },
+    });
     await db.class.deleteMany({ where: classFilter });
     await db.course.deleteMany({
       where: { OR: [{ id: { in: this.courseIds } }, { adminId: { in: this.userIds } }] },

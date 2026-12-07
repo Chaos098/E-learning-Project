@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { PageHeader } from "@/components/app-shell";
+import { buttonVariants } from "@/components/ui/button";
 import { idParam } from "@/lib/params";
 import { requireActor } from "@/server/auth/session";
 import { ForbiddenError, NotFoundError } from "@/server/errors";
@@ -31,6 +32,16 @@ export default async function StudentClassPage({ params }: PageProps<"/student/c
       <PageHeader
         title={content.klass.course.name}
         description={`Lớp ${content.klass.name} · GV ${content.klass.teacherName} · Tiến độ ${content.courseProcess}%`}
+        actions={
+          <>
+            <Link href={`/student/classes/${id}/quizzes`} className={buttonVariants({ variant: "outline" })}>
+              Quiz theo chương
+            </Link>
+            <Link href={`/student/classes/${id}/exam`} className={buttonVariants({ variant: "outline" })}>
+              Thi cuối kỳ
+            </Link>
+          </>
+        }
       />
       {content.sections.length === 0 ? (
         <p className="text-neutral-600">Môn học chưa có bài học nào.</p>

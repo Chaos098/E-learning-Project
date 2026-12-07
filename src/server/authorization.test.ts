@@ -20,8 +20,14 @@ import * as learningQueries from "@/server/learning/queries";
 import * as learningService from "@/server/learning/service";
 import * as promotionsQueries from "@/server/promotions/queries";
 import * as promotionsService from "@/server/promotions/service";
+import * as questionsQueries from "@/server/questions/queries";
+import * as questionsService from "@/server/questions/service";
+import * as quizzesQueries from "@/server/quizzes/queries";
+import * as quizzesService from "@/server/quizzes/service";
 import * as reportsQueries from "@/server/reports/queries";
 import { ForbiddenError } from "@/server/errors";
+import * as examsQueries from "@/server/exams/queries";
+import * as examsService from "@/server/exams/service";
 import * as expensesQueries from "@/server/expenses/queries";
 import * as expensesService from "@/server/expenses/service";
 import * as exportsQueries from "@/server/exports/queries";
@@ -47,11 +53,17 @@ const MODULES: Record<string, Record<string, unknown>> = {
   "promotions/queries": promotionsQueries,
   "promotions/service": promotionsService,
   "system/service": systemService,
+  "exams/queries": examsQueries,
+  "exams/service": examsService,
   "expenses/queries": expensesQueries,
   "expenses/service": expensesService,
   "exports/queries": exportsQueries,
   "imports/queries": importsQueries,
   "imports/service": importsService,
+  "questions/queries": questionsQueries,
+  "questions/service": questionsService,
+  "quizzes/queries": quizzesQueries,
+  "quizzes/service": quizzesService,
   "reports/queries": reportsQueries,
   "vouchers/queries": vouchersQueries,
   "vouchers/service": vouchersService,
@@ -116,6 +128,38 @@ const GUARDED: Record<string, UserRole[]> = {
   "imports/queries.importTemplate": ["ADMIN"],
   "imports/service.previewImport": ["ADMIN"],
   "imports/service.applyImport": ["ADMIN"],
+  "questions/service.createQuestion": ["TEACHER"],
+  "questions/service.updateQuestion": ["TEACHER"],
+  "questions/service.setQuestionStatus": ["TEACHER"],
+  "questions/queries.teacherQuestionCourses": ["TEACHER"],
+  "questions/queries.teacherListQuestions": ["TEACHER"],
+  "questions/queries.teacherGetQuestion": ["TEACHER"],
+  "exams/service.scheduleExam": ["ADMIN"],
+  "exams/service.startAttempt": ["STUDENT"],
+  "exams/service.saveAnswer": ["STUDENT"],
+  "exams/service.submitAttempt": ["STUDENT"],
+  "exams/service.gradeEssays": ["TEACHER"],
+  "exams/service.publishResults": ["TEACHER"],
+  "exams/queries.adminExamView": ["ADMIN"],
+  "exams/queries.studentExamView": ["STUDENT"],
+  "exams/queries.studentGetAttempt": ["STUDENT"],
+  "exams/queries.teacherExamView": ["TEACHER"],
+  "exams/queries.teacherGetAnswer": ["TEACHER"],
+  "quizzes/service.createQuiz": ["TEACHER"],
+  "quizzes/service.updateQuiz": ["TEACHER"],
+  "quizzes/service.addQuizQuestion": ["TEACHER"],
+  "quizzes/service.deleteQuizQuestion": ["TEACHER"],
+  "quizzes/service.publishQuiz": ["TEACHER"],
+  "quizzes/service.gradeQuizFile": ["TEACHER"],
+  "quizzes/service.startQuiz": ["STUDENT"],
+  "quizzes/service.saveQuizAnswer": ["STUDENT"],
+  "quizzes/service.submitQuiz": ["STUDENT"],
+  "quizzes/service.submitQuizFile": ["STUDENT"],
+  "quizzes/queries.teacherQuizOverview": ["TEACHER"],
+  "quizzes/queries.teacherGetQuiz": ["TEACHER"],
+  "quizzes/queries.studentQuizList": ["STUDENT"],
+  "quizzes/queries.studentGetQuiz": ["STUDENT"],
+  "quizzes/queries.studentGetQuizAttempt": ["STUDENT"],
   "expenses/queries.adminListExpenses": ["ADMIN"],
   "expenses/service.createExpense": ["ADMIN"],
   "expenses/service.voidExpense": ["ADMIN"],
@@ -153,6 +197,10 @@ const PUBLIC: Record<string, string> = {
   "classes/queries.publicUpcomingClasses": "trang chủ công khai: lớp sắp khai giảng",
   "classes/queries.publicStats": "trang chủ công khai: số liệu tổng",
   "enrollments/queries.simulatedPaymentEnabled": "Q-89: chỉ đọc biến môi trường",
+  "exams/service.finalizeOverdueAttempts": "G-11: hệ thống tự nộp bài quá hạn khi có người mở trang",
+  "quizzes/service.finalizeOverdueQuiz": "G-11: hệ thống tự nộp quiz quá giờ khi có người mở trang",
+  "quizzes/service.downloadQuizAttachment": "NFR-05: tự kiểm tra quyền, trả về trạng thái cho Route Handler",
+  "quizzes/service.downloadQuizSubmission": "NFR-05: tự kiểm tra quyền, trả về trạng thái cho Route Handler",
   "enrollments/service.settleClasses": "US-16, G-5: hệ thống tự chốt sĩ số, không có người thao tác",
   "promotions/queries.runningPromotionsFor": "US-52: giá khuyến mãi hiện công khai",
 };

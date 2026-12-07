@@ -55,6 +55,43 @@ enum ExamStatus {
   @@map("exam_status")
 }
 
+enum QuestionType {
+  SINGLE
+  ESSAY
+
+  @@map("question_type")
+}
+
+enum QuestionStatus {
+  ACTIVE
+  HIDDEN
+
+  @@map("question_status")
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADED
+
+  @@map("attempt_status")
+}
+
+enum QuizType {
+  MCQ
+  FILE
+
+  @@map("quiz_type")
+}
+
+enum QuizStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+
+  @@map("quiz_status")
+}
+
 enum EnrollmentStatus {
   PENDING_PAYMENT
   DEPOSITED
@@ -209,7 +246,10 @@ model Teacher {
   salaryCoefficient Decimal @default(1.00) @map("salary_coefficient") @db.Decimal(4, 2)
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  classes Class[]
+  classes       Class[]
+  // Sprint 5: câu hỏi đã soạn, bài thi đã chấm.
+  questions     Question[]
+  gradedAnswers Answer[]
 
   @@map("teacher")
 }
@@ -222,6 +262,8 @@ model Student {
   details     StudentCourseDetail[]
   studies     Study[]
   vouchers    StudentVoucher[]
+  answers     Answer[]
+  quizResults QuizResult[]
 
   @@map("student")
 }
@@ -242,6 +284,7 @@ model Course {
   classes    Class[]
   promotions PromotionCourse[]
   vouchers   VoucherCourse[]
+  questions  Question[]
 
   @@index([adminId])
   @@index([status])
@@ -258,6 +301,7 @@ model Section {
 
   course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessons Lesson[]
+  quizzes Quiz[]
 
   @@index([courseId, orderNo])
   @@map("section")
@@ -301,6 +345,7 @@ model Class {
   teacher Teacher               @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
   admin   Admin                 @relation(fields: [adminId], references: [userId], onDelete: Restrict)
   exam    Exam?
+  quizzes Quiz[]
   details StudentCourseDetail[]
   studies Study[]
 
@@ -314,20 +359,220 @@ model Class {
 // ---------- 2.5 Đề thi cuối kỳ (S1: thông tin cơ bản; S3 bổ sung cột lịch thi) ----------
 
 model Exam {
-  id          Int        @id @default(autoincrement()) @map("exam_id")
-  classId     Int        @unique @map("class_id")
-  adminId     Int        @map("admin_id")
-  name        String?    @map("exam_name") @db.VarChar(200)
-  description String?
-  maxAttempts Int        @default(1) @map("max_attempts")
-  status      ExamStatus @default(DISABLED)
-  dateCreated DateTime   @default(now()) @map("date_created") @db.Timestamptz(6)
+  id                 Int        @id @default(autoincrement()) @map("exam_id")
+  classId            Int        @unique @map("class_id")
+  adminId            Int        @map("admin_id")
+  name               String?    @map("exam_name") @db.VarChar(200)
+  description        String?
+  maxAttempts        Int        @default(1) @map("max_attempts")
+  status             ExamStatus @default(DISABLED)
+  dateCreated        DateTime   @default(now()) @map("date_created") @db.Timestamptz(6)
+  // Sprint 5: lịch thi và đề (US-30, US-31, US-37).
+  questionCount      Int?       @map("question_count")
+  durationMinutes    Int?       @map("duration_minutes")
+  openAt             DateTime?  @map("open_at") @db.Timestamptz(6)
+  closeAt            DateTime?  @map("close_at") @db.Timestamptz(6)
+  answersPublishedAt DateTime?  @map("answers_published_at") @db.Timestamptz(6)
 
-  class Class @relation(fields: [classId], references: [id], onDelete: Restrict)
-  admin Admin @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+  class     Class          @relation(fields: [classId], references: [id], onDelete: Restrict)
+  admin     Admin          @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+  questions ExamQuestion[]
+  answers   Answer[]
 
   @@index([adminId])
+  @@index([status, openAt])
   @@map("exam")
+}
+
+// ---------- 2.5 Ngân hàng câu hỏi và thi cuối kỳ (S5) ----------
+
+model Question {
+  id          Int            @id @default(autoincrement()) @map("question_id")
+  courseId    Int            @map("course_id")
+  teacherId   Int            @map("teacher_id")
+  type        QuestionType   @map("question_type")
+  description String
+  status      QuestionStatus @default(ACTIVE)
+  dateCreated DateTime       @default(now()) @map("date_question_created") @db.Timestamptz(6)
+
+  course        Course           @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  teacher       Teacher          @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
+  options       QuestionOption[]
+  examQuestions ExamQuestion[]
+  answerDetails AnswerDetail[]
+
+  @@index([courseId, status, type])
+  @@index([teacherId])
+  @@map("questions")
+}
+
+model QuestionOption {
+  id         Int     @id @default(autoincrement()) @map("option_id")
+  questionId Int     @map("question_id")
+  content    String
+  isCorrect  Boolean @default(false) @map("is_correct")
+  orderNo    Int     @map("order_no")
+
+  question Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  chosenIn AnswerDetail[]
+
+  @@index([questionId, orderNo])
+  @@map("question_option")
+}
+
+model ExamQuestion {
+  id         Int @id @default(autoincrement()) @map("exam_question_id")
+  examId     Int @map("exam_id")
+  questionId Int @map("question_id")
+  orderNo    Int @map("order_no")
+
+  exam     Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([examId, questionId])
+  @@index([questionId])
+  @@map("exam_question")
+}
+
+model Answer {
+  id          Int           @id @default(autoincrement()) @map("answer_id")
+  examId      Int           @map("exam_id")
+  studentId   Int           @map("student_id")
+  gradedBy    Int?          @map("graded_by")
+  attemptNo   Int           @map("attempt_no")
+  score       Decimal?      @db.Decimal(5, 2)
+  status      AttemptStatus @default(IN_PROGRESS)
+  startedAt   DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
+  submittedAt DateTime?     @map("submitted_at") @db.Timestamptz(6)
+  gradedAt    DateTime?     @map("graded_at") @db.Timestamptz(6)
+
+  exam    Exam           @relation(fields: [examId], references: [id], onDelete: Restrict)
+  student Student        @relation(fields: [studentId], references: [userId], onDelete: Restrict)
+  grader  Teacher?       @relation(fields: [gradedBy], references: [userId], onDelete: Restrict)
+  details AnswerDetail[]
+
+  @@unique([examId, studentId, attemptNo])
+  @@index([studentId])
+  @@index([examId, status])
+  @@index([gradedBy])
+  @@map("answer")
+}
+
+model AnswerDetail {
+  id             Int      @id @default(autoincrement()) @map("answer_detail_id")
+  answerId       Int      @map("answer_id")
+  questionId     Int      @map("question_id")
+  chosenOptionId Int?     @map("chosen_option_id")
+  answerText     String?  @map("answer_text")
+  isCorrect      Boolean? @map("is_correct")
+  pointEarned    Decimal? @map("point_earned") @db.Decimal(5, 2)
+  teacherComment String?  @map("teacher_comment")
+
+  answer       Answer          @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  question     Question        @relation(fields: [questionId], references: [id], onDelete: Restrict)
+  chosenOption QuestionOption? @relation(fields: [chosenOptionId], references: [id], onDelete: Restrict)
+
+  @@unique([answerId, questionId])
+  @@index([questionId])
+  @@index([chosenOptionId])
+  @@map("answer_detail")
+}
+
+// ---------- 2.6 Quiz theo chương (S5) ----------
+
+model Quiz {
+  id            Int        @id @default(autoincrement()) @map("quiz_id")
+  classId       Int        @map("class_id")
+  sectionId     Int        @map("section_id")
+  title         String     @db.VarChar(200)
+  type          QuizType   @map("quiz_type")
+  description   String?
+  attachmentUrl String?    @map("attachment_url") @db.VarChar(500)
+  timeLimit     Int?       @map("time_limit")
+  dueAt         DateTime?  @map("due_at") @db.Timestamptz(6)
+  maxAttempts   Int        @map("max_attempts")
+  status        QuizStatus @default(DRAFT)
+  dateCreated   DateTime   @default(now()) @map("date_created") @db.Timestamptz(6)
+  publishedAt   DateTime?  @map("published_at") @db.Timestamptz(6)
+
+  class     Class          @relation(fields: [classId], references: [id], onDelete: Restrict)
+  section   Section        @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  questions QuizQuestion[]
+  results   QuizResult[]
+
+  @@unique([classId, sectionId])
+  @@index([sectionId])
+  @@map("quiz")
+}
+
+model QuizQuestion {
+  id      Int     @id @default(autoincrement()) @map("quiz_question_id")
+  quizId  Int     @map("quiz_id")
+  content String
+  orderNo Int     @map("order_no")
+  point   Decimal @db.Decimal(5, 2)
+
+  quiz    Quiz               @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options QuizOption[]
+  details QuizResultDetail[]
+
+  @@index([quizId, orderNo])
+  @@map("quiz_question")
+}
+
+model QuizOption {
+  id             Int     @id @default(autoincrement()) @map("option_id")
+  quizQuestionId Int     @map("quiz_question_id")
+  content        String
+  isCorrect      Boolean @default(false) @map("is_correct")
+  orderNo        Int     @map("order_no")
+
+  question QuizQuestion       @relation(fields: [quizQuestionId], references: [id], onDelete: Cascade)
+  chosenIn QuizResultDetail[]
+
+  @@index([quizQuestionId, orderNo])
+  @@map("quiz_option")
+}
+
+model QuizResult {
+  id             Int           @id @default(autoincrement()) @map("result_id")
+  quizId         Int           @map("quiz_id")
+  studentId      Int           @map("student_id")
+  attemptNo      Int           @map("attempt_no")
+  fileUrl        String?       @map("file_url") @db.VarChar(500)
+  score          Decimal?      @db.Decimal(5, 2)
+  teacherComment String?       @map("teacher_comment")
+  adjustNote     String?       @map("adjust_note")
+  status         AttemptStatus @default(IN_PROGRESS)
+  startedAt      DateTime      @default(now()) @map("started_at") @db.Timestamptz(6)
+  submittedAt    DateTime?     @map("submitted_at") @db.Timestamptz(6)
+  gradedAt       DateTime?     @map("graded_at") @db.Timestamptz(6)
+
+  quiz    Quiz               @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  student Student            @relation(fields: [studentId], references: [userId], onDelete: Restrict)
+  details QuizResultDetail[]
+
+  @@unique([quizId, studentId, attemptNo])
+  @@index([studentId])
+  @@map("quiz_result")
+}
+
+model QuizResultDetail {
+  id             Int      @id @default(autoincrement()) @map("detail_id")
+  resultId       Int      @map("result_id")
+  quizQuestionId Int      @map("quiz_question_id")
+  chosenOptionId Int?     @map("chosen_option_id")
+  isCorrect      Boolean? @map("is_correct")
+  pointEarned    Decimal? @map("point_earned") @db.Decimal(5, 2)
+
+  result       QuizResult   @relation(fields: [resultId], references: [id], onDelete: Cascade)
+  question     QuizQuestion @relation(fields: [quizQuestionId], references: [id], onDelete: Restrict)
+  chosenOption QuizOption?  @relation(fields: [chosenOptionId], references: [id], onDelete: Restrict)
+
+  @@unique([resultId, quizQuestionId])
+  @@index([quizQuestionId])
+  @@index([chosenOptionId])
+  @@map("quiz_result_detail")
 }
 
 // ---------- 2.4 Đăng ký, thanh toán và học tập (S3; cột giảm giá theo ERD v1.2) ----------

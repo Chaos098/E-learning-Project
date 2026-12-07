@@ -49,6 +49,14 @@ const LABELS: Record<string, { label: string; tone: Tone }> = {
   // import_log.status, payment.status
   SUCCEEDED: { label: "Thành công", tone: "green" },
   FAILED: { label: "Thất bại", tone: "red" },
+  // questions.status
+  HIDDEN: { label: "Đã ẩn", tone: "gray" },
+  // answer.status, quiz_result.status
+  IN_PROGRESS: { label: "Đang làm", tone: "blue" },
+  SUBMITTED: { label: "Chờ chấm", tone: "amber" },
+  GRADED: { label: "Đã chấm", tone: "green" },
+  // Trạng thái đề thi tính theo giờ (G-11)
+  UNSCHEDULED: { label: "Chưa có lịch", tone: "gray" },
 };
 
 export function statusLabel(status: string): string {
