@@ -8,24 +8,24 @@
 | Phương pháp | Agile / Scrum; từ 02/12 mỗi sprint **1 ngày** |
 | Hạn nộp | **07/12/2026** (Q-39, PO dời từ 06/12 sang 07/12 ngày 02/12; làm đủ cũ và mới, ưu tiên yêu cầu mới) |
 | Nhóm | 4 thành viên + Claude Code (Planner, Coder, Tester, E2E) |
-| Sprint hiện tại | **Sprint 5** (Sprint 3, Sprint 4 code xong, chờ PO cho commit và nhóm review) |
+| Sprint hiện tại | **Sprint 7** — hoàn thiện và bàn giao (Sprint 5 code xong trừ lương ⛔ Q-95; Sprint 2 – 4 đã merge vào `main` ngày 07/12) |
 | Cập nhật lần cuối | 07/12/2026 |
 
 ---
 
 ## 1. Tiến độ tổng quan
 
-**Tổng tiến độ phát triển: `▓▓▓▓▓░░░░░` 142 / 259 SP user story code xong (55%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
+**Tổng tiến độ phát triển: `▓▓▓▓▓▓▓▓░░` 210 / 259 SP user story code xong (81%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
 
 | Sprint | Thời gian | Mục tiêu | SP kế hoạch | SP xong | Trạng thái |
 |---|---|---|---:|---:|---|
 | S0 | 16/10 – 14/11 | Khởi động, chốt yêu cầu & môi trường | — | — | ✅ Xong |
 | S1 | 23/11 – 25/11 | Tài khoản, môn học & lớp học | 43 | 43 | ✅ Merge vào `main` qua PR #1 ngày 30/11 |
 | — | 26/11 – 02/12 | Không có sprint: PO đưa yêu cầu mới R-1 → R-5, BA hỏi Q-39 → Q-90, PO trả lời | — | — | ✅ |
-| S2 | 02/12 | Kiến trúc 3 lớp (NFR-13), tái cấu trúc mã Sprint 1 | 13 (kỹ thuật) | 13 👀 | 👀 Code xong 02/12, chưa commit, chờ PO cho commit và nhóm review |
+| S2 | 02/12 | Kiến trúc 3 lớp (NFR-13), tái cấu trúc mã Sprint 1 | 13 (kỹ thuật) | 13 | ✅ Merge vào `main` qua PR #2 ngày 07/12 |
 | S3 | 05 – 06/12 (kế hoạch cũ 03/12) | Đăng ký, thanh toán, học tập + khuyến mãi theo môn; giao diện theo bản demo | 47 | 47 👀 | 👀 Code xong 06/12, chưa commit (US-18 mới có thanh toán giả lập, chưa có Stripe — TD-02) |
-| S4 | 06 – 07/12 (kế hoạch cũ 04/12) | Voucher, thống kê, nhập xuất Excel / PDF (chỉ Must) | 50 | 50 👀 | 👀 Code xong 07/12, chưa commit; không phải cắt story nào |
-| S5 | 06 – 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 0 | ⬜ (lương ⛔ chờ PO duyệt bảng lịch học, chấm công — Q-95) |
+| S4 | 06 – 07/12 (kế hoạch cũ 04/12) | Voucher, thống kê, nhập xuất Excel / PDF (chỉ Must) | 50 | 50 | ✅ Merge vào `main` qua PR #2 ngày 07/12; không phải cắt story nào |
+| S5 | 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 68 👀 | 👀 Code xong 68 SP, chưa commit; lương (13 SP) ⛔ chờ PO duyệt bảng lịch học, chấm công — Q-95 |
 | S6 | Nếu còn thời gian | Các story Should & Could cũ | 38 | 0 | ⬜ Chỉ làm khi xong Must (quyết định 05/12) |
 | S7 | 07/12 | Hoàn thiện & bàn giao, nộp đồ án | — | — | ⬜ |
 | | | **Tổng** | **259** + 13 | **92** + 13 | |
@@ -181,25 +181,25 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 | US-23 | E5 Học tập | "Môn học của tôi" | Must | 3 | S3 | 👀 |
 | US-24 | E5 Học tập | Học bài, đánh dấu hoàn thành, tiến độ | Must | 5 | S3 | 👀 |
 | US-25 | E5 Học tập | Giảng viên xem tiến độ học viên | Should | 3 | S6 | ⬜ |
-| US-26 | E6 Câu hỏi | Giảng viên soạn câu hỏi (trắc nghiệm, tự luận) cho môn | Must | 5 | S5 | ⬜ |
-| US-27 | E6 Câu hỏi | Phương án và đáp án đúng | Must | 5 | S5 | ⬜ |
+| US-26 | E6 Câu hỏi | Giảng viên soạn câu hỏi (trắc nghiệm, tự luận) cho môn | Must | 5 | S5 | 👀 |
+| US-27 | E6 Câu hỏi | Phương án và đáp án đúng | Must | 5 | S5 | 👀 |
 | US-28 | E6 Câu hỏi | ~~Nhập câu hỏi từ Excel/CSV~~ — gộp vào US-63 | Could | — | — | ➖ Gộp |
 | US-29 | E7 Đề thi | Tự tạo đề cuối kỳ khi mở lớp | Must | 2 | S1 | ✅ |
-| US-30 | E7 Đề thi | Admin lên lịch thi | Must | 3 | S5 | ⬜ |
-| US-31 | E7 Đề thi | Admin random câu hỏi tạo đề | Must | 5 | S5 | ⬜ |
+| US-30 | E7 Đề thi | Admin lên lịch thi | Must | 3 | S5 | 👀 |
+| US-31 | E7 Đề thi | Admin random câu hỏi tạo đề | Must | 5 | S5 | 👀 |
 | US-32 | E7 Đề thi | Xem trước đề thi | Should | 2 | S6 | ⬜ |
-| US-33 | E8 Làm bài | Học viên xem đề thi của lớp | Must | 2 | S5 | ⬜ |
-| US-34 | E8 Làm bài | Làm bài và nộp bài | Must | 8 | S5 | ⬜ |
-| US-35 | E8 Làm bài | Tự chấm câu trắc nghiệm 1 đáp án | Must | 5 | S5 | ⬜ |
-| US-36 | E8 Làm bài | Giảng viên chấm tự luận | Must | 5 | S5 | ⬜ |
-| US-37 | E8 Làm bài | Công bố đáp án và điểm | Must | 3 | S5 | ⬜ |
-| US-38 | E8 Làm bài | Ghi điểm cuối kỳ | Must | 3 | S5 | ⬜ |
+| US-33 | E8 Làm bài | Học viên xem đề thi của lớp | Must | 2 | S5 | 👀 |
+| US-34 | E8 Làm bài | Làm bài và nộp bài | Must | 8 | S5 | 👀 |
+| US-35 | E8 Làm bài | Tự chấm câu trắc nghiệm 1 đáp án | Must | 5 | S5 | 👀 |
+| US-36 | E8 Làm bài | Giảng viên chấm tự luận | Must | 5 | S5 | 👀 |
+| US-37 | E8 Làm bài | Công bố đáp án và điểm | Must | 3 | S5 | 👀 |
+| US-38 | E8 Làm bài | Ghi điểm cuối kỳ | Must | 3 | S5 | 👀 |
 | US-39 | E8 Làm bài | Bảng điểm của lớp | Should | 3 | S6 | ⬜ |
 | US-40 | E8 Làm bài | ~~Xuất bảng điểm Excel~~ — gộp vào US-62 | Could | — | — | ➖ Gộp |
-| US-41 | E9 Quiz | Giảng viên tạo quiz cho từng chương (trắc nghiệm hoặc nộp file) | Must | 8 | S5 | ⬜ |
-| US-42 | E9 Quiz | Học viên làm quiz (trắc nghiệm 2 lần / nộp file 1 lần) | Must | 8 | S5 | ⬜ |
-| US-43 | E9 Quiz | Chấm quiz | Must | 5 | S5 | ⬜ |
-| US-44 | E9 Quiz | Xem điểm quiz, điểm quá trình | Must | 3 | S5 | ⬜ |
+| US-41 | E9 Quiz | Giảng viên tạo quiz cho từng chương (trắc nghiệm hoặc nộp file) | Must | 8 | S5 | 👀 |
+| US-42 | E9 Quiz | Học viên làm quiz (trắc nghiệm 2 lần / nộp file 1 lần) | Must | 8 | S5 | 👀 |
+| US-43 | E9 Quiz | Chấm quiz | Must | 5 | S5 | 👀 |
+| US-44 | E9 Quiz | Xem điểm quiz, điểm quá trình | Must | 3 | S5 | 👀 |
 | US-45 | E10 Lương | Admin tính lương tháng — **công thức mới theo giờ dạy và chấm công** (Q-50), cần lịch học và chấm công | Must | 13 | S5 | ⛔ Q-95 |
 | US-46 | E10 Lương | Duyệt và đánh dấu đã trả lương | Should | 2 | S6 | ⬜ |
 | US-47 | E10 Lương | Giảng viên xem bảng lương | Should | 2 | S6 | ⬜ |
@@ -330,20 +330,28 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 
 **Rủi ro lịch (báo PO 06/12):** còn 50 SP (S4) + 81 SP (S5) mà hạn nộp 07/12. Nếu không kịp, đề xuất cắt theo thứ tự: (1) PDF bảng danh sách chỉ dùng trang in trình duyệt (đã chọn sẵn); (2) nạp Excel chỉ còn khoản chi và lớp (đủ AT-11); (3) biểu đồ cơ cấu doanh thu cột chồng 100% của US-61; (4) ở Sprint 5: US-45 lương theo giờ (vẫn chờ PO duyệt bảng lịch học / chấm công của Q-95).
 
-### Sprint 5 — Câu hỏi, đề thi, làm bài, quiz & lương (05/12) · 81 SP
+### Sprint 5 — Câu hỏi, đề thi, làm bài, quiz (07/12) · 68 SP (+ lương 13 SP ⛔)
 
-**Mục tiêu:** hoàn thành các story Must cũ còn lại: thi cuối kỳ, quiz theo chương, lương theo giờ dạy.
+**Mục tiêu:** hoàn thành các story Must cũ còn lại: thi cuối kỳ, quiz theo chương. Lương theo giờ dạy chờ PO.
 **User story:** US-26, US-27, US-30, US-31, US-33 → US-38 (44 SP) · US-41 → US-44 (24 SP) · US-45 (13 SP, ⛔ Q-95)
+**Definition of Ready (07/12):** các bảng `questions`, `question_option`, `exam_question`, `answer`, `answer_detail`, `quiz`, `quiz_question`, `quiz_option`, `quiz_result`, `quiz_result_detail` và cột lịch thi của `exam` đã có trong ERD v1.2 (PO duyệt 05/12) và từ điển dữ liệu mục 2.5, 2.6, nên không đổi sơ đồ. **US-45 chưa sẵn sàng:** Q-95 (bảng lịch học, chấm công, lương theo giờ chung hay riêng) chưa có câu trả lời và PO chưa duyệt bảng mới → không làm trong sprint này.
 
-- [ ] T-5.1 Schema: `QUESTIONS`, `QUESTION_OPTION`, `EXAM_QUESTION`, `ANSWER`, `ANSWER_DETAIL`; cột lịch thi cho `EXAM`
-- [ ] T-5.2 Giảng viên soạn câu hỏi; Admin lên lịch thi, random đề (US-26, US-27, US-30, US-31)
-- [ ] T-5.3 Học viên xem đề, làm bài, nộp bài, tự nộp khi hết giờ, chỉ đơn đã trả đủ (US-33, US-34)
-- [ ] T-5.4 Tự chấm trắc nghiệm, giảng viên chấm tự luận, công bố, ghi điểm cuối kỳ (US-35 → US-38)
-- [ ] T-5.5 Schema quiz; giảng viên soạn quiz, học viên làm quiz, chấm quiz, điểm quá trình (US-41 → US-44)
+**Giả định áp dụng trong sprint (theo yêu cầu và từ điển dữ liệu, không cần hỏi thêm):**
+
+- **G-11:** hệ thống không có tiến trình chạy nền: trạng thái đề thi (Chưa mở / Đang mở / Đã đóng) tính theo giờ server lúc đọc; bài thi quá giờ (`started_at` + thời lượng, hoặc `close_at`) được tự nộp khi học viên hoặc giảng viên mở trang, kèm đồng hồ đếm ngược tự nộp ở trình duyệt.
+- **G-12:** điểm đề thi thang 10, mỗi câu 10 / số câu (BR-14), làm tròn 2 chữ số. Điểm quá trình = trung bình điểm quiz các chương **đã có điểm** của lớp, quy về thang 10 theo tổng điểm câu của quiz trắc nghiệm; quiz nộp file chấm thang 10.
+
+**Thứ tự làm:** T-5.1 → T-5.4 (thi cuối kỳ, AT-06) → T-5.5 (quiz, AT-07) → T-5.7.
+
+- [x] T-5.1 Schema: `QUESTIONS`, `QUESTION_OPTION`, `EXAM_QUESTION`, `ANSWER`, `ANSWER_DETAIL`; cột lịch thi cho `EXAM`; `QUIZ`, `QUIZ_QUESTION`, `QUIZ_OPTION`, `QUIZ_RESULT`, `QUIZ_RESULT_DETAIL`
+- [x] T-5.2 Giảng viên soạn câu hỏi (ẩn được, khoá khi đã có bài làm); Admin lên lịch thi, random đề (US-26, US-27, US-30, US-31)
+- [x] T-5.3 Học viên xem đề, làm bài, lưu từng câu, nộp bài, tự nộp khi hết giờ, chỉ đơn đã trả đủ (US-33, US-34)
+- [x] T-5.4 Tự chấm trắc nghiệm, giảng viên chấm tự luận, công bố, ghi điểm cuối kỳ (US-35 → US-38)
+- [x] T-5.5 Giảng viên soạn quiz (trắc nghiệm / nộp file), publish, khoá khi có bài làm; học viên làm quiz, chấm quiz, điểm quá trình (US-41 → US-44)
 - [ ] T-5.6 ⛔ Q-95 — Lịch học, buổi học, chấm công giảng viên, `SALARY_CONFIG`, `SALARY`; tính lương tháng (US-45)
-- [ ] T-5.7 Tester: random đề, chấm điểm, hết giờ, ẩn đáp án, số lần làm quiz, khoá quiz, công thức lương · E2E: AT-06, AT-07, AT-08
+- [x] T-5.7 Tester: random đề, chấm điểm, hết giờ, ẩn đáp án, số lần làm quiz, khoá quiz · E2E: AT-06, AT-07 (AT-08 chờ US-45)
 
-**Demo cuối sprint:** chạy AT-06 → AT-08.
+**Demo cuối sprint:** chạy AT-06, AT-07 (kịch bản Playwright `e2e/sprint5.spec.ts`, dữ liệu lớp đã khai giảng dựng bằng `scripts/e2e-fixture.ts`).
 
 ### Sprint 6 — Các story Should & Could (06/12) · 43 SP
 
@@ -439,3 +447,4 @@ docs/
 | 06/12/2026 | Nhóm 1 sửa dữ liệu chưa chặt (theo yêu cầu PO): B1 → B4, B6, B10, C2 (BR-36 → BR-39, US-20 làm sớm), D1 → D3 (dữ liệu demo theo ngày tương đối, `npm run db:clean-test`, `npm run db:reset`). 256 test Vitest, 36 lượt Playwright. |
 | 06/12/2026 | Bắt đầu Sprint 4. Q-96, Q-97, Q-98 quá hạn nên làm theo đề xuất của BA, ghi thành giả định G-8 → G-10. Thu hẹp phạm vi nạp / xuất Excel cho các bảng đã có (câu hỏi, điểm, lương chờ Sprint 5, TD-17). Báo PO thứ tự cắt nếu không kịp. |
 | 07/12/2026 | Sprint 4 code xong đủ 11 story Must (50 SP), không phải cắt story nào: 400 test Vitest, Playwright 42 / 42 (6 lượt mới cho AT-09 → AT-11). Phát hiện lệch múi giờ giữa adapter Prisma và CSDL đặt `Asia/Ho_Chi_Minh` (TD-18): đã sửa truy vấn thống kê, sửa tận gốc chờ PO. Chưa commit. |
+| 07/12/2026 | PO cho commit, push và merge PR #2 (Sprint 2 – 4) vào `main` sau khi CI pass. Sprint 5 làm trên nhánh `feature/sprint-5-exam-quiz`: 10 bảng mới theo ERD v1.2, ngân hàng câu hỏi, thi cuối kỳ, quiz theo chương (68 SP). US-45 lương chưa làm vì Q-95 chưa có câu trả lời. Giả định G-11, G-12. |
