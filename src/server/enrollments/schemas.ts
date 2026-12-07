@@ -6,6 +6,11 @@ import { idList } from "@/lib/validation";
 export const createEnrollmentSchema = z.object({
   classIds: idList("Giỏ đăng ký đang trống."),
   paymentPlan: z.enum(["FULL", "DEPOSIT"], { error: "Hãy chọn trả đủ hoặc đặt cọc." }),
+  /** Voucher trong ví muốn dùng cho đơn (US-56); bỏ trống nếu không dùng. */
+  studentVoucherId: z
+    .union([z.literal(""), z.coerce.number({ error: "Voucher không hợp lệ." }).int().positive()])
+    .optional()
+    .transform((value) => (value === "" || value === undefined ? null : value)),
 });
 
 export type CreateEnrollmentInput = z.input<typeof createEnrollmentSchema>;

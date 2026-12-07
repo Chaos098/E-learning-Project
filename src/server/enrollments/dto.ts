@@ -4,11 +4,13 @@ import type {
   ClassStatus,
   CourseDetailStatus,
   CourseStatus,
+  DiscountSource,
   EnrollmentStatus,
   PaymentMethod,
   PaymentPlan,
   PaymentStatus,
   PaymentType,
+  VoucherScope,
 } from "@/server/shared/enums";
 import type { PriceLine } from "@/server/shared/pricing";
 
@@ -39,10 +41,27 @@ export type CartLine = {
 
 export type CartTotals = { originalTotal: number; discountTotal: number; tuition: number; deposit: number };
 
+/** Voucher trong ví dùng được cho giỏ (US-56). */
+export type CartVoucherOption = { studentVoucherId: number; code: string; name: string; summary: string };
+
+/** Giá của giỏ khi dùng voucher đã chọn — để so sánh với giá dùng khuyến mãi (G-8). */
+export type CartVoucherQuote = {
+  studentVoucherId: number;
+  code: string;
+  name: string;
+  /** Lý do voucher không áp dụng được cho giỏ này; `null` nếu được. */
+  problem: string | null;
+  totals: CartTotals;
+  /** Giá từng lớp khi dùng voucher, theo mã lớp. */
+  prices: Record<number, PriceLine>;
+};
+
 export type CartPreview = {
   lines: CartLine[];
   full: CartTotals;
   deposit: CartTotals;
+  vouchers: CartVoucherOption[];
+  voucher: CartVoucherQuote | null;
   /** BR-22: còn đơn mới đặt cọc thì không tạo đơn mới. */
   blockedByDebt: boolean;
   canCheckout: boolean;
@@ -54,6 +73,7 @@ export type OrderLine = {
   tuitionFee: number;
   depositFee: number;
   discountAmount: number;
+  discountSource: DiscountSource;
   finalFee: number;
   promotionName: string | null;
   klass: {
@@ -85,6 +105,8 @@ export type Order = {
   originalTotal: number;
   discountTotal: number;
   dateEnroll: Date;
+  /** Voucher đã dùng cho đơn (US-56); mỗi đơn tối đa một voucher. */
+  voucher: { code: string; name: string; scope: VoucherScope } | null;
   lines: OrderLine[];
   payments: PaymentRecord[];
 };

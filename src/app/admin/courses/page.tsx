@@ -5,8 +5,9 @@ import { PageHeader } from "@/components/app-shell";
 import { DataTable, DataTableBody, DataTableHead, EmptyRow, Td, Th, Tr } from "@/components/data-table";
 import { Pagination } from "@/components/pagination";
 import { StatusBadge } from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PrintButton } from "@/components/print-button";
 import { formatDate } from "@/lib/format";
 import { enumParam, firstParam, pageParam } from "@/lib/params";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,21 @@ export default async function AdminCoursesPage({ searchParams }: PageProps<"/adm
 
   return (
     <>
-      <PageHeader title="Môn học" description={`${total} môn học`} />
+      <PageHeader
+        title="Môn học"
+        description={`${total} môn học`}
+        actions={
+          <>
+            <a
+              href={`/admin/exports/courses?${new URLSearchParams({ status: status ?? "", q })}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Xuất Excel
+            </a>
+            <PrintButton />
+          </>
+        }
+      />
 
       <details className="mb-6 rounded-lg border border-neutral-200 p-4">
         <summary className="cursor-pointer font-medium">+ Tạo môn học</summary>

@@ -11,12 +11,17 @@ const NAV: Record<UserRole, ShellNavItem[]> = {
     { href: "/admin/courses", label: "Môn học", icon: "book" },
     { href: "/admin/classes", label: "Lớp học", icon: "layers" },
     { href: "/admin/promotions", label: "Khuyến mãi", icon: "tag" },
+    { href: "/admin/vouchers", label: "Voucher", icon: "ticket" },
+    { href: "/admin/expenses", label: "Khoản chi", icon: "receipt" },
+    { href: "/admin/reports", label: "Thống kê", icon: "chart" },
+    { href: "/admin/imports", label: "Nạp dữ liệu", icon: "upload" },
   ],
   TEACHER: [{ href: "/teacher", label: "Lớp của tôi", icon: "book" }],
   STUDENT: [
     { href: "/student", label: "Môn học của tôi", icon: "home", exact: true },
     { href: "/student/cart", label: "Giỏ đăng ký", icon: "cart" },
     { href: "/student/orders", label: "Đơn đăng ký", icon: "wallet" },
+    { href: "/student/vouchers", label: "Ví voucher", icon: "ticket" },
     { href: "/courses", label: "Danh mục môn học", icon: "book" },
   ],
 };

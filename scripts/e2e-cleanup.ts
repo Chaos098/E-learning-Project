@@ -47,6 +47,13 @@ async function main() {
     await db.studentCourseDetail.findMany({ where: detailFilter, select: { enrollmentId: true } })
   ).map((row) => row.enrollmentId);
   const enrollmentFilter = { OR: [{ student: e2eStudent }, { id: { in: enrollmentIds } }] };
+  // Sprint 4: voucher mã "E2E…" và voucher trong ví học viên E2E (trỏ tới đơn nên xoá trước đơn).
+  const voucherFilter = { OR: [{ code: { startsWith: "E2E" } }, { admin: testAdmin }] };
+  await db.studentVoucher.deleteMany({
+    where: {
+      OR: [{ voucher: voucherFilter }, { student: e2eStudent }, { usedEnrollment: enrollmentFilter }],
+    },
+  });
   await db.lessonProgress.deleteMany({ where: { detail: detailFilter } });
   await db.studentCourseDetail.deleteMany({
     where: { OR: [detailFilter, { enrollment: enrollmentFilter }] },
@@ -59,6 +66,13 @@ async function main() {
     where: { OR: [{ course: courseFilter }, { promotion: promotionFilter }] },
   });
   await db.promotion.deleteMany({ where: promotionFilter });
+  await db.voucherCourse.deleteMany({
+    where: { OR: [{ voucher: voucherFilter }, { course: courseFilter }] },
+  });
+  await db.voucher.deleteMany({ where: voucherFilter });
+  // Khoản chi ghi chú "E2E…" và lịch sử nạp của file "e2e-…".
+  await db.expense.deleteMany({ where: { note: { startsWith: "E2E" } } });
+  await db.importLog.deleteMany({ where: { fileName: { startsWith: "e2e-" } } });
 
   await db.exam.deleteMany({ where: { class: classFilter } });
   await db.class.deleteMany({ where: classFilter });

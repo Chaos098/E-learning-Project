@@ -161,8 +161,8 @@ export async function listUpcomingPublicClasses(limit: number) {
 }
 
 /** Tên các lớp chưa kết thúc, chưa huỷ của một giảng viên (B6: không khoá giảng viên đang dạy). */
-export async function listOpenClassNamesOfTeacher(teacherId: number): Promise<string[]> {
-  const rows = await conn().class.findMany({
+export async function listOpenClassNamesOfTeacher(teacherId: number, ctx?: DbContext): Promise<string[]> {
+  const rows = await conn(ctx).class.findMany({
     where: { teacherId, status: { in: ["UPCOMING", "ONGOING"] } },
     orderBy: { startDate: "asc" },
     select: { name: true },

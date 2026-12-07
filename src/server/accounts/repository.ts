@@ -1,6 +1,7 @@
 // Lớp truy cập dữ liệu của phân hệ tài khoản: bảng `user`, `admin`, `teacher`, `student`.
 import { Prisma } from "@/generated/prisma/client";
 import type {
+  AccountRecord,
   CreatedUser,
   NewUser,
   UserCredentials,
@@ -8,7 +9,7 @@ import type {
   UserListFilter,
   UserListItem,
 } from "@/server/accounts/dto";
-import { conn } from "@/server/data/client";
+import { conn, type DbContext } from "@/server/data/client";
 import { translateErrors } from "@/server/data/errors";
 import type { PageRequest } from "@/server/shared/paging";
 import type { UserRole, UserStatus } from "@/server/shared/enums";
@@ -30,15 +31,17 @@ export async function findIdentityById(id: number): Promise<UserIdentity | null>
 }
 
 /** Email đã có chưa, không phân biệt hoa / thường (BR-39). */
-export async function emailExists(email: string): Promise<boolean> {
-  return (await conn().user.count({ where: { email: { equals: email.trim(), mode: "insensitive" } } })) > 0;
+export async function emailExists(email: string, ctx?: DbContext): Promise<boolean> {
+  return (
+    (await conn(ctx).user.count({ where: { email: { equals: email.trim(), mode: "insensitive" } } })) > 0
+  );
 }
 
 /**
  * Tạo một dòng `user` và đúng một dòng ở bảng con theo vai trò, trong cùng một lệnh ghi (BR-02).
  * Email trùng thì ném DuplicateKeyError.
  */
-export async function createUser(user: NewUser): Promise<CreatedUser> {
+export async function createUser(user: NewUser, ctx?: DbContext): Promise<CreatedUser> {
   const child =
     user.role === "ADMIN"
       ? { admin: { create: {} } }
@@ -46,7 +49,7 @@ export async function createUser(user: NewUser): Promise<CreatedUser> {
         ? { teacher: { create: { salaryCoefficient: new Prisma.Decimal(user.salaryCoefficient ?? 1) } } }
         : { student: { create: {} } };
   return translateErrors(() =>
-    conn().user.create({
+    conn(ctx).user.create({
       data: {
         email: user.email.trim().toLowerCase(),
         name: user.name,
@@ -59,26 +62,59 @@ export async function createUser(user: NewUser): Promise<CreatedUser> {
   );
 }
 
-export async function teacherExists(userId: number): Promise<boolean> {
-  return (await conn().teacher.count({ where: { userId } })) > 0;
+export async function teacherExists(userId: number, ctx?: DbContext): Promise<boolean> {
+  return (await conn(ctx).teacher.count({ where: { userId } })) > 0;
 }
 
-export async function updateSalaryCoefficient(userId: number, coefficient: number): Promise<void> {
-  await conn().teacher.update({
+export async function updateSalaryCoefficient(
+  userId: number,
+  coefficient: number,
+  ctx?: DbContext,
+): Promise<void> {
+  await conn(ctx).teacher.update({
     where: { userId },
     data: { salaryCoefficient: new Prisma.Decimal(coefficient) },
   });
 }
 
-export async function userExists(id: number): Promise<boolean> {
-  return (await conn().user.count({ where: { id } })) > 0;
+export async function userExists(id: number, ctx?: DbContext): Promise<boolean> {
+  return (await conn(ctx).user.count({ where: { id } })) > 0;
+}
+
+/** Tài khoản theo id kèm hệ số lương (giảng viên) — để so giá trị trước / sau khi nạp Excel. */
+export async function findAccount(id: number, ctx?: DbContext): Promise<AccountRecord | null> {
+  const row = await conn(ctx).user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      status: true,
+      teacher: { select: { salaryCoefficient: true } },
+    },
+  });
+  if (!row) return null;
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    status: row.status,
+    salaryCoefficient: row.teacher ? Number(row.teacher.salaryCoefficient) : null,
+  };
+}
+
+export async function updateUserName(id: number, name: string, ctx?: DbContext): Promise<void> {
+  await conn(ctx).user.update({ where: { id }, data: { name } });
 }
 
 export async function updateUserStatus(
   id: number,
   status: UserStatus,
+  ctx?: DbContext,
 ): Promise<{ id: number; status: UserStatus }> {
-  return conn().user.update({ where: { id }, data: { status }, select: { id: true, status: true } });
+  return conn(ctx).user.update({ where: { id }, data: { status }, select: { id: true, status: true } });
 }
 
 function userWhere(filter: UserListFilter): Prisma.UserWhereInput {

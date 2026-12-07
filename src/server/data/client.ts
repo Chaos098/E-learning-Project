@@ -21,3 +21,19 @@ export function conn(ctx?: DbContext): DbContext {
 export function runInTransaction<T>(work: (ctx: DbContext) => Promise<T>): Promise<T> {
   return db.$transaction(work);
 }
+
+/**
+ * Chạy `work` trong transaction `ctx` nếu nơi gọi đã mở sẵn (ví dụ nạp Excel cả file trong một transaction, US-63),
+ * không thì mở transaction mới.
+ */
+export function withTransaction<T>(
+  ctx: DbContext | undefined,
+  work: (ctx: DbContext) => Promise<T>,
+): Promise<T> {
+  return ctx ? work(ctx) : runInTransaction(work);
+}
+
+/** Transaction cho thao tác dài (nạp tới 5.000 dòng Excel): nới thời gian chờ mặc định 5 giây. */
+export function runLongTransaction<T>(work: (ctx: DbContext) => Promise<T>): Promise<T> {
+  return db.$transaction(work, { maxWait: 10_000, timeout: 120_000 });
+}

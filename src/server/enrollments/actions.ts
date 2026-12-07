@@ -54,15 +54,18 @@ export async function removeFromCartAction(classId: number): Promise<void> {
 /** US-17: tạo đơn từ giỏ với cách trả đã chọn, xoá giỏ rồi chuyển tới trang thanh toán đơn. */
 export async function createEnrollmentAction(_state: ActionState, formData: FormData): Promise<ActionState> {
   const actor = await requireActor("STUDENT");
-  const plan = String(formData.get("paymentPlan") ?? "");
+  // "FULL_VOUCHER": trả đủ và dùng voucher đã chọn ở giỏ (US-56); "FULL": trả đủ, dùng khuyến mãi (nếu có).
+  const choice = String(formData.get("paymentPlan") ?? "");
+  const useVoucher = choice === "FULL_VOUCHER";
   let enrollmentId: number;
   try {
     enrollmentId = await createEnrollment(actor, {
       classIds: (await readCart()).map(String),
-      paymentPlan: plan as "FULL" | "DEPOSIT",
+      paymentPlan: (useVoucher ? "FULL" : choice) as "FULL" | "DEPOSIT",
+      studentVoucherId: useVoucher ? String(formData.get("studentVoucherId") ?? "") : undefined,
     });
   } catch (error) {
-    return toActionState(error, { paymentPlan: plan });
+    return toActionState(error, { paymentPlan: choice });
   }
   await writeCart([]);
   revalidatePath("/student", "layout");

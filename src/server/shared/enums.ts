@@ -43,3 +43,21 @@ export type DiscountType = (typeof DISCOUNT_TYPES)[number];
 
 export const PROMOTION_STATUSES = ["DRAFT", "PUBLISHED", "CANCELLED"] as const;
 export type PromotionStatus = (typeof PROMOTION_STATUSES)[number];
+
+export const VOUCHER_SCOPES = ["COURSE", "ORDER"] as const;
+export type VoucherScope = (typeof VOUCHER_SCOPES)[number];
+
+export const VOUCHER_SOURCES = ["MANUAL", "REFERRAL"] as const;
+export type VoucherSource = (typeof VOUCHER_SOURCES)[number];
+
+export const VOUCHER_STATUSES = ["ACTIVE", "CANCELLED"] as const;
+export type VoucherStatus = (typeof VOUCHER_STATUSES)[number];
+
+export const STUDENT_VOUCHER_STATUSES = ["AVAILABLE", "USED"] as const;
+export type StudentVoucherStatus = (typeof STUDENT_VOUCHER_STATUSES)[number];
+
+export const EXPENSE_STATUSES = ["ACTIVE", "VOID"] as const;
+export type ExpenseStatus = (typeof EXPENSE_STATUSES)[number];
+
+export const IMPORT_STATUSES = ["SUCCEEDED", "FAILED"] as const;
+export type ImportStatus = (typeof IMPORT_STATUSES)[number];

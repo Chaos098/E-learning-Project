@@ -35,12 +35,29 @@ export type TestPromotionOptions = {
   endAt: Date;
 };
 
+export type TestVoucherOptions = {
+  /** Mặc định voucher hoá đơn; voucher môn phải có `courseIds`. */
+  scope?: "COURSE" | "ORDER";
+  courseIds?: number[];
+  code?: string;
+  name?: string;
+  discountType?: "PERCENT" | "AMOUNT";
+  discountValue?: number;
+  maxDiscount?: number | null;
+  minOrderValue?: number | null;
+  /** Mặc định từ 1 ngày trước tới 30 ngày sau (giờ thật). */
+  validFrom?: Date;
+  validTo?: Date;
+  status?: "ACTIVE" | "CANCELLED";
+};
+
 export class TestData {
   readonly tag = randomUUID().slice(0, 8);
   private userIds: number[] = [];
   private courseIds: number[] = [];
   private classIds: number[] = [];
   private promotionIds: number[] = [];
+  private voucherIds: number[] = [];
   private hashed?: string;
 
   email(prefix: string) {
@@ -61,6 +78,10 @@ export class TestData {
 
   trackPromotion(id: number) {
     this.promotionIds.push(id);
+  }
+
+  trackVoucher(id: number) {
+    this.voucherIds.push(id);
   }
 
   async user(
@@ -156,6 +177,44 @@ export class TestData {
     return created;
   }
 
+  /**
+   * Mẫu voucher ghi thẳng CSDL (bỏ qua kiểm tra của service, để dựng được voucher đã hết hạn hoặc đã huỷ).
+   * Mặc định: voucher hoá đơn giảm 300.000 ₫, còn hạn 30 ngày.
+   */
+  async voucher(adminId: number, options: TestVoucherOptions = {}) {
+    const now = new Date();
+    const created = await db.voucher.create({
+      data: {
+        adminId,
+        code: options.code ?? `T-${this.tag.toUpperCase()}-${this.voucherIds.length + 1}`,
+        name: options.name ?? `Voucher ${this.tag} ${this.voucherIds.length + 1}`,
+        scope: options.scope ?? "ORDER",
+        discountType: options.discountType ?? "AMOUNT",
+        discountValue: options.discountValue ?? 300_000,
+        maxDiscount: options.maxDiscount ?? null,
+        minOrderValue: options.minOrderValue ?? null,
+        validFrom: options.validFrom ?? hoursFrom(now, -24),
+        validTo: options.validTo ?? hoursFrom(now, 30 * 24),
+        status: options.status ?? "ACTIVE",
+        courses: { create: (options.courseIds ?? []).map((courseId) => ({ courseId })) },
+      },
+    });
+    this.trackVoucher(created.id);
+    return created;
+  }
+
+  /** Tặng một mẫu voucher có sẵn vào ví học viên (ghi thẳng CSDL). Trả về dòng `student_voucher`. */
+  async giveVoucher(voucherId: number, studentId: number, grantedBy: number | null = null) {
+    return db.studentVoucher.create({ data: { voucherId, studentId, grantedBy } });
+  }
+
+  /** Tạo mẫu voucher rồi tặng cho học viên; trả về `studentVoucherId` để dùng khi tạo đơn. */
+  async walletVoucher(adminId: number, studentId: number, options: TestVoucherOptions = {}) {
+    const voucher = await this.voucher(adminId, options);
+    const owned = await this.giveVoucher(voucher.id, studentId, adminId);
+    return { voucher, studentVoucherId: owned.id };
+  }
+
   async cleanup() {
     const classFilter: Prisma.ClassWhereInput = {
       OR: [
@@ -174,10 +233,24 @@ export class TestData {
     const promotionFilter: Prisma.PromotionWhereInput = {
       OR: [{ id: { in: this.promotionIds } }, { adminId: { in: this.userIds } }],
     };
+    const voucherFilter: Prisma.VoucherWhereInput = {
+      OR: [{ id: { in: this.voucherIds } }, { adminId: { in: this.userIds } }],
+    };
     // Thứ tự theo khoá ngoại: con trước, cha sau.
     const enrollmentIds = (
       await db.enrollment.findMany({ where: enrollmentFilter, select: { id: true } })
     ).map((row) => row.id);
+    // student_voucher trỏ tới voucher, student, admin (người tặng) và enrollment (đơn đã dùng) — xoá trước tất cả.
+    await db.studentVoucher.deleteMany({
+      where: {
+        OR: [
+          { voucher: voucherFilter },
+          { studentId: { in: this.userIds } },
+          { grantedBy: { in: this.userIds } },
+          { usedEnrollmentId: { in: enrollmentIds } },
+        ],
+      },
+    });
     await db.lessonProgress.deleteMany({ where: { detail: detailFilter } });
     await db.payment.deleteMany({ where: { enrollmentId: { in: enrollmentIds } } });
     await db.studentCourseDetail.deleteMany({
@@ -191,6 +264,14 @@ export class TestData {
       where: { OR: [{ promotion: promotionFilter }, { courseId: { in: this.courseIds } }] },
     });
     await db.promotion.deleteMany({ where: promotionFilter });
+    // voucher_course trỏ tới course (RESTRICT) nên xoá trước môn; voucher trỏ tới admin nên xoá trước tài khoản.
+    await db.voucherCourse.deleteMany({
+      where: { OR: [{ voucher: voucherFilter }, { courseId: { in: this.courseIds } }] },
+    });
+    await db.voucher.deleteMany({ where: voucherFilter });
+    // Khoản chi và lịch sử nạp (Sprint 4) trỏ tới admin.
+    await db.expense.deleteMany({ where: { adminId: { in: this.userIds } } });
+    await db.importLog.deleteMany({ where: { adminId: { in: this.userIds } } });
     await db.exam.deleteMany({ where: { class: classFilter } });
     await db.class.deleteMany({ where: classFilter });
     await db.course.deleteMany({

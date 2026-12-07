@@ -13,7 +13,7 @@ import {
 } from "@/server/classes/schemas";
 import * as courses from "@/server/courses/repository";
 import * as enrollments from "@/server/enrollments/repository";
-import { type DbContext, runInTransaction } from "@/server/data/client";
+import { type DbContext, runInTransaction, withTransaction } from "@/server/data/client";
 import { BusinessError, NotFoundError } from "@/server/errors";
 
 /** BR-35 (Q-84): ngày khai giảng cách ngày mở lớp ít nhất 7 ngày, để học viên kịp đăng ký trước khi chốt sĩ số. */
@@ -73,11 +73,12 @@ export async function openClass(
   actor: Actor | null,
   input: OpenClassInput,
   now: Date = new Date(),
+  tx?: DbContext,
 ): Promise<ClassRecord> {
   assertRole(actor, "ADMIN");
   const data = openClassSchema.parse(input);
   assertStartDate(data.startDate, now, now);
-  return runInTransaction(async (ctx) => {
+  return withTransaction(tx, async (ctx) => {
     const course = await courses.findCourse(data.courseId, ctx);
     if (!course) throw new NotFoundError("Không tìm thấy môn học.");
     if (course.status === "ARCHIVED") throw new BusinessError("Môn học đã ngừng, không mở lớp mới được.");
@@ -96,11 +97,12 @@ export async function updateClass(
   classId: number | string,
   input: UpdateClassInput,
   now: Date = new Date(),
+  tx?: DbContext,
 ): Promise<ClassRecord> {
   assertRole(actor, "ADMIN");
   const id = classIdSchema.parse(classId);
   const data = updateClassSchema.parse(input);
-  return runInTransaction(async (ctx) => {
+  return withTransaction(tx, async (ctx) => {
     // Khoá dòng lớp: thanh toán cũng khoá dòng này khi lấy chỗ, nên số học viên dưới đây không đổi giữa chừng.
     await enrollments.lockClasses(ctx, [id]);
     const current = await classes.findClass(id, ctx);

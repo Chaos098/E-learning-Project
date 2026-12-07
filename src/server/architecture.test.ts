@@ -250,7 +250,8 @@ describe("NFR-13: quy tắc phụ thuộc giữa các lớp", () => {
     expect(problems).toEqual([]);
   });
 
-  it("lớp nghiệp vụ chỉ lấy runInTransaction và kiểu DbContext từ src/server/data/client, không tự truy vấn bằng conn()", () => {
+  it("lớp nghiệp vụ chỉ lấy các hàm mở transaction và kiểu DbContext từ src/server/data/client, không tự truy vấn bằng conn()", () => {
+    const allowed = new Set(["runInTransaction", "withTransaction", "runLongTransaction", "DbContext"]);
     const problems: string[] = [];
     const named = /import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*["']([^"']+)["']/g;
     const namespace = /import\s+(?:type\s+)?\*\s+as\s+\w+\s+from\s*["']([^"']+)["']/g;
@@ -269,7 +270,7 @@ describe("NFR-13: quy tắc phụ thuộc giữa các lớp", () => {
           )
           .filter(Boolean);
         for (const name of names) {
-          if (name !== "runInTransaction" && name !== "DbContext") problems.push(`${rel}: import ${name}`);
+          if (!allowed.has(name)) problems.push(`${rel}: import ${name}`);
         }
       }
       for (const match of code.matchAll(namespace)) {

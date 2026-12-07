@@ -133,6 +133,7 @@ const orderInclude = {
     },
   },
   payments: { orderBy: { id: "asc" } },
+  voucher: { select: { voucher: { select: { code: true, name: true, scope: true } } } },
 } as const satisfies Prisma.EnrollmentInclude;
 
 type OrderRow = Prisma.EnrollmentGetPayload<{ include: typeof orderInclude }>;
@@ -148,12 +149,14 @@ function toOrder(row: OrderRow): Order {
     originalTotal: row.originalTotal,
     discountTotal: row.discountTotal,
     dateEnroll: row.dateEnroll,
+    voucher: row.voucher?.voucher ?? null,
     lines: row.details.map((detail) => ({
       detailId: detail.id,
       status: detail.status,
       tuitionFee: detail.tuitionFee,
       depositFee: detail.depositFee,
       discountAmount: detail.discountAmount,
+      discountSource: detail.discountSource,
       finalFee: detail.finalFee,
       promotionName: detail.promotion?.name ?? null,
       klass: detail.class,
@@ -293,7 +296,13 @@ export async function findOpenDetailsOfClass(ctx: DbContext, classId: number) {
 export async function findOpenLinesOfEnrollment(ctx: DbContext, enrollmentId: number) {
   return ctx.studentCourseDetail.findMany({
     where: { enrollmentId, status: { not: "CANCELLED" } },
-    select: { tuitionFee: true, depositFee: true, discountAmount: true, finalFee: true },
+    select: {
+      tuitionFee: true,
+      depositFee: true,
+      discountAmount: true,
+      discountSource: true,
+      finalFee: true,
+    },
   });
 }
 

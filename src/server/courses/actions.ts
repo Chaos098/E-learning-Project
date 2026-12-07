@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { type ActionState, formToObject, toActionState } from "@/server/action-state";
 import { requireActor } from "@/server/auth/session";
 import {
+  archiveCourse,
   createCourse,
   createLesson,
   createSection,
@@ -195,4 +196,19 @@ export async function moveLessonAction(
   }
   revalidatePath(`/admin/courses/${courseId}`);
   return { ok: true };
+}
+
+/** US-61 (Q-66): chuyển môn sang Ngừng từ màn thống kê theo môn. */
+export async function archiveCourseAction(courseId: number): Promise<ActionState> {
+  const actor = await requireActor("ADMIN");
+  try {
+    await archiveCourse(actor, courseId);
+  } catch (error) {
+    return toActionState(error);
+  }
+  revalidatePath("/admin/reports");
+  revalidatePath("/admin/courses");
+  revalidatePath("/courses", "layout");
+  revalidatePath("/");
+  return { ok: true, message: "Đã chuyển môn sang Ngừng." };
 }

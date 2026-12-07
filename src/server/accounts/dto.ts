@@ -1,6 +1,16 @@
 // Đối tượng dữ liệu (DTO) của phân hệ tài khoản: dữ liệu đi qua ranh giới giữa các lớp.
 import type { UserRole, UserStatus } from "@/server/shared/enums";
 
+/** Một tài khoản đọc theo id (Admin sửa / nạp Excel). */
+export type AccountRecord = {
+  id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+  salaryCoefficient: number | null;
+};
+
 /** Tài khoản vừa tạo. */
 export type CreatedUser = { id: number; email: string; name: string; role: UserRole };
 

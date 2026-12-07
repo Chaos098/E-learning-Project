@@ -56,6 +56,7 @@ export default async function OrderPage({ params }: PageProps<"/student/orders/[
           <>
             <StatusBadge status={order.status} /> Tạo lúc {formatDateTime(order.dateEnroll)} ·{" "}
             {order.paymentPlan === "FULL" ? "Trả đủ học phí" : "Đặt cọc trước"}
+            {order.voucher ? ` · Dùng voucher ${order.voucher.code} (${order.voucher.name})` : ""}
           </>
         }
       />
@@ -83,7 +84,11 @@ export default async function OrderPage({ params }: PageProps<"/student/orders/[
                   {line.discountAmount > 0 ? (
                     <span className="ml-2 text-xs text-green-700">
                       Giảm {formatVnd(line.discountAmount)}
-                      {line.promotionName ? ` (${line.promotionName})` : ""}
+                      {line.discountSource === "VOUCHER" && order.voucher
+                        ? ` (voucher ${order.voucher.code})`
+                        : line.promotionName
+                          ? ` (${line.promotionName})`
+                          : ""}
                     </span>
                   ) : null}
                   {order.paymentPlan === "DEPOSIT" ? (

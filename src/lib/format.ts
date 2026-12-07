@@ -14,6 +14,24 @@ export function formatPercent(ratio: number): string {
   return `${Math.round(clamped * 100)}%`;
 }
 
+/** Số tiền rút gọn cho trục biểu đồ: 12500000 → "12,5 tr", 1200000000 → "1,2 tỷ", 500000 → "500 N". */
+export function formatCompactVnd(amount: number): string {
+  const sign = amount < 0 ? "−" : "";
+  const value = Math.abs(amount);
+  const short = (n: number) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(n);
+  if (value >= 1_000_000_000) return `${sign}${short(value / 1_000_000_000)} tỷ`;
+  if (value >= 1_000_000) return `${sign}${short(value / 1_000_000)} tr`;
+  if (value >= 1_000) return `${sign}${short(value / 1_000)} N`;
+  return `${sign}${short(value)}`;
+}
+
+/** Tỉ lệ thay đổi có dấu, ví dụ 0.125 → "+12,5%", −0.3 → "−30%". `null` → "—". */
+export function formatChange(ratio: number | null): string {
+  if (ratio === null) return "—";
+  const text = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(Math.abs(ratio * 100));
+  return `${ratio > 0 ? "+" : ratio < 0 ? "−" : ""}${text}%`;
+}
+
 const dateOnlyFormatter = new Intl.DateTimeFormat("vi-VN", {
   day: "2-digit",
   month: "2-digit",

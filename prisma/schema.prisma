@@ -127,6 +127,48 @@ enum PromotionStatus {
   @@map("promotion_status")
 }
 
+enum VoucherScope {
+  COURSE
+  ORDER
+
+  @@map("voucher_scope")
+}
+
+enum VoucherSource {
+  MANUAL
+  REFERRAL
+
+  @@map("voucher_source")
+}
+
+enum VoucherStatus {
+  ACTIVE
+  CANCELLED
+
+  @@map("voucher_status")
+}
+
+enum StudentVoucherStatus {
+  AVAILABLE
+  USED
+
+  @@map("student_voucher_status")
+}
+
+enum ExpenseStatus {
+  ACTIVE
+  VOID
+
+  @@map("expense_status")
+}
+
+enum ImportStatus {
+  SUCCEEDED
+  FAILED
+
+  @@map("import_status")
+}
+
 // ---------- 2.1 Người dùng ----------
 
 model User {
@@ -150,10 +192,14 @@ model Admin {
   userId Int  @id @map("user_id")
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  courses    Course[]
-  classes    Class[]
-  exams      Exam[]
-  promotions Promotion[]
+  courses         Course[]
+  classes         Class[]
+  exams           Exam[]
+  promotions      Promotion[]
+  vouchers        Voucher[]
+  grantedVouchers StudentVoucher[]
+  expenses        Expense[]
+  imports         ImportLog[]
 
   @@map("admin")
 }
@@ -175,6 +221,7 @@ model Student {
   enrollments Enrollment[]
   details     StudentCourseDetail[]
   studies     Study[]
+  vouchers    StudentVoucher[]
 
   @@map("student")
 }
@@ -194,6 +241,7 @@ model Course {
   sections   Section[]
   classes    Class[]
   promotions PromotionCourse[]
+  vouchers   VoucherCourse[]
 
   @@index([adminId])
   @@index([status])
@@ -298,6 +346,7 @@ model Enrollment {
   student  Student               @relation(fields: [studentId], references: [userId], onDelete: Restrict)
   details  StudentCourseDetail[]
   payments Payment[]
+  voucher  StudentVoucher?
 
   @@index([studentId, status])
   @@map("enrollment")
@@ -410,4 +459,102 @@ model PromotionCourse {
   @@id([promotionId, courseId])
   @@index([courseId])
   @@map("promotion_course")
+}
+
+// ---------- 2.7 Voucher (Sprint 4) ----------
+
+model Voucher {
+  id            Int           @id @default(autoincrement()) @map("voucher_id")
+  adminId       Int?          @map("admin_id")
+  code          String        @unique @db.VarChar(50)
+  name          String        @db.VarChar(200)
+  scope         VoucherScope
+  discountType  DiscountType  @map("discount_type")
+  discountValue Int           @map("discount_value")
+  maxDiscount   Int?          @map("max_discount")
+  minOrderValue Int?          @map("min_order_value")
+  validFrom     DateTime      @map("valid_from") @db.Timestamptz(6)
+  validTo       DateTime      @map("valid_to") @db.Timestamptz(6)
+  source        VoucherSource @default(MANUAL)
+  status        VoucherStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  admin   Admin?           @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+  courses VoucherCourse[]
+  owners  StudentVoucher[]
+
+  @@index([adminId])
+  @@index([status, validTo])
+  @@map("voucher")
+}
+
+model VoucherCourse {
+  voucherId Int @map("voucher_id")
+  courseId  Int @map("course_id")
+
+  voucher Voucher @relation(fields: [voucherId], references: [id], onDelete: Cascade)
+  course  Course  @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@id([voucherId, courseId])
+  @@index([courseId])
+  @@map("voucher_course")
+}
+
+model StudentVoucher {
+  id               Int                  @id @default(autoincrement()) @map("student_voucher_id")
+  voucherId        Int                  @map("voucher_id")
+  studentId        Int                  @map("student_id")
+  grantedBy        Int?                 @map("granted_by")
+  grantedAt        DateTime             @default(now()) @map("granted_at") @db.Timestamptz(6)
+  status           StudentVoucherStatus @default(AVAILABLE)
+  usedEnrollmentId Int?                 @unique @map("used_enrollment_id")
+  usedAt           DateTime?            @map("used_at") @db.Timestamptz(6)
+
+  voucher        Voucher     @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+  student        Student     @relation(fields: [studentId], references: [userId], onDelete: Restrict)
+  granter        Admin?      @relation(fields: [grantedBy], references: [userId], onDelete: Restrict)
+  usedEnrollment Enrollment? @relation(fields: [usedEnrollmentId], references: [id], onDelete: Restrict)
+
+  @@index([studentId, status])
+  @@index([voucherId])
+  @@map("student_voucher")
+}
+
+// ---------- 2.8 Thống kê, nhập xuất (Sprint 4) ----------
+
+model Expense {
+  id          Int           @id @default(autoincrement()) @map("expense_id")
+  adminId     Int           @map("admin_id")
+  expenseDate DateTime      @map("expense_date") @db.Date
+  category    String        @db.VarChar(100)
+  amount      Int
+  note        String?
+  status      ExpenseStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  admin Admin @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+
+  @@index([expenseDate, status])
+  @@index([adminId])
+  @@map("expense")
+}
+
+model ImportLog {
+  id          Int          @id @default(autoincrement()) @map("import_id")
+  adminId     Int          @map("admin_id")
+  dataType    String       @map("data_type") @db.VarChar(50)
+  fileName    String       @map("file_name") @db.VarChar(255)
+  rowCount    Int          @default(0) @map("row_count")
+  rowsAdded   Int          @default(0) @map("rows_added")
+  rowsUpdated Int          @default(0) @map("rows_updated")
+  status      ImportStatus
+  errors      Json?
+  changes     Json?
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  admin Admin @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+
+  @@index([dataType, createdAt])
+  @@index([adminId])
+  @@map("import_log")
 }

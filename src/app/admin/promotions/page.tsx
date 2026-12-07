@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageHeader } from "@/components/app-shell";
 import { DataTable, DataTableBody, DataTableHead, EmptyRow, Td, Th, Tr } from "@/components/data-table";
 import { buttonVariants } from "@/components/ui/button";
+import { PrintButton } from "@/components/print-button";
 import { formatDateTime, formatVnd } from "@/lib/format";
 import { requireActor } from "@/server/auth/session";
 import { adminListPromotions } from "@/server/promotions/queries";
@@ -23,9 +24,15 @@ export default async function PromotionsPage() {
         title="Chương trình khuyến mãi"
         description="Giảm giá trực tiếp cho mọi lớp của các môn được chọn; chỉ áp dụng khi học viên trả đủ học phí."
         actions={
-          <Link href="/admin/promotions/new" className={buttonVariants()}>
-            + Tạo chương trình
-          </Link>
+          <>
+            <a href={`/admin/exports/promotions`} className={buttonVariants({ variant: "outline" })}>
+              Xuất Excel
+            </a>
+            <PrintButton />
+            <Link href="/admin/promotions/new" className={buttonVariants()}>
+              + Tạo chương trình
+            </Link>
+          </>
         }
       />
       <DataTable aria-label="Chương trình khuyến mãi">

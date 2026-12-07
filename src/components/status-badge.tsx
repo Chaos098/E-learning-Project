@@ -38,6 +38,17 @@ const LABELS: Record<string, { label: string; tone: Tone }> = {
   PENDING: { label: "Chờ thanh toán", tone: "amber" },
   STUDYING: { label: "Đang học", tone: "blue" },
   COMPLETED: { label: "Đã hoàn thành", tone: "green" },
+  // student_voucher.status
+  AVAILABLE: { label: "Chưa dùng", tone: "blue" },
+  USED: { label: "Đã dùng", tone: "green" },
+  // voucher (tính từ hạn dùng, không lưu)
+  VALID: { label: "Còn hiệu lực", tone: "blue" },
+  EXPIRED: { label: "Hết hạn", tone: "gray" },
+  // expense.status
+  VOID: { label: "Đã huỷ", tone: "red" },
+  // import_log.status, payment.status
+  SUCCEEDED: { label: "Thành công", tone: "green" },
+  FAILED: { label: "Thất bại", tone: "red" },
 };
 
 export function statusLabel(status: string): string {

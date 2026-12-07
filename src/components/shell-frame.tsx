@@ -2,14 +2,18 @@
 
 import {
   BookOpen,
+  ChartColumn,
   ChevronDown,
   ChevronRight,
   House,
   Layers,
   LogOut,
   Menu,
+  Receipt,
   ShoppingCart,
   Tag,
+  Ticket,
+  Upload,
   User,
   Users,
   Wallet,
@@ -30,6 +34,10 @@ const ICONS = {
   user: User,
   users: Users,
   tag: Tag,
+  ticket: Ticket,
+  receipt: Receipt,
+  chart: ChartColumn,
+  upload: Upload,
 } as const;
 
 export type ShellNavItem = { href: string; label: string; icon: keyof typeof ICONS; exact?: boolean };
@@ -122,8 +130,8 @@ export function ShellFrame({
   );
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
-      <header className="bg-brand-gradient relative z-40 flex h-12 flex-none items-center justify-between gap-4 px-4 text-white">
+    <div className="flex h-dvh flex-col overflow-hidden print:block print:h-auto print:overflow-visible">
+      <header className="bg-brand-gradient relative z-40 flex h-12 flex-none items-center justify-between gap-4 px-4 text-white print:hidden">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -188,7 +196,7 @@ export function ShellFrame({
 
       <nav
         aria-label="Đường dẫn trang"
-        className="border-line text-subtle flex min-h-[33px] flex-none items-center gap-1.5 overflow-hidden border-b bg-white px-4 py-[7px] text-xs font-semibold whitespace-nowrap"
+        className="border-line text-subtle flex min-h-[33px] flex-none items-center gap-1.5 overflow-hidden border-b bg-white px-4 py-[7px] text-xs font-semibold whitespace-nowrap print:hidden"
       >
         <Link href={homeHref} className="hover:text-brand-text">
           {portal}
@@ -201,11 +209,11 @@ export function ShellFrame({
         ) : null}
       </nav>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 print:block">
         <aside
           aria-label={`Menu ${portal}`}
           className={cn(
-            "border-line flex w-[230px] flex-none flex-col border-r bg-white px-2 pt-[22px] pb-4",
+            "border-line flex w-[230px] flex-none flex-col border-r bg-white px-2 pt-[22px] pb-4 print:hidden",
             "max-lg:shadow-float max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-[90] max-lg:w-[290px] max-lg:transition-transform",
             open ? "max-lg:translate-x-0" : "max-lg:invisible max-lg:-translate-x-full",
           )}
@@ -227,8 +235,8 @@ export function ShellFrame({
             aria-hidden
           />
         ) : null}
-        <main className="min-w-0 flex-1 overflow-y-auto p-4 lg:px-8 lg:pt-6 lg:pb-8">
-          <div className="border-line grid min-h-full content-start gap-5 rounded-lg border bg-white p-4 lg:rounded-xl lg:px-7 lg:pt-6 lg:pb-7">
+        <main className="min-w-0 flex-1 overflow-y-auto p-4 lg:px-8 lg:pt-6 lg:pb-8 print:overflow-visible print:p-0">
+          <div className="border-line grid min-h-full content-start gap-5 rounded-lg border bg-white p-4 lg:rounded-xl lg:px-7 lg:pt-6 lg:pb-7 print:border-0 print:p-0">
             {children}
           </div>
         </main>

@@ -5,7 +5,7 @@ import { formatVnd, todayDate } from "@/lib/format";
 import { type Actor, assertRole } from "@/server/auth/roles";
 import { type DbContext, runInTransaction } from "@/server/data/client";
 import type { SettlementResult } from "@/server/enrollments/dto";
-import { buildCartLine, buildOrderView, repriceLines } from "@/server/enrollments/pricing";
+import { buildCartLine, buildOrderView, quoteVoucher, repriceLines } from "@/server/enrollments/pricing";
 import * as enrollments from "@/server/enrollments/repository";
 import {
   createEnrollmentSchema,
@@ -16,7 +16,9 @@ import {
 } from "@/server/enrollments/schemas";
 import { BusinessError, NotFoundError } from "@/server/errors";
 import * as promotions from "@/server/promotions/repository";
-import { orderTotals } from "@/server/shared/pricing";
+import { orderTotals, voucherUnusableReason } from "@/server/shared/pricing";
+import type { OwnedVoucher } from "@/server/vouchers/dto";
+import * as vouchers from "@/server/vouchers/repository";
 
 export const DEBT_BLOCK_MESSAGE =
   "Bạn còn đơn đăng ký mới đặt cọc chưa trả đủ học phí. Hãy thanh toán phần còn lại trước khi đăng ký lớp mới.";
@@ -25,6 +27,7 @@ export const DEBT_BLOCK_MESSAGE =
  * US-17: học viên tạo một đơn cho một hoặc nhiều lớp, chọn trả đủ hoặc đặt cọc.
  * Chặn khi còn đơn mới đặt cọc (BR-22), lớp không nhận đăng ký, hết chỗ, đã đăng ký (BR-21).
  * Đơn trả đủ được giảm theo khuyến mãi đang chạy (US-53); đơn đặt cọc tính giá gốc (BR-27).
+ * US-56: đơn trả đủ dùng được tối đa một voucher trong ví, không cộng dồn (G-8); voucher được giữ cho đơn ngay khi tạo.
  */
 export async function createEnrollment(
   actor: Actor | null,
@@ -61,20 +64,38 @@ export async function createEnrollment(
     if (problems.length > 0) {
       throw new BusinessError(problems.map((line) => `${line.klass.name}: ${line.problem}`).join(" "));
     }
+    let owned: OwnedVoucher | null = null;
+    if (data.studentVoucherId !== null) {
+      if (data.paymentPlan !== "FULL") throw new BusinessError("Chỉ đơn trả đủ mới dùng được voucher.");
+      await vouchers.lockStudentVoucher(ctx, data.studentVoucherId);
+      owned = await vouchers.findOwnedVoucher(data.studentVoucherId, ctx);
+      if (!owned || owned.studentId !== actor.id) {
+        throw new NotFoundError("Không tìm thấy voucher trong ví của bạn.");
+      }
+      // Khoá mẫu voucher rồi đọc lại: nếu Admin vừa huỷ mẫu thì thấy trạng thái mới, nếu Admin huỷ sau thì phải chờ đơn này.
+      await vouchers.lockVoucherForShare(ctx, owned.voucher.id);
+      owned = (await vouchers.findOwnedVoucher(data.studentVoucherId, ctx))!;
+      const reason = voucherUnusableReason(owned.voucher, owned, now);
+      if (reason) throw new BusinessError(reason);
+    }
+    const quote = owned ? quoteVoucher(lines, owned) : null;
+    if (quote?.problem) throw new BusinessError(quote.problem);
     const prices = lines.map((line) => ({
       classId: line.klass.id,
-      ...(data.paymentPlan === "FULL" ? line.full : line.deposit),
+      ...(quote ? quote.prices[line.klass.id]! : data.paymentPlan === "FULL" ? line.full : line.deposit),
     }));
     const totals = orderTotals(prices, data.paymentPlan);
     if (data.paymentPlan === "DEPOSIT" && totals.deposit <= 0) {
       throw new BusinessError("Các lớp đã chọn không có tiền cọc. Hãy chọn trả đủ.");
     }
-    return enrollments.createEnrollment(ctx, {
+    const enrollmentId = await enrollments.createEnrollment(ctx, {
       studentId: actor.id,
       paymentPlan: data.paymentPlan,
       totals,
       lines: prices,
     });
+    if (owned) await vouchers.markVoucherUsed(ctx, owned.studentVoucherId, enrollmentId, now);
+    return enrollmentId;
   });
 }
 
@@ -185,6 +206,7 @@ export async function paySimulated(
 /**
  * US-20 (B4): học viên huỷ đơn chưa thanh toán. Đơn và các dòng chuyển `CANCELLED` (không xoá, BR-19),
  * nên học viên đăng ký lại được chính các lớp đó (BR-21). Đơn đã cọc / trả đủ thì không huỷ được ở đây.
+ * US-58: voucher đã giữ cho đơn được trả về ví (voucher đã quá hạn thì nằm ở nhóm "Hết hạn").
  */
 export async function cancelEnrollment(actor: Actor | null, enrollmentId: number | string): Promise<void> {
   assertRole(actor, "STUDENT");
@@ -203,14 +225,21 @@ export async function cancelEnrollment(actor: Actor | null, enrollmentId: number
       "CANCELLED",
     );
     await enrollments.updateEnrollment(ctx, id, { status: "CANCELLED" });
+    await vouchers.releaseVoucherOfEnrollment(ctx, id);
   });
 }
 
-/** Tính lại tổng tiền của đơn sau khi có lớp bị huỷ; không còn lớp nào thì huỷ đơn. */
+/**
+ * Tính lại tổng tiền của đơn sau khi có lớp bị huỷ; không còn lớp nào thì huỷ đơn.
+ * US-58: không còn lớp nào được giảm bằng voucher thì trả voucher về ví.
+ */
 async function recalcEnrollment(ctx: DbContext, enrollmentId: number) {
   const plan = await enrollments.findEnrollmentPlan(ctx, enrollmentId);
   const lines = await enrollments.findOpenLinesOfEnrollment(ctx, enrollmentId);
   if (!plan) return;
+  if (!lines.some((line) => line.discountSource === "VOUCHER")) {
+    await vouchers.releaseVoucherOfEnrollment(ctx, enrollmentId);
+  }
   if (lines.length === 0) {
     await enrollments.updateEnrollment(ctx, enrollmentId, { status: "CANCELLED" });
     return;

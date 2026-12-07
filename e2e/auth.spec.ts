@@ -8,14 +8,24 @@ test.describe("US-02, US-03: đăng nhập theo 3 vai trò", () => {
       role: "Admin",
       email: ACCOUNTS.admin,
       home: "/admin",
-      menu: ["Tổng quan", "Tài khoản", "Môn học", "Lớp học", "Khuyến mãi"],
+      menu: [
+        "Tổng quan",
+        "Tài khoản",
+        "Môn học",
+        "Lớp học",
+        "Khuyến mãi",
+        "Voucher",
+        "Khoản chi",
+        "Thống kê",
+        "Nạp dữ liệu",
+      ],
     },
     { role: "Giảng viên", email: ACCOUNTS.teacher, home: "/teacher", menu: ["Lớp của tôi"] },
     {
       role: "Học viên",
       email: ACCOUNTS.student,
       home: "/student",
-      menu: ["Môn học của tôi", "Giỏ đăng ký", "Đơn đăng ký", "Danh mục môn học"],
+      menu: ["Môn học của tôi", "Giỏ đăng ký", "Đơn đăng ký", "Ví voucher", "Danh mục môn học"],
     },
   ];
 

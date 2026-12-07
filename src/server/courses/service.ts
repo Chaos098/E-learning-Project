@@ -1,4 +1,5 @@
 // Lớp nghiệp vụ — các thao tác ghi của phân hệ môn học (US-07 → US-09) và tải file bài học (FR-2.4).
+import { todayDate } from "@/lib/format";
 import { type Actor, assertRole } from "@/server/auth/roles";
 import type { Course, Direction, Lesson, Section } from "@/server/courses/dto";
 import * as courses from "@/server/courses/repository";
@@ -48,6 +49,23 @@ export async function updateCourse(
     description: data.description,
     status: data.status,
     dateEnd: data.dateEnd,
+  });
+}
+
+/**
+ * US-61 (Q-66): Admin chuyển môn sang Ngừng ngay từ màn thống kê theo môn. Không xoá (BR-19); lớp đang học vẫn học
+ * tiếp, môn không còn hiện ở danh mục công khai và không nhận đăng ký mới (BR-34).
+ */
+export async function archiveCourse(actor: Actor | null, courseId: number | string): Promise<Course> {
+  assertRole(actor, "ADMIN");
+  const id = idSchema.parse(courseId);
+  const course = await getCourseOrThrow(id);
+  if (course.status === "ARCHIVED") throw new BusinessError("Môn học đã ở trạng thái Ngừng.");
+  return courses.updateCourse(id, {
+    name: course.name,
+    description: course.description,
+    status: "ARCHIVED",
+    dateEnd: course.dateEnd ?? todayDate(),
   });
 }
 

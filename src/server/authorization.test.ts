@@ -20,9 +20,17 @@ import * as learningQueries from "@/server/learning/queries";
 import * as learningService from "@/server/learning/service";
 import * as promotionsQueries from "@/server/promotions/queries";
 import * as promotionsService from "@/server/promotions/service";
+import * as reportsQueries from "@/server/reports/queries";
 import { ForbiddenError } from "@/server/errors";
+import * as expensesQueries from "@/server/expenses/queries";
+import * as expensesService from "@/server/expenses/service";
+import * as exportsQueries from "@/server/exports/queries";
+import * as importsQueries from "@/server/imports/queries";
+import * as importsService from "@/server/imports/service";
 import { USER_ROLES, type UserRole } from "@/server/shared/enums";
 import * as systemService from "@/server/system/service";
+import * as vouchersQueries from "@/server/vouchers/queries";
+import * as vouchersService from "@/server/vouchers/service";
 
 const MODULES: Record<string, Record<string, unknown>> = {
   "accounts/queries": accountsQueries,
@@ -39,6 +47,14 @@ const MODULES: Record<string, Record<string, unknown>> = {
   "promotions/queries": promotionsQueries,
   "promotions/service": promotionsService,
   "system/service": systemService,
+  "expenses/queries": expensesQueries,
+  "expenses/service": expensesService,
+  "exports/queries": exportsQueries,
+  "imports/queries": importsQueries,
+  "imports/service": importsService,
+  "reports/queries": reportsQueries,
+  "vouchers/queries": vouchersQueries,
+  "vouchers/service": vouchersService,
 };
 
 /** Hàm cần đăng nhập đúng vai trò. */
@@ -91,6 +107,35 @@ const GUARDED: Record<string, UserRole[]> = {
   "promotions/service.endPromotionEarly": ["ADMIN"],
   "promotions/service.cancelPromotion": ["ADMIN"],
   "promotions/service.deletePromotion": ["ADMIN"],
+  "courses/service.archiveCourse": ["ADMIN"],
+  "accounts/service.createStudent": ["ADMIN"],
+  "accounts/service.renameUser": ["ADMIN"],
+  "expenses/service.updateExpense": ["ADMIN"],
+  "imports/queries.adminListImports": ["ADMIN"],
+  "imports/queries.adminGetImport": ["ADMIN"],
+  "imports/queries.importTemplate": ["ADMIN"],
+  "imports/service.previewImport": ["ADMIN"],
+  "imports/service.applyImport": ["ADMIN"],
+  "expenses/queries.adminListExpenses": ["ADMIN"],
+  "expenses/service.createExpense": ["ADMIN"],
+  "expenses/service.voidExpense": ["ADMIN"],
+  "exports/queries.exportUsers": ["ADMIN"],
+  "exports/queries.exportCourses": ["ADMIN"],
+  "exports/queries.exportClasses": ["ADMIN"],
+  "exports/queries.exportPromotions": ["ADMIN"],
+  "exports/queries.exportVouchers": ["ADMIN"],
+  "exports/queries.exportExpenses": ["ADMIN"],
+  "exports/queries.exportPayments": ["ADMIN"],
+  "reports/queries.financeReport": ["ADMIN"],
+  "reports/queries.courseReport": ["ADMIN"],
+  "vouchers/queries.adminListVouchers": ["ADMIN"],
+  "vouchers/queries.adminGetVoucher": ["ADMIN"],
+  "vouchers/queries.listGrantableStudents": ["ADMIN"],
+  "vouchers/queries.studentWallet": ["STUDENT"],
+  "vouchers/queries.studentUsableVouchers": ["STUDENT"],
+  "vouchers/service.createVoucher": ["ADMIN"],
+  "vouchers/service.cancelVoucher": ["ADMIN"],
+  "vouchers/service.grantVoucher": ["ADMIN"],
 };
 
 /** Hàm công khai hoặc tự quyết định quyền theo cách riêng (có test riêng bên dưới hoặc ở file test của phân hệ). */
