@@ -15,9 +15,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const callbackUrl = firstParam((await searchParams).callbackUrl);
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm rounded-xl border border-neutral-200 p-6 shadow-sm">
-        <h1 className="mb-6 text-center text-2xl font-bold">Đăng nhập</h1>
+    <main className="flex flex-1 items-center justify-center px-4 py-10">
+      <div className="border-line shadow-float grid w-full max-w-[460px] gap-4 rounded-xl border bg-white p-5 sm:p-8">
+        <div>
+          <h1 className="text-ink text-[28px] leading-9 font-bold">Đăng nhập</h1>
+          <p className="text-subtle mt-1 text-xs">
+            Dùng email và mật khẩu đã đăng ký. Sau khi đăng nhập bạn được đưa về trang chủ của vai trò mình.
+          </p>
+        </div>
         <LoginForm callbackUrl={callbackUrl} />
       </div>
     </main>

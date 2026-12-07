@@ -7,8 +7,9 @@ import { DataTable, DataTableBody, DataTableHead, EmptyRow, Td, Th, Tr } from "@
 import { Pagination } from "@/components/pagination";
 import { StatusBadge } from "@/components/status-badge";
 import { SubmitButton } from "@/components/submit-button";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PrintButton } from "@/components/print-button";
 import { formatDate } from "@/lib/format";
 import { enumParam, firstParam, pageParam } from "@/lib/params";
 import { cn } from "@/lib/utils";
@@ -42,7 +43,21 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/user
 
   return (
     <>
-      <PageHeader title="Tài khoản" description={`${total} tài khoản`} />
+      <PageHeader
+        title="Tài khoản"
+        description={`${total} tài khoản`}
+        actions={
+          <>
+            <a
+              href={`/admin/exports/users?${new URLSearchParams({ role: role ?? "", q })}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Xuất Excel
+            </a>
+            <PrintButton />
+          </>
+        }
+      />
 
       <div className="mb-6 grid gap-3 lg:grid-cols-2">
         <details className="rounded-lg border border-neutral-200 p-4" open={false}>

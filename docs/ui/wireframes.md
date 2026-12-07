@@ -5,6 +5,8 @@
 | Phiên bản | v1.0 — theo requirement v1.1 |
 | Ngày | 14/11/2026 |
 
+> **Từ 02/12/2026 (Q-87):** bản demo bấm được [E-Learning_Demo.html](E-Learning_Demo.html) là **giao diện chuẩn** khi code; khi hai bản khác nhau thì theo bản HTML. Wireframe ký tự dưới đây giữ lại để tra sơ đồ màn hình và đường dẫn. Figma chỉ cập nhật khi còn lượt chỉnh.
+
 Tài liệu này mô tả sơ đồ màn hình, đường dẫn và bố cục của các màn hình chính. Đây là bản phác thảo để thống nhất bố cục trước khi code, không phải thiết kế chi tiết; màu sắc và component theo shadcn/ui.
 
 ## 1. Nguyên tắc chung

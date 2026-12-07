@@ -11,7 +11,6 @@ import type { Actor } from "@/server/auth/roles";
 import {
   adminGetCourse,
   canDownloadLessonAttachment,
-  getLessonAttachmentForDownload,
   getPublishedCourseDetail,
   listPublishedCourses,
 } from "@/server/courses/queries";
@@ -21,6 +20,7 @@ import {
   createSection,
   deleteLesson,
   deleteSection,
+  downloadLessonAttachment,
   moveLesson,
   moveSection,
   updateCourse,
@@ -188,8 +188,11 @@ describe("FR-2.4: quyền tải file đính kèm", () => {
     expect(await canDownloadLessonAttachment(teacher, lesson.id)).toBe(true);
     expect(await canDownloadLessonAttachment(otherTeacher, lesson.id)).toBe(false);
     expect(await canDownloadLessonAttachment(student, lesson.id)).toBe(false);
-    expect(await getLessonAttachmentForDownload(null, lesson.id)).toEqual({ status: "unauthenticated" });
-    expect((await getLessonAttachmentForDownload(teacher, lesson.id)).status).toBe("ok");
+    expect(await downloadLessonAttachment(null, lesson.id)).toEqual({ status: "unauthenticated" });
+    expect(await downloadLessonAttachment(student, lesson.id)).toEqual({ status: "forbidden" });
+    const download = await downloadLessonAttachment(teacher, lesson.id);
+    expect(download.status).toBe("ok");
+    if (download.status === "ok") expect(download.file.contentType).toBe("application/pdf");
   });
 });
 

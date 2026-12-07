@@ -1,13 +1,15 @@
 import { cn } from "@/lib/utils";
 
-type Tone = "gray" | "blue" | "green" | "red" | "amber";
+type Tone = "gray" | "blue" | "green" | "red" | "amber" | "violet";
 
+/** Màu nhãn theo `.tag-*` của giao diện demo. */
 const TONES: Record<Tone, string> = {
-  gray: "bg-neutral-100 text-neutral-700 border-neutral-200",
-  blue: "bg-blue-50 text-blue-800 border-blue-200",
-  green: "bg-green-50 text-green-800 border-green-200",
-  red: "bg-red-50 text-red-800 border-red-200",
-  amber: "bg-amber-50 text-amber-800 border-amber-200",
+  gray: "bg-neutral-100 text-neutral-600",
+  blue: "bg-brand-wash text-brand-text",
+  green: "bg-ok-wash text-ok",
+  red: "bg-er-wash text-er",
+  amber: "bg-wa-wash text-wa",
+  violet: "bg-vi-wash text-vi",
 };
 
 /** Nhãn trạng thái theo wireframe: xám (nháp, chưa mở), xanh dương (đang diễn ra), xanh lá (hoàn thành), đỏ (huỷ). */
@@ -20,15 +22,33 @@ const LABELS: Record<string, { label: string; tone: Tone }> = {
   PUBLISHED: { label: "Đang mở", tone: "blue" },
   ARCHIVED: { label: "Ngừng", tone: "red" },
   // classes.status
-  UPCOMING: { label: "Nhận đăng ký", tone: "amber" },
-  ONGOING: { label: "Đang học", tone: "blue" },
-  FINISHED: { label: "Đã kết thúc", tone: "green" },
+  UPCOMING: { label: "Nhận đăng ký", tone: "blue" },
+  ONGOING: { label: "Đang học", tone: "green" },
+  FINISHED: { label: "Đã kết thúc", tone: "gray" },
   CANCELLED: { label: "Đã huỷ", tone: "red" },
   // exam.status
   DISABLED: { label: "Chưa mở", tone: "gray" },
   SCHEDULED: { label: "Đã lên lịch", tone: "amber" },
   OPEN: { label: "Đang mở", tone: "blue" },
   CLOSED: { label: "Đã đóng", tone: "green" },
+  // enrollment.status, student_courses_detail.status
+  PENDING_PAYMENT: { label: "Chờ thanh toán", tone: "gray" },
+  DEPOSITED: { label: "Đã đặt cọc", tone: "amber" },
+  PAID: { label: "Đã trả đủ", tone: "green" },
+  PENDING: { label: "Chờ thanh toán", tone: "amber" },
+  STUDYING: { label: "Đang học", tone: "blue" },
+  COMPLETED: { label: "Đã hoàn thành", tone: "green" },
+  // student_voucher.status
+  AVAILABLE: { label: "Chưa dùng", tone: "blue" },
+  USED: { label: "Đã dùng", tone: "green" },
+  // voucher (tính từ hạn dùng, không lưu)
+  VALID: { label: "Còn hiệu lực", tone: "blue" },
+  EXPIRED: { label: "Hết hạn", tone: "gray" },
+  // expense.status
+  VOID: { label: "Đã huỷ", tone: "red" },
+  // import_log.status, payment.status
+  SUCCEEDED: { label: "Thành công", tone: "green" },
+  FAILED: { label: "Thất bại", tone: "red" },
 };
 
 export function statusLabel(status: string): string {
@@ -40,7 +60,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center rounded-full border px-2 text-xs font-medium whitespace-nowrap",
+        "inline-flex min-h-6 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
         TONES[item.tone],
         className,
       )}

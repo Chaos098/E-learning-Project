@@ -2,9 +2,9 @@
 
 | Mục | Nội dung |
 |---|---|
-| Phiên bản | v1.1 — khớp với ERD v1.1 và requirement v1.1 |
-| Ngày | 14/11/2026 |
-| Sơ đồ | [`So_do_CSDL.drawio`](../../So_do_CSDL.drawio) (27 bảng) |
+| Phiên bản | v1.2 — khớp với ERD v1.2 (PO duyệt Q-91 ngày 05/12/2026) và requirement v1.3 |
+| Ngày | 05/12/2026 |
+| Sơ đồ | [`So_do_CSDL.drawio`](../../So_do_CSDL.drawio) (35 bảng: 27 bảng v1.1 + 8 bảng v1.2) |
 | Hệ quản trị | PostgreSQL 17, truy cập qua Prisma 7 |
 
 Tài liệu này là cơ sở để viết `prisma/schema.prisma`. Khi sơ đồ đổi thì sửa sơ đồ, tài liệu này và migration trong cùng một lần.
@@ -42,6 +42,8 @@ Ký hiệu trong các bảng dưới: **PK** khoá chính, **FK** khoá ngoại,
 | `date_created` | TIMESTAMPTZ | NN | `now()` | |
 
 Chỉ mục: `UQ(email)`, `(role)`.
+
+Từ 06/12 (BR-39): ngoài `UQ(email)` còn chỉ mục duy nhất `user_email_lower_key` trên `lower(email)` (viết tay trong migration `user_email_case_insensitive`), nên hai email chỉ khác hoa / thường không cùng tồn tại.
 
 #### `admin`, `teacher`, `student` — bảng con của `user`
 
@@ -151,7 +153,7 @@ Chỉ mục: `(class_id)`, `(teacher_id)`, `(status)`. Chỉ mục duy nhất m�
 
 Chỉ mục: `UQ(teacher_id, month)`.
 
-> **Điểm cần quyết định ở Sprint 4:** công thức lương dùng ba tham số do Admin cấu hình (lương cơ bản, phụ cấp mỗi lớp, đơn giá mỗi học viên) nhưng ERD v1.1 chưa có chỗ lưu. Đề xuất: thêm ba cột lưu lại giá trị đã dùng vào `salary` và lưu giá trị hiện hành trong cấu hình của ứng dụng. Sẽ chốt và cập nhật ERD khi làm US-45.
+> **Cập nhật 02/12/2026:** PO chọn lưu tham số lương ở bảng `SALARY_CONFIG` có ngày hiệu lực (Q-83) và đổi công thức lương thành hệ số × số giờ dạy × lương theo giờ (Q-50). Lịch học, chấm công và các cột của `SALARY_CONFIG`, `SALARY` chờ PO trả lời Q-95 (docs/QA.md). Bảng này sẽ được sửa cùng ERD v1.2 khi PO duyệt Q-91.
 
 ### 2.4 Đăng ký, thanh toán và học tập
 
@@ -165,6 +167,11 @@ Chỉ mục: `UQ(teacher_id, month)`.
 | `deposit` | INTEGER | NN, ≥ 0, ≤ `tuition` | | Tổng tiền cọc |
 | `status` | `enrollment_status` | NN | `PENDING_PAYMENT` | |
 | `date_course_enroll` | TIMESTAMPTZ | NN | `now()` | |
+| `payment_plan` *(v1.2)* | `payment_plan` | NN | `FULL` | Cách trả chọn khi tạo đơn; chỉ `FULL` được giảm giá (BR-27) |
+| `original_total` *(v1.2)* | INTEGER | NN, ≥ 0 | | Tổng học phí gốc các lớp còn hiệu lực trong đơn |
+| `discount_total` *(v1.2)* | INTEGER | NN, 0 – `original_total` | `0` | Tổng tiền giảm |
+
+Từ v1.2: `tuition` = `original_total` − `discount_total` (số phải trả cả đơn); `deposit` = tổng tiền cọc phải trả trước, bằng `0` với đơn `FULL`. Đơn chưa thanh toán thì các số này là tạm tính và được tính lại lúc thanh toán (BR-29).
 
 Chỉ mục: `(student_id, status)` — dùng để chặn đơn mới khi còn đơn `DEPOSITED` (BR-22).
 
@@ -181,8 +188,13 @@ Chỉ mục: `(student_id, status)` — dùng để chặn đơn mới khi còn 
 | `middle_exam_point` | NUMERIC(5,2) | 0 – 10 | | Điểm quá trình = trung bình điểm quiz |
 | `last_exam_point` | NUMERIC(5,2) | 0 – 10 | | Điểm cuối kỳ |
 | `status` | `course_detail_status` | NN | `PENDING` | |
+| `deposit_fee` *(v1.2)* | INTEGER | NN, 0 – `tuition_fee` | | Tiền cọc của lớp lúc đăng ký: số hoàn lại khi lớp bị huỷ mà đơn mới cọc |
+| `discount_amount` *(v1.2)* | INTEGER | NN, 0 – `tuition_fee` | `0` | Số tiền giảm của lớp |
+| `discount_source` *(v1.2)* | `discount_source` | NN | `NONE` | Nguồn giảm: không có, khuyến mãi hoặc voucher; mỗi lớp tối đa một nguồn (BR-28) |
+| `promotion_id` *(v1.2)* | INTEGER | FK → `promotion` | | Chương trình đã áp dụng; trống nếu không có |
+| `final_fee` *(v1.2)* | INTEGER | NN, ≥ 0 | | = `tuition_fee` − `discount_amount`; số hoàn lại khi lớp bị huỷ mà đơn đã trả đủ (G-6) |
 
-Chỉ mục: `(enrollment_id)`, `(class_id)`. Chỉ mục duy nhất một phần `UQ(student_id, class_id) WHERE status <> 'CANCELLED'`: mỗi học viên chỉ có một đăng ký còn hiệu lực cho mỗi lớp (BR-21), vẫn cho đăng ký lại sau khi đơn cũ bị huỷ.
+Chỉ mục: `(enrollment_id)`, `(class_id)`, `(promotion_id)`. Chỉ mục duy nhất một phần `UQ(student_id, class_id) WHERE status <> 'CANCELLED'`: mỗi học viên chỉ có một đăng ký còn hiệu lực cho mỗi lớp (BR-21), vẫn cho đăng ký lại sau khi đơn cũ bị huỷ.
 
 #### `study` — học viên tham gia lớp
 
@@ -398,6 +410,114 @@ Chỉ mục: `UQ(result_id, quiz_question_id)`, `(quiz_question_id)`, `(chosen_o
 
 Chỉ mục: `(quiz_id)`, `(teacher_id)`, `(status)`.
 
+### 2.7 Khuyến mãi và voucher *(v1.2)*
+
+#### `promotion` — chương trình khuyến mãi
+
+| Cột | Kiểu | Ràng buộc | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `promotion_id` | INTEGER | PK | tự tăng | |
+| `admin_id` | INTEGER | NN, FK → `admin` | | Người tạo |
+| `name` | VARCHAR(200) | NN | | |
+| `description` | TEXT | | | |
+| `discount_type` | `discount_type` | NN | | `PERCENT` hoặc `AMOUNT` |
+| `discount_value` | INTEGER | NN, > 0; `PERCENT` thì 1 – 100 | | Phần trăm hoặc số tiền (VND) giảm cho mỗi lớp |
+| `max_discount` | INTEGER | > 0 | | Mức giảm tối đa, chỉ dùng với `PERCENT` |
+| `start_at` | TIMESTAMPTZ | NN | | |
+| `end_at` | TIMESTAMPTZ | NN, > `start_at` | | |
+| `status` | `promotion_status` | NN | `DRAFT` | "Sắp diễn ra / Đang diễn ra / Đã kết thúc" tính từ thời gian, không lưu |
+| `created_at` | TIMESTAMPTZ | NN | `now()` | |
+
+Chỉ mục: `(admin_id)`, `(status, start_at, end_at)`.
+
+#### `promotion_course` — môn học thuộc chương trình
+
+| Cột | Kiểu | Ràng buộc | Ghi chú |
+|---|---|---|---|
+| `promotion_id` | INTEGER | PK, FK → `promotion` (CASCADE) | |
+| `course_id` | INTEGER | PK, FK → `course` | |
+
+Chỉ mục: `(course_id)`. Cùng một môn, hai chương trình chưa huỷ không được trùng thời gian (BR-26) — kiểm tra ở lớp nghiệp vụ trong transaction.
+
+#### `voucher` — mẫu voucher *(tạo bảng ở Sprint 4)*
+
+| Cột | Kiểu | Ràng buộc | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `voucher_id` | INTEGER | PK | tự tăng | |
+| `admin_id` | INTEGER | FK → `admin` | | Trống nếu hệ thống tạo |
+| `code` | VARCHAR(50) | NN, UQ | | Mã dễ đọc |
+| `name` | VARCHAR(200) | NN | | |
+| `scope` | `voucher_scope` | NN | | `COURSE` (voucher môn) / `ORDER` (voucher hoá đơn) |
+| `discount_type` | `discount_type` | NN | | |
+| `discount_value` | INTEGER | NN, > 0; `PERCENT` thì 1 – 100 | | |
+| `max_discount` | INTEGER | > 0 | | Chỉ dùng với `PERCENT` |
+| `min_order_value` | INTEGER | ≥ 0 | | Chỉ dùng với voucher hoá đơn |
+| `valid_from` | TIMESTAMPTZ | NN | | |
+| `valid_to` | TIMESTAMPTZ | NN, > `valid_from` | | |
+| `source` | `voucher_source` | NN | `MANUAL` | |
+| `status` | `voucher_status` | NN | `ACTIVE` | |
+| `created_at` | TIMESTAMPTZ | NN | `now()` | |
+
+#### `voucher_course` — môn của voucher môn *(Sprint 4)*
+
+Khoá chính kép `(voucher_id, course_id)`, cả hai là FK (`voucher_id` CASCADE); chỉ mục `(course_id)`.
+
+#### `student_voucher` — ví voucher *(Sprint 4)*
+
+| Cột | Kiểu | Ràng buộc | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `student_voucher_id` | INTEGER | PK | tự tăng | |
+| `voucher_id` | INTEGER | NN, FK → `voucher` | | |
+| `student_id` | INTEGER | NN, FK → `student` | | |
+| `granted_by` | INTEGER | FK → `admin` | | Trống nếu hệ thống tặng |
+| `granted_at` | TIMESTAMPTZ | NN | `now()` | |
+| `status` | `student_voucher_status` | NN | `AVAILABLE` | "Hết hạn" tính từ `voucher.valid_to` |
+| `used_enrollment_id` | INTEGER | FK → `enrollment`, UQ | | Đơn đã dùng; mỗi đơn tối đa một voucher |
+| `used_at` | TIMESTAMPTZ | | | |
+
+CHECK: `status = 'USED'` khi và chỉ khi `used_enrollment_id` có giá trị.
+
+### 2.8 Thống kê, nhập xuất và tham số lương *(v1.2)*
+
+#### `expense` — khoản chi khác *(Sprint 4)*
+
+| Cột | Kiểu | Ràng buộc | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `expense_id` | INTEGER | PK | tự tăng | |
+| `admin_id` | INTEGER | NN, FK → `admin` | | Người nhập |
+| `expense_date` | DATE | NN | | |
+| `category` | VARCHAR(100) | NN | | Mặt bằng, quảng cáo, phần mềm, khác… |
+| `amount` | INTEGER | NN, > 0 | | |
+| `note` | TEXT | | | |
+| `status` | `expense_status` | NN | `ACTIVE` | Nhập sai thì `VOID`, không xoá (BR-19) |
+| `created_at` | TIMESTAMPTZ | NN | `now()` | |
+
+#### `import_log` — lịch sử nạp file Excel *(Sprint 4)*
+
+| Cột | Kiểu | Ràng buộc | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `import_id` | INTEGER | PK | tự tăng | |
+| `admin_id` | INTEGER | NN, FK → `admin` | | |
+| `data_type` | VARCHAR(50) | NN | | Loại dữ liệu nạp |
+| `file_name` | VARCHAR(255) | NN | | |
+| `row_count`, `rows_added`, `rows_updated` | INTEGER | NN, ≥ 0 | `0` | |
+| `status` | `import_status` | NN | | |
+| `errors` | JSONB | | | Lỗi theo dòng |
+| `changes` | JSONB | | | Giá trị trước / sau của từng ô bị sửa (Q-70) |
+| `created_at` | TIMESTAMPTZ | NN | `now()` | |
+
+#### `salary_config` — tham số lương có ngày hiệu lực *(Sprint 5)*
+
+| Cột | Kiểu | Ràng buộc | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `config_id` | INTEGER | PK | tự tăng | |
+| `admin_id` | INTEGER | NN, FK → `admin` | | |
+| `effective_from` | DATE | NN, UQ | | Bảng lương tháng M dùng cấu hình có `effective_from` gần nhất trước ngày cuối tháng M |
+| `hourly_rate` | INTEGER | NN, > 0 | | Lương theo giờ (VND), một mức chung (đề xuất Q-95) |
+| `created_at` | TIMESTAMPTZ | NN | `now()` | |
+
+> Bảng lịch học và chấm công giảng viên **chưa** có trong ERD v1.2; thiết kế theo đề xuất Q-95 sẽ trình PO trước Sprint 5.
+
 ## 3. Kiểu liệt kê (ENUM)
 
 | Kiểu | Dùng ở | Giá trị |
@@ -420,6 +540,14 @@ Chỉ mục: `(quiz_id)`, `(teacher_id)`, `(status)`.
 | `quiz_type` | `quiz.quiz_type` | `MCQ`, `FILE` |
 | `quiz_status` | `quiz.status` | `DRAFT`, `PUBLISHED`, `CLOSED` |
 | `feedback_status` | `quiz_feedback.status` | `PENDING`, `RESOLVED`, `REJECTED` |
+| `payment_plan` *(v1.2)* | `enrollment.payment_plan` | `FULL`, `DEPOSIT` |
+| `discount_source` *(v1.2)* | `student_courses_detail.discount_source` | `NONE`, `PROMOTION`, `VOUCHER` |
+| `discount_type` *(v1.2)* | `promotion.discount_type`, `voucher.discount_type` | `PERCENT`, `AMOUNT` |
+| `promotion_status` *(v1.2)* | `promotion.status` | `DRAFT`, `PUBLISHED`, `CANCELLED` |
+| `voucher_scope`, `voucher_source`, `voucher_status` *(v1.2)* | `voucher` | `COURSE`, `ORDER` · `MANUAL`, `REFERRAL` · `ACTIVE`, `CANCELLED` |
+| `student_voucher_status` *(v1.2)* | `student_voucher.status` | `AVAILABLE`, `USED` |
+| `expense_status` *(v1.2)* | `expense.status` | `ACTIVE`, `VOID` |
+| `import_status` *(v1.2)* | `import_log.status` | `SUCCEEDED`, `FAILED` |
 
 ## 4. Ràng buộc kiểm tra ở tầng ứng dụng
 
@@ -435,6 +563,9 @@ Những quy tắc sau không diễn đạt được bằng ràng buộc của CS
 | Câu trắc nghiệm có tối thiểu 2 phương án; câu tự luận không có phương án | US-27 |
 | Giảng viên chỉ thao tác trên lớp được phân công và câu hỏi của môn mình dạy | BR-20 |
 | Câu hỏi đã có trong bài làm và quiz đã có bài làm thì không sửa được | BR-23 |
+| Bài học đã có `lesson_progress` thì không xoá; thêm / xoá bài thì tính lại `course_process` | BR-36 |
+| `max_students` không nhỏ hơn số dòng `STUDYING` / `COMPLETED` của lớp | BR-37 |
+| Giảng viên còn lớp `UPCOMING` / `ONGOING` thì không chuyển `LOCKED` | BR-38 |
 | Lịch thi nằm trong thời gian học của lớp; random lại đề chỉ trước `open_at` | US-30, US-31 |
 | Đã duyệt bảng lương thì không tính lại | US-46 |
 
@@ -443,7 +574,8 @@ Những quy tắc sau không diễn đạt được bằng ràng buộc của CS
 | Sprint | Bảng |
 |---|---|
 | S1 | `user`, `admin`, `teacher`, `student`, `course`, `section`, `lesson`, `classes`, `exam` (thông tin cơ bản) |
-| S2 | `enrollment`, `student_courses_detail`, `study`, `payment`, `lesson_progress` |
-| S3 | `questions`, `question_option`, `exam_question`, `answer`, `answer_detail`; bổ sung cột lịch thi cho `exam` |
-| S4 | `quiz`, `quiz_question`, `quiz_option`, `quiz_result`, `quiz_result_detail`, `salary` |
-| S5 | `class_decline_request`, `quiz_feedback` |
+| S2 | (kiến trúc 3 lớp, không đổi CSDL) |
+| S3 | `enrollment`, `student_courses_detail`, `study`, `payment`, `lesson_progress`, `promotion`, `promotion_course` |
+| S4 | `voucher`, `voucher_course`, `student_voucher`, `expense`, `import_log` |
+| S5 | `questions`, `question_option`, `exam_question`, `answer`, `answer_detail`; bổ sung cột lịch thi cho `exam`; `quiz`, `quiz_question`, `quiz_option`, `quiz_result`, `quiz_result_detail`, `salary`, `salary_config` |
+| S6 | `class_decline_request`, `quiz_feedback` |

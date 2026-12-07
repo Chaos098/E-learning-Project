@@ -1,24 +1,6 @@
 import { z } from "zod";
 
-import { parseDateInput } from "@/lib/format";
-
-const MAX_MONEY = 1_000_000_000;
-
-/**
- * Số tiền VND: số nguyên ≥ 0. Nhận "2000000" hoặc "2.000.000" (dấu chấm phân cách hàng nghìn).
- * "1500.5" hay "1,5" bị từ chối, không tự hiểu thành số khác.
- */
-const money = (label: string) =>
-  z
-    .string()
-    .transform((value) => value.replace(/[\s₫]/g, ""))
-    .pipe(
-      z.string().regex(/^(\d+|\d{1,3}(\.\d{3})+)$/, {
-        error: `${label} phải là số nguyên đồng, ví dụ 2000000 hoặc 2.000.000.`,
-      }),
-    )
-    .transform((value) => Number(value.replace(/\./g, "")))
-    .refine((value) => value <= MAX_MONEY, { error: `${label} tối đa 1.000.000.000 ₫.` });
+import { dateInput, money } from "@/lib/validation";
 
 const count = (label: string) =>
   z.coerce
@@ -27,18 +9,7 @@ const count = (label: string) =>
     .min(1, { error: `${label} tối thiểu là 1.` })
     .max(1000, { error: `${label} tối đa là 1000.` });
 
-const date = (label: string) =>
-  z
-    .string()
-    .trim()
-    .transform((value, ctx) => {
-      const parsed = parseDateInput(value);
-      if (!parsed) {
-        ctx.addIssue({ code: "custom", message: `${label} không hợp lệ.` });
-        return z.NEVER;
-      }
-      return parsed;
-    });
+const date = dateInput;
 
 const classFields = z.object({
   teacherId: z.coerce
@@ -88,8 +59,11 @@ export const openClassSchema = classFields
 /** Sửa thông tin lớp khi lớp còn `UPCOMING` (không đổi môn học). */
 export const updateClassSchema = classFields.superRefine(refineClass);
 
+/** Mã lớp nhận từ form hoặc đường dẫn; không hợp lệ thì báo lỗi dữ liệu, không để lọt lỗi CSDL. */
+export const classIdSchema = z.coerce.number({ error: "Mã lớp không hợp lệ." }).int().positive();
+
 export const changeTeacherSchema = z.object({
-  classId: z.coerce.number().int().positive(),
+  classId: classIdSchema,
   teacherId: z.coerce
     .number({ error: "Hãy chọn giảng viên." })
     .int()

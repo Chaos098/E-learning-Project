@@ -46,6 +46,12 @@ export const createTeacherSchema = z.object({ name, email, password, salaryCoeff
 
 export const createAdminSchema = z.object({ name, email, password });
 
+/** Admin tạo tài khoản học viên (nạp Excel, US-63): như tự đăng ký nhưng không cần nhập lại mật khẩu. */
+export const createStudentSchema = z.object({ name, email, password });
+
+/** Sửa họ tên tài khoản. */
+export const accountNameSchema = name;
+
 export const updateSalarySchema = z.object({
   userId: z.coerce.number().int().positive(),
   salaryCoefficient,
@@ -58,4 +64,5 @@ export const setUserStatusSchema = z.object({
 
 export type RegisterInput = z.input<typeof registerSchema>;
 export type CreateTeacherInput = z.input<typeof createTeacherSchema>;
+export type CreateStudentInput = z.input<typeof createStudentSchema>;
 export type CreateAdminInput = z.input<typeof createAdminSchema>;

@@ -6,6 +6,7 @@ import { DataTable, DataTableBody, DataTableHead, EmptyRow, Td, Th, Tr } from "@
 import { Pagination } from "@/components/pagination";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
+import { PrintButton } from "@/components/print-button";
 import { formatDate, formatVnd } from "@/lib/format";
 import { enumParam, pageParam } from "@/lib/params";
 import { cn } from "@/lib/utils";
@@ -37,9 +38,18 @@ export default async function AdminClassesPage({ searchParams }: PageProps<"/adm
         title="Lớp học"
         description={`${total} lớp`}
         actions={
-          <Link href="/admin/classes/new" className={buttonVariants()}>
-            + Mở lớp
-          </Link>
+          <>
+            <a
+              href={`/admin/exports/classes?${new URLSearchParams({ status: status ?? "" })}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Xuất Excel
+            </a>
+            <PrintButton />
+            <Link href="/admin/classes/new" className={buttonVariants()}>
+              + Mở lớp
+            </Link>
+          </>
         }
       />
       <nav aria-label="Lọc theo trạng thái" className="mb-4 flex flex-wrap gap-1">
@@ -83,7 +93,7 @@ export default async function AdminClassesPage({ searchParams }: PageProps<"/adm
                 </Link>
               </Td>
               <Td label="Môn học">{item.course.name}</Td>
-              <Td label="Giảng viên">{item.teacher.user.name}</Td>
+              <Td label="Giảng viên">{item.teacherName}</Td>
               <Td label="Thời gian">
                 {formatDate(item.startDate)} – {formatDate(item.endDate)}
               </Td>

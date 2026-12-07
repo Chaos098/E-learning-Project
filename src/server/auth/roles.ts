@@ -1,5 +1,5 @@
-import type { UserRole } from "@/generated/prisma/client";
 import { ForbiddenError } from "@/server/errors";
+import type { UserRole } from "@/server/shared/enums";
 
 /** Người đang thao tác, lấy từ phiên đăng nhập đã kiểm tra với CSDL. */
 export type Actor = { id: number; role: UserRole; name: string; email: string };

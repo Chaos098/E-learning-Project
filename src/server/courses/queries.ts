@@ -1,100 +1,99 @@
-import type { CourseStatus } from "@/generated/prisma/client";
-import { db } from "@/lib/db";
+// Lớp nghiệp vụ — các thao tác đọc của phân hệ môn học.
 import { type Actor, assertRole } from "@/server/auth/roles";
+import * as classes from "@/server/classes/repository";
+import type {
+  AdminCourseDetail,
+  AdminCourseListItem,
+  AdminLessonDetail,
+  CatalogCourse,
+  PublicCourseDetail,
+} from "@/server/courses/dto";
+import * as courses from "@/server/courses/repository";
+import { settleClasses } from "@/server/enrollments/service";
 import { NotFoundError } from "@/server/errors";
-import { activeStudentCounts } from "@/server/classes/counts";
+import * as learning from "@/server/learning/repository";
+import * as promotions from "@/server/promotions/repository";
+import type { RunningPromotion } from "@/server/promotions/dto";
+import type { CourseStatus } from "@/server/shared/enums";
+import { discountFor, discountPercent } from "@/server/shared/pricing";
+import { pageCount, pageRequest } from "@/server/shared/paging";
 
 export const CATALOG_PAGE_SIZE = 9;
 export const ADMIN_COURSES_PAGE_SIZE = 20;
 
-/** US-10, FR-2.5: danh mục môn học `PUBLISHED`, tìm theo tên, phân trang. Trang công khai. */
-export async function listPublishedCourses(filter: { q?: string; page?: number } = {}) {
-  const page = Math.max(1, filter.page ?? 1);
-  const q = filter.q?.trim();
-  const where = {
-    status: "PUBLISHED" as const,
-    ...(q ? { name: { contains: q, mode: "insensitive" as const } } : {}),
-  };
-  const [total, courses] = await Promise.all([
-    db.course.count({ where }),
-    db.course.findMany({
-      where,
-      orderBy: [{ dateCreated: "desc" }, { id: "desc" }],
-      skip: (page - 1) * CATALOG_PAGE_SIZE,
-      take: CATALOG_PAGE_SIZE,
-      select: {
-        id: true,
-        name: true,
-        description: true,
-        _count: { select: { classes: { where: { status: "UPCOMING" } }, sections: true } },
-      },
-    }),
-  ]);
+function badgeOf(promotion: RunningPromotion | undefined, referenceFee: number | null) {
+  if (!promotion) return null;
+  const fee = referenceFee ?? 0;
+  const percent =
+    promotion.discountType === "PERCENT" && !promotion.maxDiscount
+      ? promotion.discountValue
+      : discountPercent(fee, discountFor(fee, promotion));
+  return { name: promotion.name, endAt: promotion.endAt, percent };
+}
+
+/** US-10, US-52, FR-2.5: danh mục môn `PUBLISHED` (BR-34), tìm theo tên, phân trang, kèm giá khuyến mãi. Trang công khai. */
+export async function listPublishedCourses(
+  filter: { q?: string; page?: number } = {},
+  now: Date = new Date(),
+): Promise<{ total: number; page: number; pageCount: number; courses: CatalogCourse[] }> {
+  await settleClasses(now);
+  const paging = pageRequest(filter.page, CATALOG_PAGE_SIZE);
+  const { total, items } = await courses.listPublishedCourses(filter.q, paging);
+  const running = await promotions.findRunningPromotions(
+    items.map((item) => item.id),
+    now,
+  );
   return {
     total,
-    page,
-    pageCount: Math.max(1, Math.ceil(total / CATALOG_PAGE_SIZE)),
-    courses: courses.map((course) => ({
-      id: course.id,
-      name: course.name,
-      description: course.description,
-      openClassCount: course._count.classes,
-      sectionCount: course._count.sections,
-    })),
+    page: paging.page,
+    pageCount: pageCount(total, CATALOG_PAGE_SIZE),
+    courses: items.map(({ openClassFees, ...item }) => {
+      const promotion = running.get(item.id);
+      const minFee = openClassFees.length > 0 ? Math.min(...openClassFees) : null;
+      const minSalePrice =
+        promotion && openClassFees.length > 0
+          ? Math.min(...openClassFees.map((fee) => fee - discountFor(fee, promotion)))
+          : null;
+      return {
+        ...item,
+        openClassCount: openClassFees.length,
+        minFee,
+        minSalePrice,
+        promotion: badgeOf(promotion, minFee),
+      };
+    }),
   };
 }
 
 /**
- * US-11, FR-2.6: chi tiết môn học cho khách / học viên.
+ * US-11, US-52, FR-2.6: chi tiết môn học cho khách / học viên, kèm giá khuyến mãi của từng lớp.
  * Chỉ trả về tên chương và tên bài học — không trả nội dung, video hay file (chưa được mở quyền).
  */
-export async function getPublishedCourseDetail(courseId: number) {
-  const course = await db.course.findFirst({
-    where: { id: courseId, status: "PUBLISHED" },
-    select: {
-      id: true,
-      name: true,
-      description: true,
-      sections: {
-        orderBy: { orderNo: "asc" },
-        select: {
-          id: true,
-          name: true,
-          orderNo: true,
-          lessons: { orderBy: { orderNo: "asc" }, select: { id: true, title: true, orderNo: true } },
-        },
-      },
-      classes: {
-        where: { status: "UPCOMING" },
-        orderBy: [{ startDate: "asc" }, { id: "asc" }],
-        select: {
-          id: true,
-          name: true,
-          tuitionFee: true,
-          depositAmount: true,
-          startDate: true,
-          endDate: true,
-          maxStudents: true,
-          teacher: { select: { user: { select: { name: true } } } },
-        },
-      },
-    },
-  });
+export async function getPublishedCourseDetail(
+  courseId: number,
+  now: Date = new Date(),
+): Promise<PublicCourseDetail | null> {
+  await settleClasses(now);
+  const course = await courses.findPublishedCourseOutline(courseId);
   if (!course) return null;
-  const counts = await activeStudentCounts(course.classes.map((item) => item.id));
+  const [counts, running] = await Promise.all([
+    classes.countActiveStudents(course.classes.map((item) => item.id)),
+    promotions.findRunningPromotions([course.id], now),
+  ]);
+  const promotion = running.get(course.id);
+  const fees = course.classes.map((item) => item.tuitionFee);
   return {
     ...course,
-    classes: course.classes.map((item) => ({
-      id: item.id,
-      name: item.name,
-      teacherName: item.teacher.user.name,
-      tuitionFee: item.tuitionFee,
-      depositAmount: item.depositAmount,
-      startDate: item.startDate,
-      endDate: item.endDate,
-      maxStudents: item.maxStudents,
-      seatsLeft: Math.max(0, item.maxStudents - (counts.get(item.id) ?? 0)),
-    })),
+    promotion: badgeOf(promotion, fees.length > 0 ? Math.min(...fees) : null),
+    classes: course.classes.map((item) => {
+      const discount = promotion ? discountFor(item.tuitionFee, promotion) : 0;
+      return {
+        ...item,
+        seatsLeft: Math.max(0, item.maxStudents - (counts.get(item.id) ?? 0)),
+        salePrice: discount > 0 ? item.tuitionFee - discount : null,
+        percent: discountPercent(item.tuitionFee, discount),
+      };
+    }),
   };
 }
 
@@ -102,91 +101,35 @@ export async function getPublishedCourseDetail(courseId: number) {
 export async function adminListCourses(
   actor: Actor | null,
   filter: { q?: string; status?: CourseStatus; page?: number } = {},
-) {
+): Promise<{ total: number; page: number; pageCount: number; courses: AdminCourseListItem[] }> {
   assertRole(actor, "ADMIN");
-  const page = Math.max(1, filter.page ?? 1);
-  const q = filter.q?.trim();
-  const where = {
-    ...(filter.status ? { status: filter.status } : {}),
-    ...(q ? { name: { contains: q, mode: "insensitive" as const } } : {}),
-  };
-  const [total, courses] = await Promise.all([
-    db.course.count({ where }),
-    db.course.findMany({
-      where,
-      orderBy: [{ dateCreated: "desc" }, { id: "desc" }],
-      skip: (page - 1) * ADMIN_COURSES_PAGE_SIZE,
-      take: ADMIN_COURSES_PAGE_SIZE,
-      select: {
-        id: true,
-        name: true,
-        status: true,
-        dateCreated: true,
-        dateEnd: true,
-        _count: { select: { sections: true, classes: true } },
-      },
-    }),
-  ]);
-  return { total, page, pageCount: Math.max(1, Math.ceil(total / ADMIN_COURSES_PAGE_SIZE)), courses };
+  const paging = pageRequest(filter.page, ADMIN_COURSES_PAGE_SIZE);
+  const { total, items } = await courses.listCoursesForAdmin({ q: filter.q, status: filter.status }, paging);
+  return { total, page: paging.page, pageCount: pageCount(total, ADMIN_COURSES_PAGE_SIZE), courses: items };
 }
 
 /** Môn học kèm toàn bộ chương và bài học để Admin soạn nội dung. */
-export async function adminGetCourse(actor: Actor | null, courseId: number) {
+export async function adminGetCourse(actor: Actor | null, courseId: number): Promise<AdminCourseDetail> {
   assertRole(actor, "ADMIN");
-  const course = await db.course.findUnique({
-    where: { id: courseId },
-    include: {
-      admin: { select: { user: { select: { name: true } } } },
-      sections: {
-        orderBy: { orderNo: "asc" },
-        include: { lessons: { orderBy: { orderNo: "asc" } } },
-      },
-      _count: { select: { classes: true } },
-    },
-  });
+  const course = await courses.findCourseForAdmin(courseId);
   if (!course) throw new NotFoundError("Không tìm thấy môn học.");
   return course;
 }
 
-export async function adminGetLesson(actor: Actor | null, lessonId: number) {
+export async function adminGetLesson(actor: Actor | null, lessonId: number): Promise<AdminLessonDetail> {
   assertRole(actor, "ADMIN");
-  const lesson = await db.lesson.findUnique({
-    where: { id: lessonId },
-    include: {
-      section: {
-        select: { id: true, name: true, orderNo: true, course: { select: { id: true, name: true } } },
-      },
-    },
-  });
+  const lesson = await courses.findLessonForAdmin(lessonId);
   if (!lesson) throw new NotFoundError("Không tìm thấy bài học.");
   return lesson;
 }
 
 /**
  * FR-2.4: ai được tải file đính kèm của bài học.
- * Admin: mọi bài. Giảng viên: bài của môn có lớp mình dạy.
- * Học viên: từ Sprint 2, khi đã được mở quyền vào lớp của môn (BR-10) — hiện chưa có bảng `study` nên chưa cho tải.
+ * Admin: mọi bài. Giảng viên: bài của môn có lớp mình dạy. Học viên: đã cọc hoặc trả đủ ở một lớp của môn (BR-10, TD-10).
  */
 export async function canDownloadLessonAttachment(actor: Actor | null, lessonId: number): Promise<boolean> {
   if (!actor) return false;
   if (actor.role === "ADMIN") return true;
-  if (actor.role === "TEACHER") {
-    const count = await db.class.count({
-      where: { teacherId: actor.id, course: { sections: { some: { lessons: { some: { id: lessonId } } } } } },
-    });
-    return count > 0;
-  }
-  return false;
-}
-
-/** Đường dẫn file đính kèm của bài học nếu người dùng được tải (FR-2.4). */
-export async function getLessonAttachmentForDownload(
-  actor: Actor | null,
-  lessonId: number,
-): Promise<{ status: "unauthenticated" | "forbidden" | "missing" } | { status: "ok"; path: string }> {
-  if (!actor) return { status: "unauthenticated" };
-  if (!(await canDownloadLessonAttachment(actor, lessonId))) return { status: "forbidden" };
-  const lesson = await db.lesson.findUnique({ where: { id: lessonId }, select: { attachmentUrl: true } });
-  if (!lesson?.attachmentUrl) return { status: "missing" };
-  return { status: "ok", path: lesson.attachmentUrl };
+  if (actor.role === "TEACHER") return courses.teacherTeachesLesson(actor.id, lessonId);
+  return learning.studentCanAccessLesson(actor.id, lessonId);
 }

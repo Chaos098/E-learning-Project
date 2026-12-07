@@ -71,7 +71,27 @@ describe("US-12: Admin mở lớp và phân công giảng viên", () => {
 
   it("ngày khai giảng không ở quá khứ (giờ server)", async () => {
     await expect(openClass(admin, classInput({ startDate: dateFromToday(-1) }))).rejects.toThrow(/quá khứ/);
-    await expect(openClass(admin, classInput({ startDate: dateFromToday(0) }))).resolves.toBeDefined();
+  });
+
+  it("BR-35 (Q-84): ngày khai giảng cách ngày mở lớp ít nhất 7 ngày", async () => {
+    await expect(openClass(admin, classInput({ startDate: dateFromToday(0) }))).rejects.toThrow(
+      /ít nhất 7 ngày/,
+    );
+    await expect(openClass(admin, classInput({ startDate: dateFromToday(6) }))).rejects.toThrow(
+      /ít nhất 7 ngày/,
+    );
+    await expect(openClass(admin, classInput({ startDate: dateFromToday(7) }))).resolves.toBeDefined();
+  });
+
+  it("BR-35: dời ngày khai giảng của lớp đã mở vẫn phải cách ngày mở lớp ít nhất 7 ngày", async () => {
+    const created = await openClass(admin, classInput({ name: "MOVE", startDate: dateFromToday(10) }));
+    const { courseId: _courseId, ...rest } = classInput({ name: "MOVE" });
+    void _courseId;
+    await expect(updateClass(admin, created.id, { ...rest, startDate: dateFromToday(5) })).rejects.toThrow(
+      /ít nhất 7 ngày/,
+    );
+    const moved = await updateClass(admin, created.id, { ...rest, startDate: dateFromToday(8) });
+    expect(moved.startDate.toISOString().slice(0, 10)).toBe(dateFromToday(8));
   });
 
   it("không mở lớp cho môn đã ngừng hoặc sau ngày ngừng mở lớp mới", async () => {
@@ -132,7 +152,7 @@ describe("US-13: giảng viên xem lớp được phân công", () => {
     const mine = await openClass(admin, classInput({ name: "MINE", teacherId: String(otherTeacher.id) }));
     const list = await teacherListClasses(otherTeacher);
     expect(list.some((item) => item.id === mine.id)).toBe(true);
-    expect(list.every((item) => item.teacher.userId === otherTeacher.id)).toBe(true);
+    expect(list.every((item) => item.teacherId === otherTeacher.id)).toBe(true);
 
     const detail = await teacherGetClass(otherTeacher, mine.id);
     expect(detail.course.id).toBe(courseId);

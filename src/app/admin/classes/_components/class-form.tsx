@@ -121,6 +121,7 @@ export function ClassForm({
         label="Ngày khai giảng"
         type="date"
         required
+        hint="Cách ngày mở lớp ít nhất 7 ngày để học viên kịp đăng ký."
         defaultValue={value("startDate")}
         errors={errors.startDate}
       />

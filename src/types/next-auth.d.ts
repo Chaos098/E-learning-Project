@@ -1,6 +1,6 @@
 import type { DefaultSession } from "next-auth";
 
-import type { UserRole } from "@/generated/prisma/client";
+import type { UserRole } from "@/server/shared/enums";
 
 declare module "next-auth" {
   interface Session {
