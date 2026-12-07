@@ -16,7 +16,10 @@ const NAV: Record<UserRole, ShellNavItem[]> = {
     { href: "/admin/reports", label: "Thống kê", icon: "chart" },
     { href: "/admin/imports", label: "Nạp dữ liệu", icon: "upload" },
   ],
-  TEACHER: [{ href: "/teacher", label: "Lớp của tôi", icon: "book" }],
+  TEACHER: [
+    { href: "/teacher", label: "Lớp của tôi", icon: "book", exact: true },
+    { href: "/teacher/questions", label: "Ngân hàng câu hỏi", icon: "question" },
+  ],
   STUDENT: [
     { href: "/student", label: "Môn học của tôi", icon: "home", exact: true },
     { href: "/student/cart", label: "Giỏ đăng ký", icon: "cart" },

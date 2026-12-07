@@ -939,6 +939,11 @@ erDiagram
   - (e) Có cần chức năng **dạy thay** một buổi (giảng viên khác dạy, người đó được tính giờ) không? Đề xuất: **không** trong giai đoạn này.
   - (f) Có cần **điểm danh học viên** không? Đề xuất: **không**, chỉ chấm công giảng viên.
 - **Trả lời của PO:**
+  - (a) Lương đầu vào cho mỗi giảng viên là như nhau, có thể sẽ chêch nhau ở mức hệ số lương (tăng dựa vào thâm niên làm việc e.g: 1.0 (mức ban đầu), 1.5, 1.8, 2.0, ...)
+  - (b) Giảng viên tự chấm công
+  - (c) Đi muộn về sớm sẽ tính theo phút rồi trừ theo hệ số thời gian (ví dụ: ngày 06/12/2026 ca lớp dạy 2 tiếng mà chấm công trễ 5 phút thì lương ngày hôm đó sẽ = lương cơ bản * hệ số lương * hệ số thời gian (= thời gian làm việc thực tế / thời gian được phân công) ), tuy nhiên chấm công sớm hay về muộn sẽ không được tính
+  - (e) Theo đề xuất
+  - (f) Theo đề xuất
 
 ### Q-96 · Sửa số liệu thống kê bằng Excel rồi nạp lại (Q-70 và Q-71 đang mâu thuẫn)
 

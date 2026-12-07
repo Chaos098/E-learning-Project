@@ -61,3 +61,20 @@ export type ExpenseStatus = (typeof EXPENSE_STATUSES)[number];
 
 export const IMPORT_STATUSES = ["SUCCEEDED", "FAILED"] as const;
 export type ImportStatus = (typeof IMPORT_STATUSES)[number];
+
+// ---------- Sprint 5: câu hỏi, thi cuối kỳ, quiz ----------
+
+export const QUESTION_TYPES = ["SINGLE", "ESSAY"] as const;
+export type QuestionType = (typeof QUESTION_TYPES)[number];
+
+export const QUESTION_STATUSES = ["ACTIVE", "HIDDEN"] as const;
+export type QuestionStatus = (typeof QUESTION_STATUSES)[number];
+
+export const ATTEMPT_STATUSES = ["IN_PROGRESS", "SUBMITTED", "GRADED"] as const;
+export type AttemptStatus = (typeof ATTEMPT_STATUSES)[number];
+
+export const QUIZ_TYPES = ["MCQ", "FILE"] as const;
+export type QuizType = (typeof QUIZ_TYPES)[number];
+
+export const QUIZ_STATUSES = ["DRAFT", "PUBLISHED", "CLOSED"] as const;
+export type QuizStatus = (typeof QUIZ_STATUSES)[number];

@@ -125,6 +125,8 @@ export async function deleteSection(actor: Actor | null, sectionId: number | str
     // Đếm trong cùng transaction: bài học thêm vào giữa chừng không bị xoá theo chương (khoá ngoại CASCADE).
     if ((await courses.countLessonsInSection(id, ctx)) > 0)
       throw new BusinessError("Chương còn bài học. Hãy xoá các bài học trong chương trước.");
+    if ((await courses.countQuizzesInSection(id, ctx)) > 0)
+      throw new BusinessError("Chương đã có quiz trong lớp nên không xoá được (BR-19).");
     await courses.deleteSection(ctx, id);
     await courses.renumberSections(ctx, section.courseId);
   });

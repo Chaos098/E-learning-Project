@@ -4,15 +4,18 @@ import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
-import { formatDate, formatDateTime, formatVnd, toDateInputValue } from "@/lib/format";
+import { formatDate, formatDateTime, formatVnd, toDateInputValue, toDateTimeInputValue } from "@/lib/format";
 import { idParam } from "@/lib/params";
 import { requireActor } from "@/server/auth/session";
 import { changeTeacherAction, updateClassAction } from "@/server/classes/actions";
 import { adminGetClass, listActiveTeachers } from "@/server/classes/queries";
 import { NotFoundError } from "@/server/errors";
+import { scheduleExamAction } from "@/server/exams/actions";
+import { adminExamView } from "@/server/exams/queries";
 
 import { ClassForm } from "../_components/class-form";
 import { ChangeTeacherForm } from "./change-teacher-form";
+import { ExamScheduleForm } from "./exam-schedule-form";
 
 export const metadata: Metadata = { title: "Lớp học" };
 
@@ -28,6 +31,7 @@ export default async function AdminClassDetailPage({ params }: PageProps<"/admin
     }),
     listActiveTeachers(actor),
   ]);
+  const exam = await adminExamView(actor, id);
   const teacherOptions = teachers.map((teacher) => ({
     id: teacher.id,
     label: `${teacher.name} (${teacher.email})`,
@@ -135,19 +139,57 @@ export default async function AdminClassDetailPage({ params }: PageProps<"/admin
             <h2 id="exam-heading" className="mb-2 font-semibold">
               Đề thi cuối kỳ
             </h2>
-            {item.exam ? (
-              <>
-                <p className="flex items-center gap-2">
-                  Trạng thái: <StatusBadge status={item.exam.status} />
-                </p>
-                <p className="mt-1 text-neutral-600">
-                  {item.exam.status === "DISABLED"
-                    ? "Đề được tạo sẵn khi mở lớp, học viên chưa thấy. Lên lịch thi và random câu hỏi sẽ có khi có ngân hàng câu hỏi."
-                    : (item.exam.name ?? "")}
-                </p>
-              </>
+            <p className="flex items-center gap-2">
+              Trạng thái: <StatusBadge status={exam.phase === "UNSCHEDULED" ? "DISABLED" : exam.phase} />
+              {exam.answersPublishedAt ? <span className="text-subtle">· đã công bố điểm</span> : null}
+            </p>
+            {exam.status !== "DISABLED" ? (
+              <dl className="mt-2 grid gap-1 text-neutral-700">
+                <div>
+                  <dt className="inline font-medium">Đề: </dt>
+                  <dd className="inline">{exam.name}</dd>
+                </div>
+                <div>
+                  <dt className="inline font-medium">Thời gian: </dt>
+                  <dd className="inline">
+                    {exam.openAt ? formatDateTime(exam.openAt) : "—"} –{" "}
+                    {exam.closeAt ? formatDateTime(exam.closeAt) : "—"}, làm {exam.durationMinutes} phút, tối
+                    đa {exam.maxAttempts} lần
+                  </dd>
+                </div>
+                <div data-testid="exam-question-count">
+                  <dt className="inline font-medium">Câu hỏi: </dt>
+                  <dd className="inline">
+                    {exam.singleCount} trắc nghiệm + {exam.essayCount} tự luận · {exam.answerCount} bài làm
+                  </dd>
+                </div>
+              </dl>
             ) : (
-              <p className="text-red-700">Lớp chưa có đề thi cuối kỳ.</p>
+              <p className="mt-1 text-neutral-600">
+                Đề được tạo sẵn khi mở lớp; học viên chưa thấy cho tới khi có lịch thi.
+              </p>
+            )}
+            {exam.locked ? (
+              <p className="text-subtle mt-2 text-xs">
+                Đề đã mở hoặc đã có bài làm nên không đổi lịch, không random lại được.
+              </p>
+            ) : item.status === "CANCELLED" || item.status === "FINISHED" ? null : (
+              <div className="mt-3">
+                <ExamScheduleForm
+                  action={scheduleExamAction.bind(null, item.id)}
+                  available={exam.available}
+                  initial={{
+                    name: exam.name ?? `Thi cuối kỳ ${item.name}`,
+                    description: exam.description ?? "",
+                    openAt: toDateTimeInputValue(exam.openAt),
+                    closeAt: toDateTimeInputValue(exam.closeAt),
+                    durationMinutes: String(exam.durationMinutes ?? 60),
+                    maxAttempts: String(exam.maxAttempts),
+                    singleCount: String(exam.singleCount || Math.min(exam.available.single, 10)),
+                    essayCount: String(exam.essayCount || Math.min(exam.available.essay, 2)),
+                  }}
+                />
+              </div>
             )}
           </section>
         </div>

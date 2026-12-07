@@ -197,6 +197,11 @@ export async function countLessonsInSection(sectionId: number, ctx?: DbContext):
   return conn(ctx).lesson.count({ where: { sectionId } });
 }
 
+/** Số quiz của chương trong các lớp (Sprint 5): chương đã có quiz thì không xoá được. */
+export async function countQuizzesInSection(sectionId: number, ctx?: DbContext): Promise<number> {
+  return conn(ctx).quiz.count({ where: { sectionId } });
+}
+
 /** Thêm chương vào cuối môn học (số thứ tự = lớn nhất + 1). Gọi trong transaction. */
 export async function appendSection(
   ctx: DbContext,

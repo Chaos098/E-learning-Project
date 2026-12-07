@@ -74,7 +74,22 @@ async function main() {
   await db.expense.deleteMany({ where: { note: { startsWith: "E2E" } } });
   await db.importLog.deleteMany({ where: { fileName: { startsWith: "e2e-" } } });
 
+  // Sprint 5: bài làm, quiz, câu hỏi của lớp / môn / tài khoản E2E.
+  await db.answer.deleteMany({ where: { OR: [{ exam: { class: classFilter } }, { student: e2eStudent }] } });
+  await db.quizResult.deleteMany({
+    where: { OR: [{ quiz: { class: classFilter } }, { student: e2eStudent }] },
+  });
+  await db.quiz.deleteMany({ where: { class: classFilter } });
   await db.exam.deleteMany({ where: { class: classFilter } });
+  await db.question.deleteMany({
+    where: {
+      OR: [
+        { course: courseFilter },
+        { teacher: { user: testEmail } },
+        { description: { startsWith: "E2E" } },
+      ],
+    },
+  });
   await db.class.deleteMany({ where: classFilter });
   await db.course.deleteMany({ where: courseFilter });
   const users = await db.user.deleteMany({ where: testEmail });

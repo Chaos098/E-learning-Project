@@ -49,6 +49,12 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 
 ## Nhật ký trong sprint
 
+### Sprint 5 — Câu hỏi, đề thi, làm bài, quiz (07/12)
+
+| Ngày | Đã làm | Lỗi, vướng mắc | Đang dở | Việc tiếp theo |
+|---|---|---|---|---|
+| 07/12 (chiều) | PO cho commit, push, merge PR #2 vào `main` (CI pass). Sprint 5 trên nhánh `feature/sprint-5-exam-quiz`: migration 10 bảng theo ERD v1.2; phân hệ `questions/`, `exams/`, `quizzes/`; trang ngân hàng câu hỏi, lên lịch thi, làm bài (tự lưu, đồng hồ, tự nộp), chấm tự luận, công bố, quiz trắc nghiệm / nộp file, điểm quá trình; test thuần `scoring`, test tích hợp thi (16) và quiz (8); E2E AT-06, AT-07 | Migration lần đầu lỗi vì trùng tên CHECK `exam_max_attempts_check` (đã có từ Sprint 1) — bỏ dòng trùng; `gh pr edit` cần quyền `read:org` nên cập nhật PR bằng REST API; AT-06 cần lớp đã khai giảng mà giao diện không mở được (BR-35) → thêm `scripts/e2e-fixture.ts` | US-45 lương ⛔ Q-95 | Chờ PO cho commit Sprint 5; Sprint 7 bàn giao. Kết quả: `npm run check` 469 / 469, E2E 46 / 46, build thành công |
+
 ### Sprint 4 — Voucher, thống kê, nhập xuất Excel / PDF (06/12, kế hoạch cũ 04/12)
 
 | Ngày | Đã làm | Lỗi, vướng mắc | Đang dở | Việc tiếp theo |
@@ -73,6 +79,67 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 | 05/12 | PO cho commit: tài liệu `197e786`, Sprint 2 `5d3f294`; push lên PR #2, CI pass (1 phút 9 giây). Sửa tiêu đề và mô tả PR #2 cho khớp ba phần nội dung. Thêm nhật ký trong sprint vào file này theo yêu cầu của PO | Báo cáo Sprint 2 viết ngày 02/12 nhưng 05/12 mới commit, nên 3 ngày nhóm không thấy được trên GitHub; trên `main` vẫn chưa thấy vì PR #2 chưa merge. **Lịch trễ 2 ngày:** S3 (03/12) và S4 (04/12) theo PLAN.md chưa bắt đầu (TD-14). Hạn trả lời Q-91 → Q-98 (03/12) đã qua (TD-11) | PR #2 chờ một thành viên nhóm review rồi merge. Báo cáo Sprint 2 ghi "chưa commit" là đúng với lúc viết (02/12); từ 05/12 đã commit | PO trả lời Q-91 (chặn khuyến mãi, voucher, thống kê, nạp Excel); PO quyết định cách xử lý lịch trễ (TD-14); bắt đầu Sprint 3 bằng phần không chờ câu hỏi: đăng ký và thanh toán theo giá gốc |
 | 03 – 04/12 | Không có commit và không có phiên làm việc nào được ghi nhận | Sprint 3 chưa bắt đầu: chờ PO cho commit Sprint 2 và trả lời Q-91 → Q-98 | — | — |
 | 02/12 | **Tài liệu:** ghi câu trả lời Q-39 → Q-90 vào QA.md v0.3, hỏi tiếp Q-91 → Q-98, thêm giả định G-6, G-7; requirement.md lên v1.3; PLAN.md xếp lại theo hạn 07/12; cập nhật TD-04, TD-08 → TD-12. **Code (T-2.1 → T-2.6):** repository, DTO, `src/server/data`, `shared`; tái cấu trúc mã Sprint 1; luật ESLint phân tầng; BR-35; architecture.md v1.1. **Kiểm tra (T-2.7):** Tester kiểm tra độc lập, thêm 56 test; `npm run check` 119 / 119; E2E 24 / 24 (chạy 2 lần); build thành công. Viết báo cáo cuối Sprint 2 | Docker Desktop không chạy, phải bật lại. Lệnh `git reset` thiếu `--` làm bỏ qua bước tạo `files/rules.ts`, phải tạo lại. Tester tìm ra lỗi `updateClass` không kiểm tra mã lớp; đếm bài học ngoài transaction khi xoá chương; luật ESLint để lọt import tương đối và `import()` động — cả ba đã sửa trong ngày | Toàn bộ thay đổi chưa commit, chờ PO cho phép; 4 góp ý nhỏ của Tester (TD-13) | PO cho commit; PO trả lời Q-91 → Q-98 |
+
+---
+
+## Sprint 5 — Câu hỏi, đề thi, làm bài, quiz (07/12/2026)
+
+Báo cáo viết ngày 07/12/2026. Làm trên nhánh `feature/sprint-5-exam-quiz` (tách từ `main` sau khi merge PR #2), **chưa commit** (chờ PO cho phép).
+
+### 1. Kết quả so với mục tiêu
+
+**Mục tiêu:** thi cuối kỳ (soạn câu hỏi, lên lịch và random đề, làm bài, chấm, công bố, điểm cuối kỳ) và quiz theo chương (trắc nghiệm 2 lần, nộp file, chấm, điểm quá trình); lương theo giờ dạy nếu PO trả lời Q-95.
+**Kết quả:** 14 / 15 user story, 68 / 81 SP code xong. **US-45 (lương, 13 SP) chưa làm**: Q-95 (bảng lịch học, cách chấm công, lương theo giờ chung hay riêng) chưa có câu trả lời, nên story chưa đạt Definition of Ready và không tự thêm bảng khi PO chưa duyệt. Trạng thái 👀: chưa commit, chưa có thành viên nhóm review.
+
+| Hạng mục demo | Kết quả | Cách kiểm chứng |
+|---|---|---|
+| AT-06: giảng viên soạn câu hỏi, Admin lên lịch và random đề, học viên trả đủ làm bài và nộp, mới cọc bị chặn, giảng viên chấm tự luận, công bố, học viên thấy điểm và đáp án | Đạt (đề 4 câu thay vì 20 câu để kịch bản chạy nhanh) | `e2e/sprint5.spec.ts` (máy tính, điện thoại); `exams/service.test.ts` (16 test) |
+| AT-07: quiz trắc nghiệm làm 2 lần lấy điểm lần sau cùng, quiz khoá khi có bài làm, quiz nộp file được chấm, điểm quá trình | Đạt | `e2e/sprint5.spec.ts`; `quizzes/service.test.ts` (8 test) |
+| AT-08: lương | **Chưa làm** (⛔ Q-95) | — |
+| PO / nhóm chạy thử | **Chưa có kết quả** | |
+
+### 2. Đã hoàn thành
+
+| User story / việc | Sản phẩm | Test |
+|---|---|---|
+| T-5.1 schema | Migration `sprint5_exam_quiz`: 10 bảng, cột lịch thi của `exam`, CHECK và chỉ mục duy nhất một phần "đúng 1 đáp án đúng" theo từ điển dữ liệu mục 2.5, 2.6 | Test tích hợp thử ghi 2 đáp án đúng bị CSDL chặn |
+| US-26, US-27 | Ngân hàng câu hỏi theo môn của giảng viên (menu mới "Ngân hàng câu hỏi"): trắc nghiệm 2 – 6 phương án đúng 1 đáp án, tự luận; ẩn / hiện; câu đã có trong bài làm thì khoá (BR-23) | `exams/service.test.ts` |
+| US-30, US-31 | Admin lên lịch thi ở trang chi tiết lớp: giờ mở / đóng trong thời gian học, thời lượng, số lần làm; random câu `ACTIVE` không trùng; random lại được tới giờ mở | `exams/service.test.ts`, `shared/scoring.test.ts` |
+| US-33, US-34 | Trang thi của học viên (Chưa mở / Đang mở / Đã đóng / Đã làm / Đã có điểm); làm bài lưu từng câu, đồng hồ đếm ngược, tự nộp khi hết giờ (G-11); chỉ đơn trả đủ được thi (BR-10); không gửi đáp án khi đang làm (BR-24) | Test tích hợp, E2E |
+| US-35 → US-38 | Tự chấm trắc nghiệm khi nộp; giảng viên chấm tự luận; công bố khi đề đã đóng và mọi bài đã chấm; ghi điểm cuối kỳ là lần cao nhất | Test tích hợp, E2E |
+| US-41 → US-44 | Quiz theo chương: trắc nghiệm (giới hạn phút, 2 lần) hoặc nộp file (hạn nộp, 1 lần); publish; khoá khi có bài làm; tự chấm, giảng viên chấm bài nộp; điểm quá trình (G-12) ghi vào `middle_exam_point` | `quizzes/service.test.ts`, E2E |
+
+Kết quả ngày 07/12: `npm run check` pass (lint, typecheck, format, **469 / 469** test, 27 file); `npm run test:e2e` **46 / 46** (máy tính và điện thoại, gồm 4 lượt mới của AT-06, AT-07); `npm run build` thành công.
+
+### 3. Chưa thực hiện
+
+| Việc | Lý do | Xử lý |
+|---|---|---|
+| US-45 tính lương theo giờ dạy, AT-08 | Q-95 chưa trả lời; cần bảng lịch học, chấm công, `salary_config` mà PO chưa duyệt | Chờ PO; nếu PO chọn cách đơn giản (lương theo giờ chung, giờ dạy theo lịch cố định) thì làm trong 1 buổi |
+| Nạp / xuất câu hỏi, điểm (TD-17) | Ưu tiên luồng thi và quiz | Thêm `RowHandler` cho `imports/` và sheet xuất khi còn thời gian |
+| Xem trước đề kèm đáp án (US-32, Should) | Ngoài phần Must | Sprint 6 nếu còn thời gian |
+| Nhóm review, PO cho commit | Chưa có | — |
+
+### 4. Thiếu sót
+
+- Bài thi / quiz quá giờ chỉ được tự nộp khi có người mở trang (G-11); trước đó bài vẫn ở trạng thái "Đang làm" trong danh sách.
+- Đề trong E2E chỉ 4 câu (AT-06 nêu 30 câu hỏi, đề 20 câu); số câu không ảnh hưởng logic, test tích hợp đã random trên ngân hàng lớn hơn.
+- Ngân hàng câu hỏi chưa có tìm kiếm, phân trang.
+- Câu hỏi thử "Kiểu dữ liệu nào lưu số nguyên trong Python?" mình tạo khi chạy thử nằm trong CSDL demo của môn Python (có thể ẩn hoặc giữ làm mẫu).
+
+### 5. Lỗi đã mắc và cách tránh
+
+| Lỗi | Hậu quả | Cách tránh từ nay |
+|---|---|---|
+| Thêm CHECK `exam_max_attempts_check` đã có từ migration Sprint 1 | Migration lỗi, phải sửa lại | Trước khi thêm ràng buộc, tìm tên trong `prisma/migrations/` |
+| Kịch bản E2E chờ thông báo thành công mà `ActionForm` chỉ hiện lỗi | Test treo tới hết thời gian chờ | Chờ theo trạng thái trên trang (nút biến mất, nhãn đổi) |
+| Hàm thuần export từ `service.ts` (tính điểm, khoá đề) | Test phân quyền đòi đăng ký như hàm cần quyền | Hàm thuần đặt ở `src/server/shared/scoring.ts` |
+
+### 6. Lưu ý cho Sprint 7 (bàn giao)
+
+- PO cho commit Sprint 5, mở PR từ `feature/sprint-5-exam-quiz`; quyết định TD-18 (múi giờ CSDL) và Q-95 (lương).
+- Seed thêm câu hỏi mẫu và một đề đã lên lịch cho buổi demo (TD-15).
+- Chạy lại toàn bộ `npm run check`, `npm run test:e2e`, `npm run build` trên máy sạch trước khi nộp.
 
 ---
 

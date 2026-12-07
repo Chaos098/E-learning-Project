@@ -20,7 +20,12 @@ test.describe("US-02, US-03: đăng nhập theo 3 vai trò", () => {
         "Nạp dữ liệu",
       ],
     },
-    { role: "Giảng viên", email: ACCOUNTS.teacher, home: "/teacher", menu: ["Lớp của tôi"] },
+    {
+      role: "Giảng viên",
+      email: ACCOUNTS.teacher,
+      home: "/teacher",
+      menu: ["Lớp của tôi", "Ngân hàng câu hỏi"],
+    },
     {
       role: "Học viên",
       email: ACCOUNTS.student,

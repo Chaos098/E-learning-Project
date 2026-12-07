@@ -1053,6 +1053,8 @@ Các điểm dưới đây do Claude Code suy ra từ câu trả lời của PO 
 | G-8 | (Q-97, quá hạn) Mỗi đơn trả đủ dùng tối đa 1 voucher. Voucher hoá đơn bỏ **mọi** khuyến mãi trong đơn; voucher môn chỉ bỏ khuyến mãi của các lớp thuộc môn áp dụng, các lớp khác giữ khuyến mãi. Giỏ hiện hai tổng để học viên tự chọn | US-56 | ⏳ Làm theo đề xuất từ 06/12, PO có thể sửa |
 | G-9 | (Q-98, quá hạn) Thu theo tháng chia 4 cột: thu từ đơn mới (đơn tạo trong tháng) · thu phần còn lại của đơn tạo các tháng trước · hoàn tiền (số âm) · tổng thu thuần | US-60 | ⏳ Làm theo đề xuất từ 06/12, PO có thể sửa |
 | G-10 | (Q-96, quá hạn) Thống kê chỉ xuất Excel / PDF, không nạp lại; "người quản lý trung tâm" là một tài khoản Admin | US-63 | ⏳ Làm theo đề xuất từ 06/12, PO có thể sửa |
+| G-11 | (Sprint 5, không cần hỏi PO) Hệ thống không có tiến trình chạy nền: trạng thái đề thi tính theo giờ server lúc đọc; bài thi / quiz quá giờ được tự nộp khi có người mở trang và bằng đồng hồ đếm ngược ở trình duyệt | US-33, US-34, US-42 | ✅ Làm từ 07/12 |
+| G-12 | (Sprint 5) Đề thi thang 10, mỗi câu 10 / số câu làm tròn 2 chữ số; câu tự luận bỏ trống tự được 0 điểm. Điểm quá trình = trung bình điểm quiz các chương đã có điểm, quy về thang 10 (quiz trắc nghiệm theo tổng điểm câu, quiz nộp file chấm thang 10) | US-35, US-38, US-44 | ✅ Làm từ 07/12 |
 
 ### A.4 Đã chốt ngày 02/12 (Q-39 → Q-90)
 
