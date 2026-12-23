@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/app-shell";
 import { DataTable, DataTableBody, DataTableHead, EmptyRow, Td, Th, Tr } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
+import { buttonVariants } from "@/components/ui/button";
 import { firstParam, idParam } from "@/lib/params";
 import { requireActor } from "@/server/auth/session";
 import { teacherGradebook } from "@/server/classes/queries";
@@ -40,7 +41,18 @@ export default async function GradebookPage({
         </Link>{" "}
         / <span className="text-neutral-800">Tiến độ và bảng điểm</span>
       </nav>
-      <PageHeader title={`Tiến độ và bảng điểm lớp ${book.className}`} description={book.courseName} />
+      <PageHeader
+        title={`Tiến độ và bảng điểm lớp ${book.className}`}
+        description={book.courseName}
+        actions={
+          <a
+            href={`/teacher/classes/${id}/gradebook/export`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Xuất Excel
+          </a>
+        }
+      />
       <nav aria-label="Sắp xếp" className="flex flex-wrap items-center gap-2 text-sm">
         Sắp xếp theo:
         {SORTS.map((item) => (

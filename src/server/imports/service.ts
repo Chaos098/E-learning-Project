@@ -24,7 +24,10 @@ import { BusinessError, NotFoundError } from "@/server/errors";
 import * as expensesRepo from "@/server/expenses/repository";
 import { expenseSchema } from "@/server/expenses/schemas";
 import { createExpense, updateExpense } from "@/server/expenses/service";
-import type { FieldChange, ImportKind, ImportResult, RowChange, RowError } from "@/server/imports/dto";
+import type { ImportKind, ImportResult, RowChange, RowError } from "@/server/imports/dto";
+import { added, diff, diffShown, parseLabel, type RowHandler, text } from "@/server/imports/handlers/common";
+import { importCourse, importLesson, importQuestion } from "@/server/imports/handlers/content";
+import { importPromotion, importSalaryConfig, importVoucher } from "@/server/imports/handlers/pricing-rows";
 import * as imports from "@/server/imports/repository";
 import { importKindInfo, importKindSchema, normalizeDateCell, rowKeySchema } from "@/server/imports/schemas";
 import type { UserRole, UserStatus } from "@/server/shared/enums";
@@ -32,29 +35,6 @@ import * as vouchersRepo from "@/server/vouchers/repository";
 import { grantVoucher } from "@/server/vouchers/service";
 
 export type ImportFile = { name: string; data: Uint8Array };
-
-type RowOutcome = { action: "ADD" | "UPDATE" | "SAME"; key: string; fields: FieldChange[] };
-
-type RowHandler = (
-  ctx: DbContext,
-  actor: Actor,
-  cells: Record<string, string>,
-  now: Date,
-) => Promise<RowOutcome>;
-
-/** Các cặp (tên ô, trước, sau) → chỉ giữ ô có giá trị khác nhau. */
-function diff(pairs: [string, string | null, string | null][]): FieldChange[] {
-  return pairs
-    .filter(([, before, after]) => before !== after)
-    .map(([field, before, after]) => ({ field, before, after }));
-}
-
-function added(pairs: [string, string | null][]): FieldChange[] {
-  return diff(pairs.map(([field, after]) => [field, null, after]));
-}
-
-const text = (value: string | null | undefined) =>
-  value === undefined || value === null || value === "" ? null : value;
 
 // ---------- Khoản chi ----------
 
@@ -80,7 +60,7 @@ const importExpense: RowHandler = async (ctx, actor, cells) => {
   const before = await expensesRepo.findExpense(id, ctx);
   if (!before) throw new NotFoundError(`Không tìm thấy khoản chi mã ${id}.`);
   const parsed = expenseSchema.parse(input);
-  const fields = diff(show(before).map(([field, value], index) => [field, value, show(parsed)[index]![1]]));
+  const fields = diffShown(show(before), show(parsed));
   if (fields.length === 0) return { action: "SAME", key: `Khoản chi #${id}`, fields };
   await updateExpense(actor, id, input, ctx);
   return { action: "UPDATE", key: `Khoản chi #${id}`, fields };
@@ -162,6 +142,7 @@ const importClass: RowHandler = async (ctx, actor, cells, now) => {
 // ---------- Tài khoản giảng viên / học viên ----------
 
 const ROLE_BY_LABEL: Record<string, UserRole> = {
+  admin: "ADMIN",
   "giảng viên": "TEACHER",
   "giang vien": "TEACHER",
   teacher: "TEACHER",
@@ -185,14 +166,6 @@ const STATUS_BY_LABEL: Record<string, UserStatus> = {
 const STATUS_LABEL: Record<UserStatus, string> = { ACTIVE: "Hoạt động", LOCKED: "Đã khoá" };
 const ROLE_LABEL: Record<UserRole, string> = { ADMIN: "Admin", TEACHER: "Giảng viên", STUDENT: "Học viên" };
 
-function parseLabel<T extends string>(value: string, map: Record<string, T>, label: string): T | null {
-  const key = value.trim().toLowerCase();
-  if (!key) return null;
-  const result = map[key.normalize("NFC")];
-  if (!result) throw new BusinessError(`${label} "${value.trim()}" không hợp lệ.`);
-  return result;
-}
-
 function coefficientText(value: number | null): string | null {
   return value === null ? null : String(value).replace(".", ",");
 }
@@ -207,6 +180,7 @@ const importAccount: RowHandler = async (ctx, actor, cells) => {
 
   if (id === null) {
     if (!role) throw new BusinessError("Tài khoản mới phải có vai trò (Giảng viên hoặc Học viên).");
+    if (role === "ADMIN") throw new BusinessError("Không tạo tài khoản Admin bằng file nạp.");
     const password = cells["Mật khẩu ban đầu"] ?? "";
     if (role === "STUDENT" && coefficient) throw new BusinessError("Học viên không có hệ số lương.");
     const created =
@@ -229,7 +203,13 @@ const importAccount: RowHandler = async (ctx, actor, cells) => {
 
   const before = await accountsRepo.findAccount(id, ctx);
   if (!before) throw new NotFoundError(`Không tìm thấy tài khoản mã ${id}.`);
-  if (before.role === "ADMIN") throw new BusinessError("Không sửa tài khoản Admin bằng file nạp.");
+  if (before.role === "ADMIN") {
+    // Dòng Admin trong file xuất để nguyên thì bỏ qua, có sửa thì báo lỗi.
+    if (name.trim() === before.name && (status ?? before.status) === before.status) {
+      return { action: "SAME", key: `Tài khoản #${id}`, fields: [] };
+    }
+    throw new BusinessError("Không sửa tài khoản Admin bằng file nạp.");
+  }
   if (role && role !== before.role) throw new BusinessError("Không đổi được vai trò của tài khoản đã có.");
   if (email && email !== before.email.toLowerCase()) {
     throw new BusinessError(`Không đổi email bằng file nạp (tài khoản mã ${id} đang dùng ${before.email}).`);
@@ -278,10 +258,16 @@ const importVoucherGrant: RowHandler = async (ctx, actor, cells, now) => {
 };
 
 const HANDLERS: Record<ImportKind, RowHandler> = {
-  expenses: importExpense,
-  classes: importClass,
   accounts: importAccount,
+  courses: importCourse,
+  lessons: importLesson,
+  classes: importClass,
+  questions: importQuestion,
+  promotions: importPromotion,
+  vouchers: importVoucher,
   "voucher-grants": importVoucherGrant,
+  expenses: importExpense,
+  "salary-config": importSalaryConfig,
 };
 
 // ---------- Chạy cả file ----------
@@ -293,13 +279,15 @@ function errorMessage(error: unknown): string {
   return "Dòng này gây lỗi hệ thống, hãy kiểm tra lại dữ liệu.";
 }
 
-/** Thiếu cột bắt buộc → lỗi của cả file. */
+/**
+ * Thiếu cột mã hoặc cột bắt buộc → lỗi của cả file. Cột chỉ cần khi thêm mới thì kiểm tra theo từng dòng, để file
+ * xuất ra (không có mật khẩu ban đầu) sửa xong nạp lại được.
+ */
 function missingColumns(kind: ImportKind, table: Table): string[] {
   const present = new Set(table.headers);
-  return importKindInfo(kind)
-    .columns.filter(
-      (column) => column.required !== "never" || column.header === importKindInfo(kind).keyHeader,
-    )
+  const info = importKindInfo(kind);
+  return info.columns
+    .filter((column) => column.required === "always" || column.header === info.keyHeader)
     .map((column) => column.header)
     .filter((header) => !present.has(header));
 }
@@ -380,7 +368,7 @@ function emptyProcessed(errors: RowError[]): Processed {
 
 async function readFile(kind: ImportKind, file: ImportFile): Promise<{ table: Table } | { error: string }> {
   try {
-    const table = await readTable(file.data, file.name);
+    const table = await readTable(file.data, file.name, importKindInfo(kind).sheetName);
     const missing = missingColumns(kind, table);
     if (missing.length > 0) return { error: `Thiếu cột: ${missing.join(", ")}. Hãy dùng file mẫu.` };
     if (table.rows.length === 0) return { error: "File không có dòng dữ liệu nào." };

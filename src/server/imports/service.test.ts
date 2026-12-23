@@ -288,7 +288,7 @@ describe("US-63: xem trước, lỗi cả file, phân quyền", () => {
     await expect(applyImport(teacher, "expenses", file)).rejects.toThrow(ForbiddenError);
     await expect(adminListImports(null, {})).rejects.toThrow(ForbiddenError);
     await expect(importTemplate(student, "classes")).rejects.toThrow(ForbiddenError);
-    await expect(applyImport(admin, "questions", file)).rejects.toThrow();
+    await expect(applyImport(admin, "payments", file)).rejects.toThrow();
   });
 });
 

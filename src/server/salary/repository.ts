@@ -175,6 +175,15 @@ export async function configExists(effectiveFrom: Date, ctx?: DbContext): Promis
   return (await conn(ctx).salaryConfig.count({ where: { effectiveFrom } })) > 0;
 }
 
+/** Mức lương có hiệu lực đúng từ ngày này; chưa có thì `null`. */
+export async function findConfigRate(effectiveFrom: Date, ctx?: DbContext): Promise<number | null> {
+  const row = await conn(ctx).salaryConfig.findFirst({
+    where: { effectiveFrom },
+    select: { hourlyRate: true },
+  });
+  return row?.hourlyRate ?? null;
+}
+
 export async function createConfig(ctx: DbContext, adminId: number, effectiveFrom: Date, hourlyRate: number) {
   await ctx.salaryConfig.create({ data: { adminId, effectiveFrom, hourlyRate, createdAt: new Date() } });
 }

@@ -32,6 +32,7 @@ export type ClassListItem = {
   course: { id: number; name: string };
   teacherId: number;
   teacherName: string;
+  teacherEmail: string;
   /** Số học viên đã cọc hoặc trả đủ (BR-08). */
   studentCount: number;
 };

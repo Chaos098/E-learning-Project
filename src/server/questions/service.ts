@@ -2,6 +2,7 @@
 import { type Actor, assertRole } from "@/server/auth/roles";
 import { type DbContext, withTransaction } from "@/server/data/client";
 import { BusinessError, NotFoundError } from "@/server/errors";
+import type { QuestionRecord } from "@/server/questions/dto";
 import * as questions from "@/server/questions/repository";
 import {
   questionIdSchema,
@@ -31,6 +32,25 @@ export async function createQuestion(
   });
 }
 
+type QuestionData = ReturnType<typeof questionSchema.parse>;
+
+/** Quy tắc sửa câu hỏi, chung cho giảng viên và file nạp của Admin (BR-23). */
+async function replaceUnusedQuestion(ctx: DbContext, current: QuestionRecord, data: QuestionData) {
+  if (data.courseId !== current.courseId) throw new BusinessError("Không đổi được môn của câu hỏi.");
+  if (current.usedInAnswers > 0) {
+    throw new BusinessError(
+      "Câu hỏi đã có trong bài làm của học viên nên không sửa được, chỉ ẩn được (BR-23).",
+    );
+  }
+  await questions.replaceQuestion(ctx, current.id, data);
+}
+
+async function getQuestionOrThrow(id: number, ctx: DbContext): Promise<QuestionRecord> {
+  const current = await questions.findQuestion(id, ctx);
+  if (!current) throw new NotFoundError("Không tìm thấy câu hỏi.");
+  return current;
+}
+
 /** Sửa câu hỏi khi chưa nằm trong bài làm nào; đã có bài làm thì chỉ ẩn được (BR-23). Không đổi môn. */
 export async function updateQuestion(
   actor: Actor | null,
@@ -41,16 +61,9 @@ export async function updateQuestion(
   const id = questionIdSchema.parse(questionId);
   const data = questionSchema.parse(input);
   await withTransaction(undefined, async (ctx) => {
-    const current = await questions.findQuestion(id, ctx);
-    if (!current) throw new NotFoundError("Không tìm thấy câu hỏi.");
+    const current = await getQuestionOrThrow(id, ctx);
     await assertTeachesCourse(actor.id, current.courseId, ctx);
-    if (data.courseId !== current.courseId) throw new BusinessError("Không đổi được môn của câu hỏi.");
-    if (current.usedInAnswers > 0) {
-      throw new BusinessError(
-        "Câu hỏi đã có trong bài làm của học viên nên không sửa được, chỉ ẩn được (BR-23).",
-      );
-    }
-    await questions.replaceQuestion(ctx, id, data);
+    await replaceUnusedQuestion(ctx, current, data);
   });
 }
 
@@ -64,9 +77,56 @@ export async function setQuestionStatus(
   const id = questionIdSchema.parse(questionId);
   const next = questionStatusSchema.parse(status);
   await withTransaction(undefined, async (ctx) => {
-    const current = await questions.findQuestion(id, ctx);
-    if (!current) throw new NotFoundError("Không tìm thấy câu hỏi.");
+    const current = await getQuestionOrThrow(id, ctx);
     await assertTeachesCourse(actor.id, current.courseId, ctx);
+    await questions.setQuestionStatus(ctx, id, next);
+  });
+}
+
+// ---------- Admin nạp ngân hàng câu hỏi bằng Excel (US-63, gộp US-28) ----------
+
+/** Tạo câu hỏi đứng tên giảng viên `teacherId`; giảng viên đó phải dạy môn (BR-20). */
+export async function adminCreateQuestion(
+  actor: Actor | null,
+  teacherId: number,
+  input: QuestionInput,
+  tx?: DbContext,
+): Promise<number> {
+  assertRole(actor, "ADMIN");
+  const data = questionSchema.parse(input);
+  return withTransaction(tx, async (ctx) => {
+    if (!(await questions.teacherTeachesCourse(teacherId, data.courseId, ctx))) {
+      throw new BusinessError(`Giảng viên không dạy lớp nào của môn mã ${data.courseId}.`);
+    }
+    return questions.createQuestion(ctx, teacherId, data);
+  });
+}
+
+export async function adminUpdateQuestion(
+  actor: Actor | null,
+  questionId: number | string,
+  input: QuestionInput,
+  tx?: DbContext,
+): Promise<void> {
+  assertRole(actor, "ADMIN");
+  const id = questionIdSchema.parse(questionId);
+  const data = questionSchema.parse(input);
+  await withTransaction(tx, async (ctx) => {
+    await replaceUnusedQuestion(ctx, await getQuestionOrThrow(id, ctx), data);
+  });
+}
+
+export async function adminSetQuestionStatus(
+  actor: Actor | null,
+  questionId: number | string,
+  status: string,
+  tx?: DbContext,
+): Promise<void> {
+  assertRole(actor, "ADMIN");
+  const id = questionIdSchema.parse(questionId);
+  const next = questionStatusSchema.parse(status);
+  await withTransaction(tx, async (ctx) => {
+    await getQuestionOrThrow(id, ctx);
     await questions.setQuestionStatus(ctx, id, next);
   });
 }

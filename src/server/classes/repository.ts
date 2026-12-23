@@ -25,7 +25,7 @@ const listSelect = {
   startDate: true,
   endDate: true,
   course: { select: { id: true, name: true } },
-  teacher: { select: { userId: true, user: { select: { name: true } } } },
+  teacher: { select: { userId: true, user: { select: { name: true, email: true } } } },
 } as const satisfies Prisma.ClassSelect;
 
 /** Các cột của bảng `classes` trong `ClassRecord`. */
@@ -48,7 +48,12 @@ const recordSelect = {
 type ListRow = Prisma.ClassGetPayload<{ select: typeof listSelect }>;
 
 function toListItem({ teacher, ...row }: ListRow): Omit<ClassListItem, "studentCount"> {
-  return { ...row, teacherId: teacher.userId, teacherName: teacher.user.name };
+  return {
+    ...row,
+    teacherId: teacher.userId,
+    teacherName: teacher.user.name,
+    teacherEmail: teacher.user.email,
+  };
 }
 
 /** Số học viên còn hiệu lực (đã cọc hoặc trả đủ) của từng lớp, dùng cho sĩ số và số chỗ còn lại (BR-08, TD-09). */

@@ -1,7 +1,17 @@
 // Đối tượng dữ liệu (DTO) của chức năng nạp Excel và lịch sử nạp (US-63, US-64).
 import type { ImportStatus } from "@/server/shared/enums";
 
-export type ImportKind = "expenses" | "classes" | "accounts" | "voucher-grants";
+export type ImportKind =
+  | "accounts"
+  | "courses"
+  | "lessons"
+  | "classes"
+  | "questions"
+  | "promotions"
+  | "vouchers"
+  | "voucher-grants"
+  | "expenses"
+  | "salary-config";
 
 /** Giá trị trước / sau của một ô bị sửa (Q-74). `null`: chưa có (dòng thêm mới). */
 export type FieldChange = { field: string; before: string | null; after: string | null };

@@ -59,12 +59,20 @@ export default async function AdminClassDetailPage({ params }: PageProps<"/admin
           </span>
         }
         actions={
-          <Link
-            href={`/admin/classes/${item.id}/schedule`}
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Lịch học và chấm công
-          </Link>
+          <>
+            <a
+              href={`/admin/exports/scores?classId=${item.id}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Xuất điểm
+            </a>
+            <Link
+              href={`/admin/classes/${item.id}/schedule`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Lịch học và chấm công
+            </Link>
+          </>
         }
       />
 

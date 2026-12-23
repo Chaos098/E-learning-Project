@@ -20,6 +20,7 @@ function toDetail({ courses, _count, ...promotion }: Row) {
   return {
     ...promotion,
     courses: courses.map((item) => item.course),
+    courseIds: courses.map((item) => item.course.id),
     courseNames: courses.map((item) => item.course.name),
     usageCount: _count.details,
   };
@@ -140,8 +141,8 @@ export async function findRunningPromotions(
 }
 
 /** Môn chọn được cho chương trình: chưa ngừng (BR-34). */
-export async function listCourseOptions(): Promise<{ id: number; name: string }[]> {
-  return conn().course.findMany({
+export async function listCourseOptions(ctx?: DbContext): Promise<{ id: number; name: string }[]> {
+  return conn(ctx).course.findMany({
     where: { status: { not: "ARCHIVED" } },
     orderBy: { name: "asc" },
     select: { id: true, name: true },

@@ -1,6 +1,6 @@
 // Lớp nghiệp vụ — quản lý chương trình khuyến mãi (US-51, BR-26, Q-44, Q-47, Q-92).
 import { type Actor, assertRole } from "@/server/auth/roles";
-import { type DbContext, runInTransaction } from "@/server/data/client";
+import { type DbContext, runInTransaction, withTransaction } from "@/server/data/client";
 import { BusinessError, NotFoundError } from "@/server/errors";
 import type { PromotionFields, PromotionRecord } from "@/server/promotions/dto";
 import * as promotions from "@/server/promotions/repository";
@@ -44,10 +44,14 @@ function fieldsOf(data: ReturnType<typeof promotionSchema.parse>): PromotionFiel
 }
 
 /** US-51: Admin tạo chương trình ở trạng thái Nháp; không giới hạn số suất (Q-47). */
-export async function createPromotion(actor: Actor | null, input: PromotionInput): Promise<PromotionRecord> {
+export async function createPromotion(
+  actor: Actor | null,
+  input: PromotionInput,
+  tx?: DbContext,
+): Promise<PromotionRecord> {
   assertRole(actor, "ADMIN");
   const data = promotionSchema.parse(input);
-  return runInTransaction(async (ctx) => {
+  return withTransaction(tx, async (ctx) => {
     await assertNoOverlap(ctx, data.courseIds, data.startAt, data.endAt);
     return promotions.createPromotion(ctx, actor.id, fieldsOf(data), data.courseIds);
   });
@@ -62,11 +66,12 @@ export async function updatePromotion(
   promotionId: number | string,
   input: PromotionInput,
   now: Date = new Date(),
+  tx?: DbContext,
 ): Promise<void> {
   assertRole(actor, "ADMIN");
   const id = promotionIdSchema.parse(promotionId);
   const data = promotionSchema.parse(input);
-  await runInTransaction(async (ctx) => {
+  await withTransaction(tx, async (ctx) => {
     const current = await getOrThrow(id, ctx);
     const phase = promotionPhase(current, now);
     if (phase === "CANCELLED") throw new BusinessError("Chương trình đã huỷ, không sửa được.");

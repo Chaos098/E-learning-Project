@@ -8,6 +8,7 @@ import type {
   StudentOption,
   VoucherDetail,
   VoucherFields,
+  VoucherGrantRow,
   VoucherHolder,
   VoucherListItem,
   VoucherRecord,
@@ -98,6 +99,26 @@ export async function findVoucherIdByCode(code: string, ctx?: DbContext): Promis
     select: { id: true },
   });
   return row?.id ?? null;
+}
+
+/** Mọi lượt tặng voucher, để xuất Excel (US-62). */
+export async function listAllGrants(): Promise<VoucherGrantRow[]> {
+  const rows = await conn().studentVoucher.findMany({
+    orderBy: [{ voucherId: "desc" }, { id: "asc" }],
+    select: {
+      status: true,
+      grantedAt: true,
+      voucher: { select: { code: true } },
+      student: { select: { user: { select: { name: true, email: true } } } },
+    },
+  });
+  return rows.map((row) => ({
+    code: row.voucher.code,
+    studentName: row.student.user.name,
+    studentEmail: row.student.user.email,
+    status: row.status,
+    grantedAt: row.grantedAt,
+  }));
 }
 
 export async function voucherCodeExists(code: string, ctx?: DbContext): Promise<boolean> {

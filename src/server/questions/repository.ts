@@ -5,7 +5,7 @@ import type { QuestionFields, QuestionRecord, TeacherCourse } from "@/server/que
 import type { QuestionStatus, QuestionType } from "@/server/shared/enums";
 
 const include = {
-  teacher: { select: { user: { select: { name: true } } } },
+  teacher: { select: { user: { select: { name: true, email: true } } } },
   options: {
     orderBy: { orderNo: "asc" },
     select: { id: true, content: true, isCorrect: true, orderNo: true },
@@ -21,6 +21,7 @@ function toRecord(row: Row): QuestionRecord {
     courseId: row.courseId,
     teacherId: row.teacherId,
     teacherName: row.teacher.user.name,
+    teacherEmail: row.teacher.user.email,
     type: row.type,
     description: row.description,
     status: row.status,
@@ -80,6 +81,18 @@ export async function listQuestions(courseId: number): Promise<QuestionRecord[]>
     include,
   });
   return rows.map(toRecord);
+}
+
+/** Mọi câu hỏi (hoặc của một môn) kèm tên môn, để xuất Excel (US-62). */
+export async function listQuestionsForExport(
+  courseId?: number,
+): Promise<(QuestionRecord & { courseName: string })[]> {
+  const rows = await conn().question.findMany({
+    where: courseId ? { courseId } : {},
+    orderBy: [{ courseId: "asc" }, { id: "asc" }],
+    include: { ...include, course: { select: { name: true } } },
+  });
+  return rows.map((row) => ({ ...toRecord(row), courseName: row.course.name }));
 }
 
 export async function findQuestion(id: number, ctx?: DbContext): Promise<QuestionRecord | null> {

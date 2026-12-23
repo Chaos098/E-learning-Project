@@ -14,7 +14,7 @@ import {
   type SectionInput,
 } from "@/server/courses/schemas";
 import { canDownloadLessonAttachment } from "@/server/courses/queries";
-import { runInTransaction } from "@/server/data/client";
+import { type DbContext, runInTransaction, withTransaction } from "@/server/data/client";
 import * as learning from "@/server/learning/repository";
 import { BusinessError, NotFoundError } from "@/server/errors";
 import { validateUpload } from "@/server/files/rules";
@@ -23,15 +23,14 @@ import { deleteUpload, readUpload, type StoredFile, saveUpload } from "@/server/
 // ---------- Môn học (US-07) ----------
 
 /** US-07: Admin tạo môn học; ghi `admin_id` người tạo, `course_date_created` tự ghi. */
-export async function createCourse(actor: Actor | null, input: CourseInput): Promise<Course> {
+export async function createCourse(actor: Actor | null, input: CourseInput, tx?: DbContext): Promise<Course> {
   assertRole(actor, "ADMIN");
   const data = courseSchema.parse(input);
-  return courses.createCourse(actor.id, {
-    name: data.name,
-    description: data.description,
-    status: data.status,
-    dateEnd: data.dateEnd,
-  });
+  return courses.createCourse(
+    actor.id,
+    { name: data.name, description: data.description, status: data.status, dateEnd: data.dateEnd },
+    tx,
+  );
 }
 
 /** US-07: sửa môn học; "ẩn" là chuyển `ARCHIVED` — không xoá hẳn (BR-19, BR-34). */
@@ -39,17 +38,17 @@ export async function updateCourse(
   actor: Actor | null,
   courseId: number | string,
   input: CourseInput,
+  tx?: DbContext,
 ): Promise<Course> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(courseId);
   const data = courseSchema.parse(input);
-  await getCourseOrThrow(id);
-  return courses.updateCourse(id, {
-    name: data.name,
-    description: data.description,
-    status: data.status,
-    dateEnd: data.dateEnd,
-  });
+  await getCourseOrThrow(id, tx);
+  return courses.updateCourse(
+    id,
+    { name: data.name, description: data.description, status: data.status, dateEnd: data.dateEnd },
+    tx,
+  );
 }
 
 /**
@@ -69,20 +68,20 @@ export async function archiveCourse(actor: Actor | null, courseId: number | stri
   });
 }
 
-async function getCourseOrThrow(id: number): Promise<Course> {
-  const course = await courses.findCourse(id);
+async function getCourseOrThrow(id: number, ctx?: DbContext): Promise<Course> {
+  const course = await courses.findCourse(id, ctx);
   if (!course) throw new NotFoundError("Không tìm thấy môn học.");
   return course;
 }
 
-async function getSectionOrThrow(id: number): Promise<Section> {
-  const section = await courses.findSection(id);
+async function getSectionOrThrow(id: number, ctx?: DbContext): Promise<Section> {
+  const section = await courses.findSection(id, ctx);
   if (!section) throw new NotFoundError("Không tìm thấy chương.");
   return section;
 }
 
-async function getLessonOrThrow(id: number): Promise<Lesson> {
-  const lesson = await courses.findLesson(id);
+async function getLessonOrThrow(id: number, ctx?: DbContext): Promise<Lesson> {
+  const lesson = await courses.findLesson(id, ctx);
   if (!lesson) throw new NotFoundError("Không tìm thấy bài học.");
   return lesson;
 }
@@ -94,12 +93,13 @@ export async function createSection(
   actor: Actor | null,
   courseId: number | string,
   input: SectionInput,
+  tx?: DbContext,
 ): Promise<Section> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(courseId);
   const data = sectionSchema.parse(input);
-  await getCourseOrThrow(id);
-  return runInTransaction((ctx) =>
+  await getCourseOrThrow(id, tx);
+  return withTransaction(tx, (ctx) =>
     courses.appendSection(ctx, id, { name: data.name, description: data.description }),
   );
 }
@@ -108,12 +108,13 @@ export async function updateSection(
   actor: Actor | null,
   sectionId: number | string,
   input: SectionInput,
+  tx?: DbContext,
 ): Promise<Section> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(sectionId);
   const data = sectionSchema.parse(input);
-  await getSectionOrThrow(id);
-  return courses.updateSection(id, { name: data.name, description: data.description });
+  await getSectionOrThrow(id, tx);
+  return courses.updateSection(id, { name: data.name, description: data.description }, tx);
 }
 
 /** Xoá chương rỗng rồi đánh số lại các chương còn lại. Chương còn bài học thì phải xoá bài trước. */
@@ -157,16 +158,17 @@ export async function createLesson(
   sectionId: number | string,
   input: LessonInput,
   attachment?: File | null,
+  tx?: DbContext,
 ): Promise<Lesson> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(sectionId);
   const data = lessonSchema.parse(input);
-  await getSectionOrThrow(id);
+  await getSectionOrThrow(id, tx);
   const hasFile = attachment && attachment.size > 0;
   if (hasFile) validateUpload(attachment);
   const attachmentUrl = hasFile ? await saveUpload("lessons", attachment) : null;
   try {
-    return await runInTransaction(async (ctx) => {
+    return await withTransaction(tx, async (ctx) => {
       const lesson = await courses.appendLesson(ctx, id, {
         title: data.title,
         description: data.description,
@@ -191,11 +193,12 @@ export async function updateLesson(
   lessonId: number | string,
   input: LessonInput,
   options: { attachment?: File | null; removeAttachment?: boolean } = {},
+  tx?: DbContext,
 ): Promise<Lesson> {
   assertRole(actor, "ADMIN");
   const id = idSchema.parse(lessonId);
   const data = lessonSchema.parse(input);
-  const lesson = await getLessonOrThrow(id);
+  const lesson = await getLessonOrThrow(id, tx);
 
   const file = options.attachment && options.attachment.size > 0 ? options.attachment : null;
   if (file) validateUpload(file);
@@ -203,13 +206,17 @@ export async function updateLesson(
   const attachmentUrl = newAttachment ?? (options.removeAttachment ? null : lesson.attachmentUrl);
 
   try {
-    const updated = await courses.updateLesson(id, {
-      title: data.title,
-      description: data.description,
-      videoUrl: data.videoUrl,
-      content: data.content,
-      attachmentUrl,
-    });
+    const updated = await courses.updateLesson(
+      id,
+      {
+        title: data.title,
+        description: data.description,
+        videoUrl: data.videoUrl,
+        content: data.content,
+        attachmentUrl,
+      },
+      tx,
+    );
     if (lesson.attachmentUrl && lesson.attachmentUrl !== attachmentUrl)
       await deleteUpload(lesson.attachmentUrl);
     return updated;

@@ -206,18 +206,30 @@ export async function countCoursesByStatus(): Promise<Record<CourseStatus, numbe
   return result;
 }
 
-export async function createCourse(adminId: number, fields: CourseFields): Promise<Course> {
-  return conn().course.create({ data: { adminId, ...fields } });
+export async function createCourse(adminId: number, fields: CourseFields, ctx?: DbContext): Promise<Course> {
+  return conn(ctx).course.create({ data: { adminId, ...fields } });
 }
 
-export async function updateCourse(courseId: number, fields: CourseFields): Promise<Course> {
-  return conn().course.update({ where: { id: courseId }, data: fields });
+export async function updateCourse(courseId: number, fields: CourseFields, ctx?: DbContext): Promise<Course> {
+  return conn(ctx).course.update({ where: { id: courseId }, data: fields });
 }
 
 // ---------- Chương ----------
 
 export async function findSection(sectionId: number, ctx?: DbContext): Promise<Section | null> {
   return conn(ctx).section.findUnique({ where: { id: sectionId } });
+}
+
+/** Chương theo tên trong môn, không phân biệt hoa / thường (nạp Excel, US-63). */
+export async function findSectionByName(
+  courseId: number,
+  name: string,
+  ctx?: DbContext,
+): Promise<Section | null> {
+  return conn(ctx).section.findFirst({
+    where: { courseId, name: { equals: name, mode: "insensitive" } },
+    orderBy: { orderNo: "asc" },
+  });
 }
 
 export async function countLessonsInSection(sectionId: number, ctx?: DbContext): Promise<number> {
@@ -239,8 +251,12 @@ export async function appendSection(
   return ctx.section.create({ data: { courseId, ...fields, orderNo: (last._max.orderNo ?? 0) + 1 } });
 }
 
-export async function updateSection(sectionId: number, fields: SectionFields): Promise<Section> {
-  return conn().section.update({ where: { id: sectionId }, data: fields });
+export async function updateSection(
+  sectionId: number,
+  fields: SectionFields,
+  ctx?: DbContext,
+): Promise<Section> {
+  return conn(ctx).section.update({ where: { id: sectionId }, data: fields });
 }
 
 export async function deleteSection(ctx: DbContext, sectionId: number): Promise<void> {
@@ -307,8 +323,9 @@ export async function appendLesson(
 export async function updateLesson(
   lessonId: number,
   fields: LessonFields & { attachmentUrl: string | null },
+  ctx?: DbContext,
 ): Promise<Lesson> {
-  return conn().lesson.update({ where: { id: lessonId }, data: fields });
+  return conn(ctx).lesson.update({ where: { id: lessonId }, data: fields });
 }
 
 /** Số lượt học viên đã hoàn thành bài học này (B1, BR-36: đã có người học thì không xoá). */
