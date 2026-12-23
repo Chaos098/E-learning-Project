@@ -4,7 +4,9 @@
 import "dotenv/config";
 
 import { execSync, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 import { chromium } from "@playwright/test";
 import pg from "pg";
@@ -22,6 +24,9 @@ url.pathname = `/${DB_NAME}`;
 
 const env = { ...process.env, DATABASE_URL: url.toString(), E2E_PROD: "1" };
 env.E2E_PORT ??= "3110";
+// File tải lên trong lúc test nằm ở thư mục tạm, không lẫn vào uploads/ của máy.
+const uploads = mkdtempSync(path.join(tmpdir(), "elearning-e2e-"));
+env.UPLOAD_DIR = uploads;
 // Chưa tải Chromium của Playwright thì dùng Google Chrome đã cài trên máy.
 if (!existsSync(chromium.executablePath())) env.E2E_CHANNEL ??= "chrome";
 
@@ -29,4 +34,5 @@ execSync("npx prisma migrate deploy", { stdio: "inherit", env });
 if (!process.env.E2E_SKIP_BUILD) execSync("npm run build", { stdio: "inherit", env });
 
 const result = spawnSync("npx", ["playwright", "test", ...process.argv.slice(2)], { stdio: "inherit", env });
+rmSync(uploads, { recursive: true, force: true });
 process.exit(result.status ?? 1);

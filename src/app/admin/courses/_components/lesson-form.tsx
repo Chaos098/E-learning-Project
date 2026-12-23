@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 
+import { FileField } from "@/components/file-field";
 import { TextAreaField, TextField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
@@ -63,13 +64,11 @@ export function LessonForm({
         defaultValue={value("content")}
         errors={state.fieldErrors?.content}
       />
-      <TextField
+      <FileField
         id={`${idPrefix}-attachment`}
         name="attachment"
         label={attachment ? "Thay file đính kèm" : "File đính kèm"}
-        type="file"
-        accept=".pdf,.docx,.pptx,.zip,.png,.jpg,.jpeg"
-        hint={`pdf, docx, pptx, zip, png, jpg — tối đa ${maxMb} MB.`}
+        maxMb={maxMb}
       />
       {attachment ? (
         <div className="flex flex-wrap items-center gap-3 text-sm">

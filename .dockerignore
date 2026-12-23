@@ -1,0 +1,20 @@
+# Chỉ gửi mã nguồn vào image: không gửi khoá bí mật, file người dùng tải lên, tài liệu và thư mục sinh ra.
+.git
+.github
+.claude
+.codex
+.next
+node_modules
+src/generated
+.env*
+docs
+uploads
+e2e
+test-results
+playwright-report
+coverage
+*.docx
+*.drawio
+*.md
+*.tsbuildinfo
+.DS_Store

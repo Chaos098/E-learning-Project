@@ -1,5 +1,6 @@
-# CSDL PostgreSQL cho môi trường phát triển trên máy cá nhân.
-# Chạy: npm run db:up   ·   Dừng: npm run db:down
+# Môi trường trên máy cá nhân (NFR-09).
+# Chỉ CSDL, để phát triển:       npm run db:up       ·   Dừng: npm run db:down
+# Cả ứng dụng và CSDL, để demo:  npm run docker:up   ·   Dừng: npm run docker:down
 services:
   db:
     image: postgres:17-alpine
@@ -20,5 +21,43 @@ services:
       timeout: 3s
       retries: 20
 
+  migrate:
+    profiles: [app]
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: &database-url postgresql://${POSTGRES_USER:-elearning}:${POSTGRES_PASSWORD:-elearning}@db:5432/${POSTGRES_DB:-elearning}?schema=public
+      TZ: Asia/Ho_Chi_Minh
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    profiles: [app]
+    build:
+      context: .
+      target: app
+      args:
+        UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-10}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database-url
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    volumes:
+      - elearning-uploads:/app/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
 volumes:
   elearning-db-data:
+  elearning-uploads:

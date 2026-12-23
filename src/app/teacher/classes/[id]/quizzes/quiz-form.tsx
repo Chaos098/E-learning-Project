@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 
+import { FileField } from "@/components/file-field";
 import { SelectField, TextAreaField, TextField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
@@ -23,6 +24,7 @@ export function QuizForm({
   initial,
   typeLocked,
   submitLabel,
+  maxMb,
 }: {
   action: (state: ActionState, formData: FormData) => Promise<ActionState>;
   /** Có danh sách chương khi tạo mới; khi sửa thì chương cố định (truyền qua `initial.sectionId`). */
@@ -30,6 +32,7 @@ export function QuizForm({
   initial: Values;
   typeLocked?: boolean;
   submitLabel: string;
+  maxMb: number;
 }) {
   const [state, formAction] = useActionState(action, {});
   const values: Values = { ...initial, ...state.values };
@@ -93,7 +96,7 @@ export function QuizForm({
             defaultValue={values.dueAt}
             errors={errors.dueAt}
           />
-          {sections ? null : <TextField type="file" name="attachment" label="File đề (không bắt buộc)" />}
+          {sections ? null : <FileField name="attachment" label="File đề (không bắt buộc)" maxMb={maxMb} />}
         </>
       )}
       <FormMessage state={state} />

@@ -11,6 +11,7 @@ import { formatDateTime, toDateTimeInputValue } from "@/lib/format";
 import { idParam } from "@/lib/params";
 import { requireActor } from "@/server/auth/session";
 import { NotFoundError } from "@/server/errors";
+import { maxUploadBytes } from "@/server/files/rules";
 import {
   addQuizQuestionAction,
   deleteQuizQuestionAction,
@@ -104,6 +105,7 @@ export default async function TeacherQuizPage({
                 dueAt: toDateTimeInputValue(quiz.dueAt),
               }}
               submitLabel="Lưu quiz"
+              maxMb={Math.round(maxUploadBytes() / 1024 / 1024)}
             />
           )}
         </section>
