@@ -121,3 +121,37 @@ export const gradeFileSchema = z.object({
 });
 
 export type GradeFileInput = z.input<typeof gradeFileSchema>;
+
+export const feedbackIdSchema = id("Mã báo sai sót không hợp lệ.");
+
+/** US-50: giảng viên mô tả sai sót (câu hỏi hoặc đáp án) của quiz. */
+export const feedbackSchema = z.object({
+  content: z.string().trim().min(10, { error: "Hãy mô tả sai sót (tối thiểu 10 ký tự)." }).max(3000),
+});
+
+/** US-50: Admin xử lý — chấp nhận (điều chỉnh điểm từng bài, có ghi chú) hoặc từ chối. */
+export const resolveFeedbackSchema = z.object({
+  decision: z.enum(["RESOLVED", "REJECTED"], { error: "Hãy chọn xử lý hoặc từ chối." }),
+  adminNote: z.string().trim().min(5, { error: "Hãy ghi cách xử lý (tối thiểu 5 ký tự)." }).max(2000),
+  adjustments: z
+    .array(
+      z.object({
+        resultId: z.coerce.number().int().positive(),
+        score: z
+          .string()
+          .trim()
+          .transform((value, ctx) => {
+            if (value === "") return null;
+            const number = Number(value.replace(",", "."));
+            if (!Number.isFinite(number) || number < 0) {
+              ctx.addIssue({ code: "custom", message: "Điểm điều chỉnh là số không âm." });
+              return z.NEVER;
+            }
+            return Math.round(number * 100) / 100;
+          }),
+      }),
+    )
+    .default([]),
+});
+
+export type ResolveFeedbackInput = z.input<typeof resolveFeedbackSchema>;

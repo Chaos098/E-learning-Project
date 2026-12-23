@@ -4,15 +4,18 @@ import { NotFoundError } from "@/server/errors";
 import type { AttemptQuestion } from "@/server/exams/dto";
 import * as learning from "@/server/learning/repository";
 import type {
+  QuizFeedbackDetail,
+  QuizFeedbackRecord,
   StudentQuizDetail,
   StudentQuizList,
   TeacherQuizDetail,
   TeacherQuizOverview,
 } from "@/server/quizzes/dto";
 import * as quizzes from "@/server/quizzes/repository";
-import { classIdSchema, quizIdSchema, resultIdSchema } from "@/server/quizzes/schemas";
+import { classIdSchema, feedbackIdSchema, quizIdSchema, resultIdSchema } from "@/server/quizzes/schemas";
 import { finalizeOverdueQuiz } from "@/server/quizzes/service";
 import { attemptDeadline, latestScore, processScore, quizMaxScore } from "@/server/shared/scoring";
+import { FEEDBACK_STATUSES, type FeedbackStatus } from "@/server/shared/enums";
 
 export async function teacherQuizOverview(
   actor: Actor | null,
@@ -202,5 +205,45 @@ export async function studentGetQuizAttempt(
       chosenOptionId: choices.get(question.id) ?? null,
       answerText: null,
     })),
+  };
+}
+
+/** US-50: báo sai sót của một quiz (giảng viên đứng lớp thấy kết quả xử lý). */
+export async function teacherQuizFeedbacks(
+  actor: Actor | null,
+  quizId: number | string,
+): Promise<QuizFeedbackRecord[]> {
+  assertRole(actor, "TEACHER");
+  const quiz = await quizzes.findQuiz(quizIdSchema.parse(quizId));
+  if (!quiz || quiz.klass.teacherId !== actor.id)
+    throw new NotFoundError("Không tìm thấy quiz của lớp bạn dạy.");
+  return quizzes.listFeedbacks({ quizId: quiz.id });
+}
+
+/** US-50: danh sách báo sai sót cho Admin (mặc định đang chờ). */
+export async function adminQuizFeedbacks(
+  actor: Actor | null,
+  status?: string,
+): Promise<QuizFeedbackRecord[]> {
+  assertRole(actor, "ADMIN");
+  const filter = (FEEDBACK_STATUSES as readonly string[]).includes(status ?? "")
+    ? (status as FeedbackStatus)
+    : null;
+  return quizzes.listFeedbacks({ status: filter });
+}
+
+/** US-50: chi tiết báo sai sót kèm các bài làm của quiz để Admin điều chỉnh điểm. */
+export async function adminGetQuizFeedback(
+  actor: Actor | null,
+  feedbackId: number | string,
+): Promise<QuizFeedbackDetail> {
+  assertRole(actor, "ADMIN");
+  const feedback = await quizzes.findFeedback(feedbackIdSchema.parse(feedbackId));
+  if (!feedback) throw new NotFoundError("Không tìm thấy báo sai sót.");
+  const quiz = (await quizzes.findQuiz(feedback.quizId))!;
+  return {
+    ...feedback,
+    maxScore: quizMaxScore(quiz),
+    results: await quizzes.listResults({ quizId: quiz.id }),
   };
 }

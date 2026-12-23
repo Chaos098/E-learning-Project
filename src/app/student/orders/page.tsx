@@ -27,12 +27,13 @@ export default async function OrdersPage() {
           <Th>Lớp</Th>
           <Th>Tổng phải trả</Th>
           <Th>Đã trả</Th>
+          <Th>Còn phải trả</Th>
           <Th>Trạng thái</Th>
           <Th>Thao tác</Th>
         </DataTableHead>
         <DataTableBody>
           {orders.length === 0 ? (
-            <EmptyRow colSpan={6}>Bạn chưa có đơn đăng ký nào.</EmptyRow>
+            <EmptyRow colSpan={7}>Bạn chưa có đơn đăng ký nào.</EmptyRow>
           ) : (
             orders.map((order) => (
               <Tr key={order.id}>
@@ -51,6 +52,9 @@ export default async function OrdersPage() {
                       đã hoàn {formatVnd(order.refunded)}
                     </span>
                   ) : null}
+                </Td>
+                <Td label="Còn phải trả" className="tabular-nums">
+                  {order.status === "CANCELLED" ? "—" : formatVnd(order.amountDue)}
                 </Td>
                 <Td label="Trạng thái">
                   <StatusBadge status={order.status} />

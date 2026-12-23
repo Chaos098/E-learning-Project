@@ -25,6 +25,8 @@ import * as questionsService from "@/server/questions/service";
 import * as quizzesQueries from "@/server/quizzes/queries";
 import * as quizzesService from "@/server/quizzes/service";
 import * as reportsQueries from "@/server/reports/queries";
+import * as requestsQueries from "@/server/requests/queries";
+import * as requestsService from "@/server/requests/service";
 import * as salaryQueries from "@/server/salary/queries";
 import * as salaryService from "@/server/salary/service";
 import { ForbiddenError } from "@/server/errors";
@@ -67,6 +69,8 @@ const MODULES: Record<string, Record<string, unknown>> = {
   "quizzes/queries": quizzesQueries,
   "quizzes/service": quizzesService,
   "reports/queries": reportsQueries,
+  "requests/queries": requestsQueries,
+  "requests/service": requestsService,
   "salary/queries": salaryQueries,
   "salary/service": salaryService,
   "vouchers/queries": vouchersQueries,
@@ -149,6 +153,22 @@ const GUARDED: Record<string, UserRole[]> = {
   "exams/queries.studentGetAttempt": ["STUDENT"],
   "exams/queries.teacherExamView": ["TEACHER"],
   "exams/queries.teacherGetAnswer": ["TEACHER"],
+  "requests/service.requestDecline": ["TEACHER"],
+  "requests/service.reviewDecline": ["ADMIN"],
+  "requests/queries.adminDeclineRequests": ["ADMIN"],
+  "requests/queries.teacherDeclineRequests": ["TEACHER"],
+  "quizzes/service.reportQuizIssue": ["TEACHER"],
+  "quizzes/service.resolveQuizFeedback": ["ADMIN"],
+  "quizzes/queries.teacherQuizFeedbacks": ["TEACHER"],
+  "quizzes/queries.adminQuizFeedbacks": ["ADMIN"],
+  "quizzes/queries.adminGetQuizFeedback": ["ADMIN"],
+  "exams/queries.previewExam": ["ADMIN", "TEACHER"],
+  "classes/queries.teacherGradebook": ["TEACHER"],
+  "classes/queries.teacherOverview": ["TEACHER"],
+  "reports/queries.adminListPayments": ["ADMIN"],
+  "accounts/service.updateMyName": ["ADMIN", "TEACHER", "STUDENT"],
+  "accounts/service.changeMyPassword": ["ADMIN", "TEACHER", "STUDENT"],
+  "accounts/queries.myProfile": ["ADMIN", "TEACHER", "STUDENT"],
   "salary/service.setClassSchedule": ["ADMIN"],
   "salary/service.setSessionCancelled": ["ADMIN"],
   "salary/service.adjustAttendance": ["ADMIN"],

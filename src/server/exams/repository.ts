@@ -325,3 +325,45 @@ export async function setLastExamPoint(ctx: DbContext, classId: number, studentI
     data: { lastExamPoint: new Prisma.Decimal(point) },
   });
 }
+
+/** US-32: câu hỏi của đề kèm phương án và đáp án đúng (chỉ Admin, giảng viên đứng lớp). */
+export async function listExamQuestions(examId: number) {
+  const rows = await conn().examQuestion.findMany({
+    where: { examId },
+    orderBy: { orderNo: "asc" },
+    select: {
+      orderNo: true,
+      question: {
+        select: {
+          id: true,
+          type: true,
+          description: true,
+          options: { orderBy: { orderNo: "asc" }, select: { id: true, content: true, isCorrect: true } },
+        },
+      },
+    },
+  });
+  return rows.map((row) => ({ orderNo: row.orderNo, ...row.question }));
+}
+
+/** US-49: bài thi chờ giảng viên chấm và đề sắp mở của các lớp giảng viên dạy. */
+export async function teacherExamSummary(teacherId: number, now: Date) {
+  const [pending, upcoming] = await Promise.all([
+    conn().answer.count({ where: { status: "SUBMITTED", exam: { class: { teacherId } } } }),
+    conn().exam.findMany({
+      where: { class: { teacherId }, status: "SCHEDULED", closeAt: { gt: now } },
+      orderBy: { openAt: "asc" },
+      select: { classId: true, name: true, openAt: true, closeAt: true, class: { select: { name: true } } },
+    }),
+  ]);
+  return {
+    pending,
+    upcoming: upcoming.map((row) => ({
+      classId: row.classId,
+      className: row.class.name,
+      name: row.name,
+      openAt: row.openAt,
+      closeAt: row.closeAt,
+    })),
+  };
+}

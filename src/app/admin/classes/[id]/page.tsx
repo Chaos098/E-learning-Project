@@ -166,6 +166,14 @@ export default async function AdminClassDetailPage({ params }: PageProps<"/admin
                     đa {exam.maxAttempts} lần
                   </dd>
                 </div>
+                <div>
+                  <Link
+                    href={`/admin/classes/${item.id}/exam-preview`}
+                    className="text-brand-text font-semibold"
+                  >
+                    Xem trước đề (kèm đáp án)
+                  </Link>
+                </div>
                 <div data-testid="exam-question-count">
                   <dt className="inline font-medium">Câu hỏi: </dt>
                   <dd className="inline">

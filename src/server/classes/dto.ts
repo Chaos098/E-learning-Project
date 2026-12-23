@@ -1,5 +1,5 @@
 // Đối tượng dữ liệu (DTO) của phân hệ lớp học.
-import type { ClassStatus, CourseStatus, ExamStatus } from "@/server/shared/enums";
+import type { CourseDetailStatus, ClassStatus, CourseStatus, ExamStatus } from "@/server/shared/enums";
 
 /** Các cột của bảng `classes`. */
 export type ClassRecord = {
@@ -82,6 +82,28 @@ export type AdminOverview = {
   draftCourses: number;
   upcomingClasses: number;
   ongoingClasses: number;
+  /** US-48: đơn còn hiệu lực, tiền đã thu thuần, tổng lương tháng hiện tại, việc đang chờ Admin. */
+  enrollments: number;
+  collectedNet: number;
+  salaryThisMonth: number;
+  pendingRequests: number;
+  pendingFeedbacks: number;
+};
+
+/** US-49: tổng quan của giảng viên. */
+export type TeacherOverview = {
+  activeClasses: number;
+  students: number;
+  pendingExamAnswers: number;
+  pendingQuizFiles: number;
+  upcomingExams: {
+    classId: number;
+    className: string;
+    name: string | null;
+    openAt: Date | null;
+    closeAt: Date | null;
+  }[];
+  openQuizzes: { id: number; classId: number; className: string; title: string; dueAt: Date | null }[];
 };
 
 /** Lớp sắp khai giảng ở trang chủ công khai. */
@@ -115,4 +137,19 @@ export type ClassFields = {
   maxStudents: number;
   startDate: Date;
   endDate: Date;
+};
+
+/** US-25, US-39: một dòng của bảng tiến độ / bảng điểm lớp. */
+export type GradebookRow = {
+  studentId: number;
+  name: string;
+  email: string;
+  status: CourseDetailStatus;
+  courseProcess: number;
+  /** Điểm quá trình (trung bình quiz, G-12). */
+  middleExamPoint: number | null;
+  /** Điểm cuối kỳ (sau khi công bố, US-38). */
+  lastExamPoint: number | null;
+  /** Bài thi điểm cao nhất (mở chi tiết). */
+  bestAnswerId: number | null;
 };

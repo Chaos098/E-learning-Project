@@ -6,6 +6,7 @@ import type {
   AdminExamView,
   AttemptResult,
   AttemptView,
+  ExamPreview,
   StudentExamView,
   TeacherExamView,
 } from "@/server/exams/dto";
@@ -235,4 +236,22 @@ export async function teacherGetAnswer(
   const full = await exams.findAttemptFull(answerIdSchema.parse(answerId));
   if (!full || full.exam.klass.teacherId !== actor.id) throw new NotFoundError("Không tìm thấy bài làm.");
   return toResult(full);
+}
+
+/** US-32: Admin hoặc giảng viên đứng lớp xem trước đề kèm đáp án đúng; học viên không gọi được (BR-24). */
+export async function previewExam(actor: Actor | null, classId: number | string): Promise<ExamPreview> {
+  assertRole(actor, "ADMIN", "TEACHER");
+  const exam = await exams.findExamOfClass(classIdSchema.parse(classId));
+  if (!exam || (actor.role === "TEACHER" && exam.klass.teacherId !== actor.id)) {
+    throw new NotFoundError("Không tìm thấy đề thi.");
+  }
+  const questions = await exams.listExamQuestions(exam.id);
+  return {
+    classId: exam.classId,
+    className: exam.klass.name,
+    examName: exam.name,
+    questionCount: questions.length,
+    point: pointPerQuestion(questions.length),
+    questions,
+  };
 }

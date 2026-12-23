@@ -2,8 +2,8 @@
 // `quiz_result_detail`, cột `middle_exam_point` của `student_courses_detail`.
 import { Prisma } from "@/generated/prisma/client";
 import { conn, type DbContext } from "@/server/data/client";
-import type { QuizFields, QuizRecord, QuizResultRow } from "@/server/quizzes/dto";
-import type { AttemptStatus, QuizStatus } from "@/server/shared/enums";
+import type { QuizFeedbackRecord, QuizFields, QuizRecord, QuizResultRow } from "@/server/quizzes/dto";
+import type { AttemptStatus, FeedbackStatus, QuizStatus } from "@/server/shared/enums";
 
 const quizInclude = {
   section: { select: { name: true, orderNo: true } },
@@ -295,4 +295,111 @@ export async function setMiddleExamPoint(
     where: { classId, studentId, status: { in: ["STUDYING", "COMPLETED"] } },
     data: { middleExamPoint: point === null ? null : new Prisma.Decimal(point) },
   });
+}
+
+// ---------- US-50: báo sai sót quiz ----------
+
+const feedbackInclude = {
+  quiz: { select: { title: true, classId: true, class: { select: { name: true } } } },
+  teacher: { select: { user: { select: { name: true } } } },
+  admin: { select: { user: { select: { name: true } } } },
+} as const satisfies Prisma.QuizFeedbackInclude;
+
+type FeedbackRow = Prisma.QuizFeedbackGetPayload<{ include: typeof feedbackInclude }>;
+
+function toFeedback(row: FeedbackRow): QuizFeedbackRecord {
+  return {
+    id: row.id,
+    quizId: row.quizId,
+    quizTitle: row.quiz.title,
+    classId: row.quiz.classId,
+    className: row.quiz.class.name,
+    teacherName: row.teacher.user.name,
+    content: row.content,
+    status: row.status,
+    adminName: row.admin?.user.name ?? null,
+    adminNote: row.adminNote,
+    createdAt: row.createdAt,
+    resolvedAt: row.resolvedAt,
+  };
+}
+
+export async function createFeedback(
+  ctx: DbContext,
+  quizId: number,
+  teacherId: number,
+  content: string,
+  now: Date,
+) {
+  await ctx.quizFeedback.create({ data: { quizId, teacherId, content, createdAt: now } });
+}
+
+export async function listFeedbacks(
+  where: { quizId?: number; status?: FeedbackStatus | null },
+  ctx?: DbContext,
+): Promise<QuizFeedbackRecord[]> {
+  const rows = await conn(ctx).quizFeedback.findMany({
+    where: {
+      ...(where.quizId ? { quizId: where.quizId } : {}),
+      ...(where.status ? { status: where.status } : {}),
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    include: feedbackInclude,
+  });
+  return rows.map(toFeedback);
+}
+
+export async function findFeedback(id: number, ctx?: DbContext): Promise<QuizFeedbackRecord | null> {
+  const row = await conn(ctx).quizFeedback.findUnique({ where: { id }, include: feedbackInclude });
+  return row ? toFeedback(row) : null;
+}
+
+export async function lockFeedback(ctx: DbContext, id: number): Promise<void> {
+  await ctx.$queryRaw`SELECT feedback_id FROM quiz_feedback WHERE feedback_id = ${id} FOR UPDATE`;
+}
+
+export async function closeFeedback(
+  ctx: DbContext,
+  id: number,
+  status: FeedbackStatus,
+  adminId: number,
+  adminNote: string,
+  now: Date,
+): Promise<void> {
+  await ctx.quizFeedback.update({ where: { id }, data: { status, adminId, adminNote, resolvedAt: now } });
+}
+
+/** US-50: Admin điều chỉnh điểm một bài làm (ghi `adjust_note`), không sửa nội dung quiz. */
+export async function adjustResultScore(
+  ctx: DbContext,
+  resultId: number,
+  score: number,
+  note: string,
+): Promise<void> {
+  await ctx.quizResult.update({
+    where: { id: resultId },
+    data: { score: new Prisma.Decimal(score), adjustNote: note },
+  });
+}
+
+/** US-49: bài nộp file chờ chấm và quiz nộp file còn hạn của các lớp giảng viên dạy. */
+export async function teacherQuizSummary(teacherId: number, now: Date) {
+  const [pending, open] = await Promise.all([
+    conn().quizResult.count({ where: { status: "SUBMITTED", quiz: { class: { teacherId } } } }),
+    conn().quiz.findMany({
+      where: { class: { teacherId }, status: "PUBLISHED", dueAt: { gt: now } },
+      orderBy: { dueAt: "asc" },
+      select: { id: true, classId: true, title: true, dueAt: true, class: { select: { name: true } } },
+    }),
+  ]);
+  return {
+    pending,
+    open: open.map((row) => ({
+      id: row.id,
+      classId: row.classId,
+      className: row.class.name,
+      title: row.title,
+      dueAt: row.dueAt,
+    })),
+  };
 }

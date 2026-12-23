@@ -153,3 +153,19 @@ export type TeacherExamView = {
   canPublish: boolean;
   publishBlockReason: string | null;
 };
+
+/** US-32: xem trước đề kèm đáp án đúng (học viên không xem được). */
+export type ExamPreview = {
+  classId: number;
+  className: string;
+  examName: string | null;
+  questionCount: number;
+  point: number;
+  questions: {
+    id: number;
+    orderNo: number;
+    type: QuestionType;
+    description: string;
+    options: { id: number; content: string; isCorrect: boolean }[];
+  }[];
+};

@@ -1,7 +1,7 @@
 // Lớp nghiệp vụ — thống kê thu chi và theo môn (US-60, US-61). Chỉ đọc; mọi Admin xem được (Q-69).
 import { todayDate } from "@/lib/format";
 import { type Actor, assertRole } from "@/server/auth/roles";
-import type { CourseReport, FinanceReport } from "@/server/reports/dto";
+import type { CourseReport, FinanceReport, PaymentExportRow } from "@/server/reports/dto";
 import * as reports from "@/server/reports/repository";
 import {
   courseFilterSchema,
@@ -17,6 +17,7 @@ import {
   quarterLabel,
   vnMonthStart,
 } from "@/server/shared/statistics";
+import type { PaymentStatus, PaymentType } from "@/server/shared/enums";
 
 /**
  * US-60: thu, chi, lợi nhuận theo quý (3 tháng) hoặc theo năm (12 tháng, 4 quý), kèm "% so với kỳ trước".
@@ -110,4 +111,21 @@ export async function courseReport(
     },
     generatedAt: now,
   };
+}
+
+/**
+ * US-22: Admin theo dõi giao dịch — lọc theo trạng thái, loại (gồm hoàn tiền khi huỷ lớp) và khoảng ngày theo giờ VN
+ * (`from`, `to` là ngày "yyyy-MM-dd" đã đổi sang Date, `to` tính hết ngày).
+ */
+export async function adminListPayments(
+  actor: Actor | null,
+  filter: { status: PaymentStatus | null; type: PaymentType | null; from: Date | null; to: Date | null },
+): Promise<PaymentExportRow[]> {
+  assertRole(actor, "ADMIN");
+  const VN = 7 * 3_600_000;
+  return reports.listPayments(
+    filter.from ? new Date(filter.from.getTime() - VN) : null,
+    filter.to ? new Date(filter.to.getTime() + 24 * 3_600_000 - VN) : null,
+    { status: filter.status, type: filter.type },
+  );
 }

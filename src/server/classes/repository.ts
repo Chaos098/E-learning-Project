@@ -6,6 +6,7 @@ import type {
   ClassListFilter,
   ClassListItem,
   ClassRecord,
+  GradebookRow,
   TeacherClassDetail,
   TeacherOption,
 } from "@/server/classes/dto";
@@ -218,4 +219,36 @@ export async function setClassTeacher(
   teacherId: number,
 ): Promise<ClassRecord> {
   return ctx.class.update({ where: { id: classId }, data: { teacherId } });
+}
+
+/** US-25, US-39: học viên của lớp (đã cọc / trả đủ) kèm tiến độ, điểm quá trình, điểm cuối kỳ, bài thi điểm cao nhất. */
+export async function listGradebook(classId: number): Promise<GradebookRow[]> {
+  const rows = await conn().studentCourseDetail.findMany({
+    where: { classId, status: { in: ["STUDYING", "COMPLETED"] } },
+    select: {
+      studentId: true,
+      status: true,
+      courseProcess: true,
+      middleExamPoint: true,
+      lastExamPoint: true,
+      student: { select: { user: { select: { name: true, email: true } } } },
+    },
+  });
+  const answers = await conn().answer.findMany({
+    where: { exam: { classId }, studentId: { in: rows.map((row) => row.studentId) }, score: { not: null } },
+    orderBy: [{ score: "desc" }, { attemptNo: "asc" }],
+    select: { id: true, studentId: true },
+  });
+  const best = new Map<number, number>();
+  for (const answer of answers) if (!best.has(answer.studentId)) best.set(answer.studentId, answer.id);
+  return rows.map((row) => ({
+    studentId: row.studentId,
+    name: row.student.user.name,
+    email: row.student.user.email,
+    status: row.status,
+    courseProcess: Number(row.courseProcess),
+    middleExamPoint: row.middleExamPoint === null ? null : Number(row.middleExamPoint),
+    lastExamPoint: row.lastExamPoint === null ? null : Number(row.lastExamPoint),
+    bestAnswerId: best.get(row.studentId) ?? null,
+  }));
 }

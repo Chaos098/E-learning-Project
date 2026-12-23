@@ -310,6 +310,21 @@ export class TestData {
     await db.answer.deleteMany({
       where: { OR: [{ exam: { class: classFilter } }, { studentId: { in: this.userIds } }] },
     });
+    // Sprint 6: đề xuất không dạy lớp, báo sai sót quiz.
+    await db.classDeclineRequest.deleteMany({
+      where: {
+        OR: [{ class: classFilter }, { teacherId: { in: this.userIds } }, { adminId: { in: this.userIds } }],
+      },
+    });
+    await db.quizFeedback.deleteMany({
+      where: {
+        OR: [
+          { quiz: { class: classFilter } },
+          { teacherId: { in: this.userIds } },
+          { adminId: { in: this.userIds } },
+        ],
+      },
+    });
     await db.quizResult.deleteMany({
       where: { OR: [{ quiz: { class: classFilter } }, { studentId: { in: this.userIds } }] },
     });

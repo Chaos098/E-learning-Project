@@ -14,7 +14,7 @@ import {
 import * as courses from "@/server/courses/repository";
 import * as enrollments from "@/server/enrollments/repository";
 import * as salary from "@/server/salary/repository";
-import { type DbContext, runInTransaction, withTransaction } from "@/server/data/client";
+import { type DbContext, withTransaction } from "@/server/data/client";
 import { BusinessError, NotFoundError } from "@/server/errors";
 
 /** BR-35 (Q-84): ngày khai giảng cách ngày mở lớp ít nhất 7 ngày, để học viên kịp đăng ký trước khi chốt sĩ số. */
@@ -130,10 +130,11 @@ export async function updateClass(
 export async function changeTeacher(
   actor: Actor | null,
   input: { classId: number | string; teacherId: number | string },
+  tx?: DbContext,
 ): Promise<ClassRecord> {
   assertRole(actor, "ADMIN");
   const data = changeTeacherSchema.parse(input);
-  return runInTransaction(async (ctx) => {
+  return withTransaction(tx, async (ctx) => {
     const current = await classes.findClass(data.classId, ctx);
     if (!current) throw new NotFoundError("Không tìm thấy lớp học.");
     if (current.status === "FINISHED" || current.status === "CANCELLED") {

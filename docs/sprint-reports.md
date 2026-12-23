@@ -44,10 +44,19 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 | TD-17 | Nạp / xuất Excel cho câu hỏi, điểm, bảng lương, tham số lương, môn học + chương + bài (nạp) chưa làm vì các bảng câu hỏi, điểm, lương tạo ở Sprint 5; Sprint 4 chỉ làm phần dữ liệu đã có | S4 | Sprint 5 | ⬜ |
 | TD-18 | Lệch múi giờ: `docker-compose.yml` đặt CSDL `TZ: Asia/Ho_Chi_Minh`, còn adapter Prisma (`@prisma/adapter-pg`) gửi / đọc mốc giờ theo giờ "UTC trên đồng hồ" mà không kèm múi giờ. Mốc giờ do ứng dụng ghi bị lưu sớm 7 tiếng; Prisma đọc lại vẫn đúng, nhưng hàm giờ trong SQL và cột `DEFAULT now()` lệch 7 tiếng. CI dùng UTC nên không thấy. Đã sửa truy vấn thống kê thu theo tháng và ghi `created_at` từ server cho bảng của Sprint 4. Sửa tận gốc: kết nối đặt `TimeZone=UTC` (hoặc bỏ `TZ` trong docker-compose) rồi chạy lại seed / chuyển đổi dữ liệu cũ | S4 | Trước buổi demo hoặc sau khi nộp | ✅ 07/12: PO chọn đặt phiên kết nối ở UTC (`src/lib/pg-options.ts`) cho ứng dụng, seed và script; CSDL demo được seed lại (PO đồng ý xoá) |
 | TD-19 | Dev server chạy trên ổ ngoài (`/Volumes/MySSD`) đôi khi không nhận file vừa sửa, phải khởi động lại `npm run dev` (gặp với `shell-frame.tsx` ngày 06/12) | S4 | Khi gặp | ⬜ Ghi nhận |
+| TD-20 | US-06 quên mật khẩu (Could) chưa làm: cần dịch vụ gửi email (SMTP hoặc dịch vụ thư) và bảng token đặt lại mật khẩu có hạn dùng — bảng mới phải PO duyệt vào ERD | S6 | Sau khi nộp | ⬜ Chờ PO (cấp dịch vụ email, duyệt bảng) |
 
 ---
 
 ## Nhật ký trong sprint
+
+### Sprint 6 — Các story Should & Could (07/12)
+
+| Ngày | Đã làm | Lỗi, vướng mắc | Đang dở | Việc tiếp theo |
+|---|---|---|---|---|
+| 24/12 | Chốt Sprint 6: chạy lại check, build, E2E; sửa lỗi đăng xuất ở bản production (`src/proxy.ts`, 5 test mới); thêm `npm run test:e2e:prod` (bản build, CSDL riêng `elearning_e2e`); kịch bản AT-06 không chờ giờ thật nữa (hơn 4 phút còn dưới 1 phút) | Bấm "Đăng xuất" ở bản production có lúc không thoát (xem mục 5); khuyến mãi mẫu hết hạn 17/12 làm 5 kịch bản E2E lỗi khi chạy trên CSDL demo cũ; Playwright mất Chromium nên dùng Google Chrome có sẵn | — | Merge Sprint 6, làm Sprint 7 và việc tồn |
+| 08/12 – 23/12 | Không có phiên làm việc nào được ghi lại | Lần chốt Sprint 6 ngày 07/12 dừng giữa chừng vì Docker tắt khi đang chạy E2E (máy 8 GB RAM) | Sprint 6 chưa commit | Chạy lại kiểm tra, commit |
+| 07/12 (đêm) | Push `feature/us-45-salary`. Nhánh `feature/sprint-6-should`: migration `class_decline_request`, `quiz_feedback`; phân hệ `requests/`; đề xuất không dạy (giảng viên gửi, Admin duyệt kèm đổi giảng viên trong cùng transaction); trang Giao dịch; cột "Còn phải trả"; bảng tiến độ / điểm lớp; xem trước đề; báo sai sót quiz và Admin điều chỉnh điểm (tính lại điểm quá trình); hồ sơ và đổi mật khẩu (`/profile`); tổng quan Admin, giảng viên; test 13 mới; E2E `sprint6.spec.ts` | Lần đầu thêm model bằng chuỗi cố định thất bại vì `prisma format` căn cột — chuyển sang sửa bằng biểu thức chính quy, xoá migration rỗng sinh ra; form gửi xong bị thay bằng trạng thái nên mất thông báo — E2E kiểm tra trạng thái thay vì thông báo | US-06 (TD-20) | Chờ PO cho commit; Sprint 7 bàn giao |
 
 ### Sprint 5 — Câu hỏi, đề thi, làm bài, quiz (07/12)
 
@@ -80,6 +89,67 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 | 05/12 | PO cho commit: tài liệu `197e786`, Sprint 2 `5d3f294`; push lên PR #2, CI pass (1 phút 9 giây). Sửa tiêu đề và mô tả PR #2 cho khớp ba phần nội dung. Thêm nhật ký trong sprint vào file này theo yêu cầu của PO | Báo cáo Sprint 2 viết ngày 02/12 nhưng 05/12 mới commit, nên 3 ngày nhóm không thấy được trên GitHub; trên `main` vẫn chưa thấy vì PR #2 chưa merge. **Lịch trễ 2 ngày:** S3 (03/12) và S4 (04/12) theo PLAN.md chưa bắt đầu (TD-14). Hạn trả lời Q-91 → Q-98 (03/12) đã qua (TD-11) | PR #2 chờ một thành viên nhóm review rồi merge. Báo cáo Sprint 2 ghi "chưa commit" là đúng với lúc viết (02/12); từ 05/12 đã commit | PO trả lời Q-91 (chặn khuyến mãi, voucher, thống kê, nạp Excel); PO quyết định cách xử lý lịch trễ (TD-14); bắt đầu Sprint 3 bằng phần không chờ câu hỏi: đăng ký và thanh toán theo giá gốc |
 | 03 – 04/12 | Không có commit và không có phiên làm việc nào được ghi nhận | Sprint 3 chưa bắt đầu: chờ PO cho commit Sprint 2 và trả lời Q-91 → Q-98 | — | — |
 | 02/12 | **Tài liệu:** ghi câu trả lời Q-39 → Q-90 vào QA.md v0.3, hỏi tiếp Q-91 → Q-98, thêm giả định G-6, G-7; requirement.md lên v1.3; PLAN.md xếp lại theo hạn 07/12; cập nhật TD-04, TD-08 → TD-12. **Code (T-2.1 → T-2.6):** repository, DTO, `src/server/data`, `shared`; tái cấu trúc mã Sprint 1; luật ESLint phân tầng; BR-35; architecture.md v1.1. **Kiểm tra (T-2.7):** Tester kiểm tra độc lập, thêm 56 test; `npm run check` 119 / 119; E2E 24 / 24 (chạy 2 lần); build thành công. Viết báo cáo cuối Sprint 2 | Docker Desktop không chạy, phải bật lại. Lệnh `git reset` thiếu `--` làm bỏ qua bước tạo `files/rules.ts`, phải tạo lại. Tester tìm ra lỗi `updateClass` không kiểm tra mã lớp; đếm bài học ngoài transaction khi xoá chương; luật ESLint để lọt import tương đối và `import()` động — cả ba đã sửa trong ngày | Toàn bộ thay đổi chưa commit, chờ PO cho phép; 4 góp ý nhỏ của Tester (TD-13) | PO cho commit; PO trả lời Q-91 → Q-98 |
+
+---
+
+## Sprint 6 — Các story Should & Could (07/12/2026)
+
+Báo cáo viết ngày 07/12/2026. Làm trên nhánh `feature/sprint-6-should` (tách từ `feature/us-45-salary`). Chốt ngày 24/12/2026: kiểm tra lại, sửa lỗi đăng xuất, commit và mở PR theo yêu cầu PO.
+
+### 1. Kết quả so với mục tiêu
+
+**Mục tiêu:** bổ sung các story Should và Could cũ theo yêu cầu PO ngày 07/12.
+**Kết quả:** 11 / 12 story, 29 / 32 SP. **US-06 (quên mật khẩu, Could) chưa làm** vì cần dịch vụ gửi email và bảng token mới chưa có trong ERD (TD-20). US-20, US-46, US-47 đã làm ở các sprint trước; US-57 đã bỏ (05/12).
+
+| Hạng mục demo | Kết quả | Cách kiểm chứng |
+|---|---|---|
+| Giảng viên xin không dạy, Admin duyệt và giao lớp cho giảng viên khác | Đạt | `e2e/sprint6.spec.ts` (máy tính, điện thoại); `requests/service.test.ts` |
+| Giảng viên báo sai sót quiz, Admin điều chỉnh điểm, điểm quá trình tính lại | Đạt (test tích hợp) | `quizzes/feedback.test.ts` (4 test) |
+| Người dùng sửa tên, đổi mật khẩu, đăng nhập bằng mật khẩu mới | Đạt | `e2e/sprint6.spec.ts`; `requests/service.test.ts` |
+| PO / nhóm chạy thử | **Chưa có kết quả** | |
+
+### 2. Đã hoàn thành
+
+| User story | Sản phẩm | Test |
+|---|---|---|
+| Schema | Migration `sprint6_decline_request_quiz_feedback`: 2 bảng theo từ điển dữ liệu, chỉ mục duy nhất một phần "mỗi lớp 1 đề xuất đang chờ", CHECK người duyệt / thời điểm | Test tích hợp |
+| US-14, US-15 | Giảng viên gửi đề xuất (lý do bắt buộc) ở trang lớp; Admin duyệt (bắt buộc chọn giảng viên khác, đổi giảng viên và chuyển buổi học chưa chấm công trong cùng transaction) hoặc từ chối ở menu "Đề xuất"; giảng viên thấy kết quả | `requests/service.test.ts`, E2E |
+| US-21, US-22 | Lịch sử đơn thêm cột "Còn phải trả"; trang "Giao dịch" lọc theo trạng thái, loại (gồm hoàn tiền), ngày, có tổng đã thu / đã hoàn và xuất Excel | Test tích hợp, E2E |
+| US-25, US-39 | Trang "Tiến độ và bảng điểm" của lớp: tiến độ, điểm quá trình, điểm cuối kỳ, mở bài thi điểm cao nhất; sắp xếp theo tên / tiến độ / điểm | `requests/service.test.ts` |
+| US-32 | Xem trước đề kèm đáp án đúng cho Admin (trang lớp) và giảng viên đứng lớp (trang thi); học viên không gọi được | Test tích hợp |
+| US-50 | Giảng viên báo sai sót quiz đã publish; Admin điều chỉnh điểm từng bài (ghi `adjust_note`, không vượt điểm tối đa, không sửa nội dung quiz) hoặc từ chối; điểm quá trình tính lại; menu "Báo sai sót quiz" | `quizzes/feedback.test.ts` |
+| US-04 | Trang "Hồ sơ cá nhân" (mở từ menu tài khoản ở thanh trên) cho mọi vai trò: sửa tên, đổi mật khẩu phải nhập mật khẩu cũ; giảng viên thấy hệ số lương | Test tích hợp, E2E |
+| US-48, US-49 | Tổng quan Admin thêm đơn, tiền đã thu thuần, tổng lương tháng, việc đang chờ; trang chủ giảng viên có ô lớp đang dạy, học viên, bài chờ chấm, đề và quiz sắp tới | Test tích hợp, E2E |
+
+Kết quả ngày 24/12: `npm run check` pass (**533 / 533** test, 32 file); `npm run test:e2e:prod` **54 / 54** (máy tính và điện thoại, bản production, CSDL riêng); `npm run build` thành công.
+
+### 3. Chưa thực hiện
+
+| Việc | Lý do | Xử lý |
+|---|---|---|
+| US-06 quên mật khẩu | Cần dịch vụ email và bảng token mới (ERD) | TD-20 |
+| Xác nhận thủ công giao dịch giả lập (một phần của US-22) | Thanh toán giả lập thành công ngay, không có giao dịch chờ; Stripe chưa có khoá (TD-02) | Làm cùng Stripe |
+| Nhóm review | Chưa có; PO cho commit và merge ngày 24/12 | TD-05 |
+
+### 4. Thiếu sót
+
+- Sau khi gửi / duyệt, dòng hoặc form được thay bằng trạng thái mới nên không còn thông báo "Đã gửi…"; người dùng thấy kết quả qua trạng thái.
+- Tên mới sau khi sửa hồ sơ chỉ hiện ở thanh trên khi đăng nhập lại (phiên đăng nhập lưu tên cũ).
+- Bảng điểm chưa có xuất Excel (TD-17).
+
+### 5. Lỗi đã mắc và cách tránh
+
+| Lỗi | Hậu quả | Cách tránh từ nay |
+|---|---|---|
+| Thay chuỗi trong `schema.prisma` theo khoảng trắng cũ trong khi `prisma format` đã căn cột | Script dừng giữa chừng; `migrate --create-only` sinh migration rỗng | Sửa schema bằng biểu thức chính quy; kiểm tra file migration trước khi áp dụng |
+| E2E chờ thông báo của form đã bị thay bằng trạng thái | Test lỗi giả | Kiểm tra trạng thái trên trang (đã nêu ở Sprint 5 nhưng lặp lại) |
+| `proxy.ts` dùng `auth()` của Auth.js, hàm này ghi lại cookie phiên trong mọi phản hồi. Bản production tự tải trước các liên kết `/admin/…`; phản hồi về sau lúc bấm "Đăng xuất" khôi phục phiên vừa xoá | Bấm "Đăng xuất" có lúc vẫn còn đăng nhập (nguy hiểm trên máy dùng chung). E2E trước đây chỉ chạy trên dev server (không tải trước) nên không thấy | `proxy.ts` chỉ đọc cookie (`getToken`), có test "không ghi lại cookie phiên"; chạy E2E trên bản production trước khi merge |
+| E2E dựa vào dữ liệu demo của CSDL đang dùng | 5 kịch bản lỗi khi khuyến mãi mẫu hết hạn | `npm run test:e2e:prod` tạo CSDL mới mỗi lần |
+
+### 6. Lưu ý cho Sprint 7 (bàn giao)
+
+- Chạy lại toàn bộ kiểm tra trên máy sạch (`npm run db:reset`, `npm run check`, `npm run test:e2e`, `npm run build`).
+- Hướng dẫn cài đặt và tài khoản demo cho buổi bảo vệ.
 
 ---
 

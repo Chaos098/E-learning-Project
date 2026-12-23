@@ -86,3 +86,11 @@ export type SessionStatus = (typeof SESSION_STATUSES)[number];
 
 export const SALARY_STATUSES = ["DRAFT", "APPROVED", "PAID"] as const;
 export type SalaryStatus = (typeof SALARY_STATUSES)[number];
+
+// ---------- Sprint 6: đề xuất không dạy lớp, báo sai sót quiz ----------
+
+export const REQUEST_STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+
+export const FEEDBACK_STATUSES = ["PENDING", "RESOLVED", "REJECTED"] as const;
+export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];

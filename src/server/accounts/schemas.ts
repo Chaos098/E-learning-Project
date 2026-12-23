@@ -66,3 +66,21 @@ export type RegisterInput = z.input<typeof registerSchema>;
 export type CreateTeacherInput = z.input<typeof createTeacherSchema>;
 export type CreateStudentInput = z.input<typeof createStudentSchema>;
 export type CreateAdminInput = z.input<typeof createAdminSchema>;
+
+/** US-04: đổi mật khẩu phải nhập mật khẩu cũ; mật khẩu mới theo cùng quy tắc khi đăng ký. */
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, { error: "Hãy nhập mật khẩu hiện tại." }),
+    newPassword: password,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    error: "Mật khẩu nhập lại không khớp.",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    error: "Mật khẩu mới phải khác mật khẩu hiện tại.",
+    path: ["newPassword"],
+  });
+
+export type ChangePasswordInput = z.input<typeof changePasswordSchema>;

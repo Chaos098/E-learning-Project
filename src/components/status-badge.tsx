@@ -59,6 +59,10 @@ const LABELS: Record<string, { label: string; tone: Tone }> = {
   UNSCHEDULED: { label: "Chưa có lịch", tone: "gray" },
   // salary.status
   APPROVED: { label: "Đã duyệt", tone: "blue" },
+  // class_decline_request.status, quiz_feedback.status (PENDING dùng nhãn chung)
+  REJECTED: { label: "Đã từ chối", tone: "red" },
+  RESOLVED: { label: "Đã xử lý", tone: "green" },
+  WAITING: { label: "Đang chờ", tone: "amber" },
 };
 
 export function statusLabel(status: string): string {

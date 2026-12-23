@@ -79,6 +79,13 @@ async function main() {
 
   // Sprint 5: bài làm, quiz, câu hỏi của lớp / môn / tài khoản E2E.
   await db.answer.deleteMany({ where: { OR: [{ exam: { class: classFilter } }, { student: e2eStudent }] } });
+  // Sprint 6: đề xuất không dạy và báo sai sót của lớp / giảng viên E2E.
+  await db.classDeclineRequest.deleteMany({
+    where: { OR: [{ class: classFilter }, { teacher: { user: testEmail } }] },
+  });
+  await db.quizFeedback.deleteMany({
+    where: { OR: [{ quiz: { class: classFilter } }, { teacher: { user: testEmail } }] },
+  });
   await db.quizResult.deleteMany({
     where: { OR: [{ quiz: { class: classFilter } }, { student: e2eStudent }] },
   });

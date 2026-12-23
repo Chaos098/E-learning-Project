@@ -16,12 +16,14 @@ import {
   deleteQuizQuestionAction,
   gradeQuizFileAction,
   publishQuizAction,
+  reportQuizIssueAction,
   updateQuizAction,
 } from "@/server/quizzes/actions";
-import { teacherGetQuiz } from "@/server/quizzes/queries";
+import { teacherGetQuiz, teacherQuizFeedbacks } from "@/server/quizzes/queries";
 
 import { QuizForm } from "../quiz-form";
 import { GradeFileForm } from "./grade-file-form";
+import { IssueForm } from "./issue-form";
 import { QuizQuestionForm } from "./question-form";
 
 export const metadata: Metadata = { title: "Quiz" };
@@ -40,6 +42,7 @@ export default async function TeacherQuizPage({
     throw error;
   });
   if (quiz.classId !== classId) notFound();
+  const feedbacks = await teacherQuizFeedbacks(actor, quiz.id);
   const locked = quiz.resultCount > 0;
   return (
     <>
@@ -198,6 +201,34 @@ export default async function TeacherQuizPage({
           </DataTableBody>
         </DataTable>
       </section>
+      {quiz.status !== "DRAFT" ? (
+        <section aria-labelledby="quiz-issues" className="grid gap-2">
+          <h2 id="quiz-issues" className="font-semibold">
+            Báo sai sót cho Admin
+          </h2>
+          <p className="text-subtle text-xs">
+            Quiz đã khoá không sửa được nội dung; Admin sẽ điều chỉnh điểm các bài làm bị ảnh hưởng (BR-23,
+            US-50).
+          </p>
+          {feedbacks.length > 0 ? (
+            <ul className="grid gap-1 text-sm" data-testid="quiz-feedbacks">
+              {feedbacks.map((feedback) => (
+                <li key={feedback.id}>
+                  {formatDateTime(feedback.createdAt)} ·{" "}
+                  <StatusBadge status={feedback.status === "PENDING" ? "WAITING" : feedback.status} /> ·{" "}
+                  {feedback.content}
+                  {feedback.adminNote ? (
+                    <span className="text-subtle block text-xs">
+                      Admin {feedback.adminName}: {feedback.adminNote}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <IssueForm action={reportQuizIssueAction.bind(null, classId, quiz.id)} />
+        </section>
+      ) : null}
     </>
   );
 }
