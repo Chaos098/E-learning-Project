@@ -27,21 +27,21 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 |---|---|---|---|---|
 | TD-01 | Bật CI: chuyển `.github/workflows-pending/ci.yml` vào `.github/workflows/` sau khi PO cấp quyền `workflow` cho token GitHub | S0 | Càng sớm càng tốt | ✅ 23/11: `ci.yml` đã ở `.github/workflows/`, push bằng token mới (`docs/secrets/`, không commit); CI chạy lần đầu ở commit `698b043` pass |
 | TD-02 | PO điền khoá Stripe test vào `.env` (`STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`) | S0 | Sprint 2 | ⬜ Chờ PO |
-| TD-03 | Ứng dụng chưa chạy trong Docker: hiện chỉ CSDL chạy bằng Docker Compose, ứng dụng chạy bằng `npm`. NFR-09 yêu cầu cả hệ thống chạy bằng Docker Compose | S0 | Sprint 6 | ⬜ |
-| TD-04 | ERD chưa có chỗ lưu 3 tham số lương (lương cơ bản, phụ cấp lớp, đơn giá học viên) | S0 | Sprint 5 (US-45) | 🔄 02/12: PO chọn bảng `SALARY_CONFIG` có ngày hiệu lực (Q-83); công thức lương đổi sang theo giờ dạy (Q-50), chi tiết chờ Q-95 |
+| TD-03 | Ứng dụng chưa chạy trong Docker: hiện chỉ CSDL chạy bằng Docker Compose, ứng dụng chạy bằng `npm`. NFR-09 yêu cầu cả hệ thống chạy bằng Docker Compose | S0 | Sprint 6 | ✅ 24/12: `npm run docker:up` chạy CSDL, migration + dữ liệu mẫu và ứng dụng (đã thử trên CSDL tạo mới) |
+| TD-04 | ERD chưa có chỗ lưu 3 tham số lương (lương cơ bản, phụ cấp lớp, đơn giá học viên) | S0 | Sprint 5 (US-45) | ✅ 07/12: `salary_config` có ngày hiệu lực, lương theo giờ dạy (Q-95, ERD v1.3) |
 | TD-05 | Chưa có thành viên nhóm nào review Sprint 0 (Definition of Done yêu cầu) | S0 | Trước khi merge Sprint 1 | ⬜ Chờ nhóm (Sprint 1 đã merge ngày 30/11 mà chưa có review chính thức) |
-| TD-06 | `npm audit` báo 7 lỗ hổng mức trung bình trong thư viện phụ thuộc, chưa xem xét | S0 | Sprint 6 | ⬜ 23/11: còn 7 lỗ hổng (4 trung bình, 3 cao) sau khi cài lại thư viện |
+| TD-06 | `npm audit` báo 7 lỗ hổng mức trung bình trong thư viện phụ thuộc, chưa xem xét | S0 | Sprint 6 | ✅ 24/12: `npm audit` còn 0 lỗ hổng (nâng `shadcn`, thêm `overrides`) |
 | TD-07 | Lịch đang trễ: Sprint 1 dự kiến 15 – 17/11 nhưng tới 16/11 chưa bắt đầu | S0 | Ngay | ✅ 23/11: PO dời hạn nộp sang 06/12/2026, giữ đủ 195 SP; lịch mới S1 23 – 25/11 → S6 05 – 06/12 trong PLAN.md |
 | TD-08 | Sprint 1 chưa commit và chưa được nhóm review: toàn bộ thay đổi nằm trên nhánh `feature/sprint-1` (chưa commit), chưa merge vào `main` | S1 | Trước khi bắt đầu Sprint 2 | ✅ 30/11: PO merge PR #1 vào `main` (commit `ebf3c58`). PR không có review chính thức của thành viên nhóm |
 | TD-09 | US-13 và US-11 phụ thuộc Sprint 2: giảng viên chưa thấy học viên trong lớp, số chỗ còn lại đang bằng sĩ số tối đa (chưa có bảng `study` / `enrollment`). Chỗ cần sửa: `src/server/classes/counts.ts` và `teacherGetClass` | S1 | Sprint 3 (T-3.4) | ✅ 05/12: `countActiveStudents` đếm dòng đang học / đã học; giảng viên thấy danh sách học viên (test `classes/students.test.ts`) |
 | TD-10 | Học viên chưa tải được file đính kèm bài học (`canDownloadLessonAttachment` trả `false` cho học viên) vì chưa có quyền vào lớp | S1 | Sprint 3 (T-3.4) | ✅ 05/12: học viên đã cọc / trả đủ tải được file bài học (test `learning/service.test.ts`) |
 | TD-11 | 8 câu hỏi đợt 4 chờ PO (Q-91 → Q-98 trong `docs/QA.md`), nhất là Q-91 duyệt ERD v1.2: chặn khuyến mãi, voucher, thống kê, nạp Excel, lương | Giai đoạn yêu cầu mới (02/12) | Hết 03/12 (Sprint 3) | 🔄 05/12: PO duyệt Q-91; Q-92 → Q-98 quá hạn, làm theo đề xuất của BA; bảng lịch học / chấm công (Q-95) còn chờ PO |
 | TD-12 | Không có sprint nào từ 26/11 tới 01/12: PO đưa yêu cầu mới R-1 → R-5 ngày 30/11, BA hỏi Q-39 → Q-90; lịch cũ S2 → S4 không được làm, phải xếp lại | Giai đoạn yêu cầu mới | Ngay | ✅ 02/12: PO dời hạn sang 07/12; PLAN.md xếp lại S2 → S7 |
-| TD-13 | Góp ý nhỏ của Tester ở Sprint 2 chưa sửa: (1) trang `admin/classes/[id]` tự tính `editable` / `canChangeTeacher`, trùng quy tắc ở service — nên để `adminGetClass` trả sẵn; (2) vài quy tắc nhỏ nằm trong repository (đề thi `DISABLED`, chọn bảng con theo vai trò, lọc giảng viên `ACTIVE`); (3) `findCourseForAdmin`, `findClassForAdmin` trải `...rest` của Prisma, cột mới sẽ tự lộ ra; (4) đăng nhập gọi `authenticate` hai lần (bcrypt chạy hai lần) | S2 | Sprint 3 (khi sửa các file này) | ⬜ |
+| TD-13 | Góp ý nhỏ của Tester ở Sprint 2 chưa sửa: (1) trang `admin/classes/[id]` tự tính `editable` / `canChangeTeacher`, trùng quy tắc ở service — nên để `adminGetClass` trả sẵn; (2) vài quy tắc nhỏ nằm trong repository (đề thi `DISABLED`, chọn bảng con theo vai trò, lọc giảng viên `ACTIVE`); (3) `findCourseForAdmin`, `findClassForAdmin` trải `...rest` của Prisma, cột mới sẽ tự lộ ra; (4) đăng nhập gọi `authenticate` hai lần (bcrypt chạy hai lần) | S2 | Sprint 3 (khi sửa các file này) | ✅ 24/12: sửa cả 4 ý; riêng ánh xạ vai trò → bảng con giữ ở repository vì là cách lưu trữ (architecture.md, quyết định 30) |
 | TD-14 | Lịch trễ 2 ngày so với PLAN.md (xếp ngày 02/12): S3 (03/12) và S4 (04/12) chưa bắt đầu, ngày 05/12 theo kế hoạch đã là S5; còn khoảng 221 SP user story cho 06 – 07/12. Cần PO chọn: bỏ bớt story Should / Could, hoặc chỉ làm phần Must của yêu cầu mới | S2 | Ngay (05/12) | ✅ 05/12: PO chọn chỉ làm phần Must của yêu cầu mới (bỏ US-57; Should / Could cũ làm khi còn thời gian); lịch mới trong PLAN.md |
 | TD-15 | Dữ liệu demo không còn hợp lệ: lớp mẫu WEB-01 đã bị tự huỷ (quá ngày khai giảng, thiếu sĩ số); PY-01 khai giảng 07/12 — đúng ngày nộp — sẽ bị huỷ nếu chưa đủ 5 học viên đã cọc / trả đủ. Cần seed lại lớp có ngày khai giảng sau buổi bảo vệ, có sẵn học viên, đơn, giao dịch nhiều tháng | S3 | Trước buổi demo (T-7.3) | ✅ 06/12: `npm run db:seed` thêm dữ liệu demo theo ngày tương đối (PY-00, DB-00 đã kết thúc; lớp Python sắp khai giảng đủ 5 học viên; WEB-02); `npm run db:reset` để làm lại sạch |
-| TD-16 | Docker Desktop hỏng tối 05/12 vì ổ hệ thống gần đầy ("no space left on device"); phải buộc tắt tiến trình nền rồi mở lại. Ổ hệ thống còn khoảng 6 GB | S3 | Trước buổi demo | ⬜ PO dọn ổ hệ thống |
-| TD-17 | Nạp / xuất Excel cho câu hỏi, điểm, bảng lương, tham số lương, môn học + chương + bài (nạp) chưa làm vì các bảng câu hỏi, điểm, lương tạo ở Sprint 5; Sprint 4 chỉ làm phần dữ liệu đã có | S4 | Sprint 5 | ⬜ |
+| TD-16 | Docker Desktop hỏng tối 05/12 vì ổ hệ thống gần đầy ("no space left on device"); phải buộc tắt tiến trình nền rồi mở lại. Ổ hệ thống còn khoảng 6 GB | S3 | Trước buổi demo | ✅ 24/12: ổ hệ thống còn trống 36 GB |
+| TD-17 | Nạp / xuất Excel cho câu hỏi, điểm, bảng lương, tham số lương, môn học + chương + bài (nạp) chưa làm vì các bảng câu hỏi, điểm, lương tạo ở Sprint 5; Sprint 4 chỉ làm phần dữ liệu đã có | S4 | Sprint 5 | ✅ 24/12: nạp 10 loại, xuất thêm câu hỏi, điểm lớp, bảng lương, danh sách tặng voucher; điểm và bảng lương chỉ xuất, không nạp, vì do hệ thống tính |
 | TD-18 | Lệch múi giờ: `docker-compose.yml` đặt CSDL `TZ: Asia/Ho_Chi_Minh`, còn adapter Prisma (`@prisma/adapter-pg`) gửi / đọc mốc giờ theo giờ "UTC trên đồng hồ" mà không kèm múi giờ. Mốc giờ do ứng dụng ghi bị lưu sớm 7 tiếng; Prisma đọc lại vẫn đúng, nhưng hàm giờ trong SQL và cột `DEFAULT now()` lệch 7 tiếng. CI dùng UTC nên không thấy. Đã sửa truy vấn thống kê thu theo tháng và ghi `created_at` từ server cho bảng của Sprint 4. Sửa tận gốc: kết nối đặt `TimeZone=UTC` (hoặc bỏ `TZ` trong docker-compose) rồi chạy lại seed / chuyển đổi dữ liệu cũ | S4 | Trước buổi demo hoặc sau khi nộp | ✅ 07/12: PO chọn đặt phiên kết nối ở UTC (`src/lib/pg-options.ts`) cho ứng dụng, seed và script; CSDL demo được seed lại (PO đồng ý xoá) |
 | TD-19 | Dev server chạy trên ổ ngoài (`/Volumes/MySSD`) đôi khi không nhận file vừa sửa, phải khởi động lại `npm run dev` (gặp với `shell-frame.tsx` ngày 06/12) | S4 | Khi gặp | ⬜ Ghi nhận |
 | TD-20 | US-06 quên mật khẩu (Could) chưa làm: cần dịch vụ gửi email (SMTP hoặc dịch vụ thư) và bảng token đặt lại mật khẩu có hạn dùng — bảng mới phải PO duyệt vào ERD | S6 | Sau khi nộp | ⬜ Chờ PO (cấp dịch vụ email, duyệt bảng) |
@@ -49,6 +49,12 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 ---
 
 ## Nhật ký trong sprint
+
+### Sprint 7 — Hoàn thiện & bàn giao (24/12, kế hoạch cũ 07/12)
+
+| Ngày | Đã làm | Lỗi, vướng mắc | Đang dở | Việc tiếp theo |
+|---|---|---|---|---|
+| 24/12 | PR #4 merge vào `main`. TD-06, TD-13 (`60e6505`), TD-17 (`ea4419d`), TD-03, rà soát phi chức năng, dữ liệu demo lớp DB-02, kịch bản demo, hướng dẫn sử dụng, cập nhật tài liệu | File tải lên trên 1 MB bị Next chặn từ Sprint 1 tới nay mà không ai thấy; trang chủ tràn ở 360 px; `npm install` lại làm mất gói native trong lockfile; build Docker đứng yên vì trình lấy mật khẩu của Docker Desktop bị treo | — | PO merge PR Sprint 7; nhóm viết báo cáo, slide (T-7.5); PO cấp khoá Stripe test (TD-02) nếu muốn |
 
 ### Sprint 6 — Các story Should & Could (07/12)
 
@@ -89,6 +95,66 @@ File này ghi lại **kết quả thật** của từng sprint, gồm hai phần
 | 05/12 | PO cho commit: tài liệu `197e786`, Sprint 2 `5d3f294`; push lên PR #2, CI pass (1 phút 9 giây). Sửa tiêu đề và mô tả PR #2 cho khớp ba phần nội dung. Thêm nhật ký trong sprint vào file này theo yêu cầu của PO | Báo cáo Sprint 2 viết ngày 02/12 nhưng 05/12 mới commit, nên 3 ngày nhóm không thấy được trên GitHub; trên `main` vẫn chưa thấy vì PR #2 chưa merge. **Lịch trễ 2 ngày:** S3 (03/12) và S4 (04/12) theo PLAN.md chưa bắt đầu (TD-14). Hạn trả lời Q-91 → Q-98 (03/12) đã qua (TD-11) | PR #2 chờ một thành viên nhóm review rồi merge. Báo cáo Sprint 2 ghi "chưa commit" là đúng với lúc viết (02/12); từ 05/12 đã commit | PO trả lời Q-91 (chặn khuyến mãi, voucher, thống kê, nạp Excel); PO quyết định cách xử lý lịch trễ (TD-14); bắt đầu Sprint 3 bằng phần không chờ câu hỏi: đăng ký và thanh toán theo giá gốc |
 | 03 – 04/12 | Không có commit và không có phiên làm việc nào được ghi nhận | Sprint 3 chưa bắt đầu: chờ PO cho commit Sprint 2 và trả lời Q-91 → Q-98 | — | — |
 | 02/12 | **Tài liệu:** ghi câu trả lời Q-39 → Q-90 vào QA.md v0.3, hỏi tiếp Q-91 → Q-98, thêm giả định G-6, G-7; requirement.md lên v1.3; PLAN.md xếp lại theo hạn 07/12; cập nhật TD-04, TD-08 → TD-12. **Code (T-2.1 → T-2.6):** repository, DTO, `src/server/data`, `shared`; tái cấu trúc mã Sprint 1; luật ESLint phân tầng; BR-35; architecture.md v1.1. **Kiểm tra (T-2.7):** Tester kiểm tra độc lập, thêm 56 test; `npm run check` 119 / 119; E2E 24 / 24 (chạy 2 lần); build thành công. Viết báo cáo cuối Sprint 2 | Docker Desktop không chạy, phải bật lại. Lệnh `git reset` thiếu `--` làm bỏ qua bước tạo `files/rules.ts`, phải tạo lại. Tester tìm ra lỗi `updateClass` không kiểm tra mã lớp; đếm bài học ngoài transaction khi xoá chương; luật ESLint để lọt import tương đối và `import()` động — cả ba đã sửa trong ngày | Toàn bộ thay đổi chưa commit, chờ PO cho phép; 4 góp ý nhỏ của Tester (TD-13) | PO cho commit; PO trả lời Q-91 → Q-98 |
+
+---
+
+## Sprint 7 — Hoàn thiện & bàn giao (24/12/2026)
+
+Báo cáo viết ngày 24/12/2026. Làm trên nhánh `feature/sprint-7-handover` (tách từ `main` sau PR #4).
+
+### 1. Kết quả so với mục tiêu
+
+**Mục tiêu:** không thêm tính năng mới; đóng việc tồn, sản phẩm chạy ổn định trên máy cá nhân, tài liệu đầy đủ.
+**Kết quả:** xong 4 / 5 việc (T-7.1 → T-7.4). T-7.5 (báo cáo, slide) do thành viên nhóm làm.
+
+| Hạng mục | Kết quả | Cách kiểm chứng |
+|---|---|---|
+| Chạy cả hệ thống bằng Docker Compose | Đạt | Chạy từ CSDL trống: migration, dữ liệu mẫu, đăng nhập, tải file, PDF, Excel |
+| 100 học viên cùng làm một đề | Đạt | `scripts/load-exam.ts`; số liệu ở [nfr-review.md](nfr-review.md) |
+| Mọi trang dùng được ở 360 px | Đạt trên Chrome | Duyệt tự động từng loại trang của 4 vai trò |
+| PO / nhóm chạy thử theo kịch bản demo | **Chưa có kết quả** | [demo-script.md](demo-script.md) |
+
+### 2. Đã hoàn thành
+
+| Việc | Sản phẩm | Test |
+|---|---|---|
+| TD-06 | `npm audit` 0 lỗ hổng | Toàn bộ test sau khi nâng thư viện |
+| TD-13 | Quy tắc nghiệp vụ về service; đăng nhập chỉ băm mật khẩu một lần; tên mới hiện ngay trên thanh trên | `classes`, `authorization` |
+| TD-17 | Nạp thêm môn, chương + bài, câu hỏi, khuyến mãi, mẫu voucher, mức lương; xuất câu hỏi, điểm lớp, bảng lương, danh sách tặng | `imports/content.test.ts`, `e2e/sprint7.spec.ts` |
+| TD-03 | `Dockerfile`, profile `app` trong `docker-compose.yml`, `npm run docker:up` | Chạy thử |
+| T-7.1 | Header bảo mật, sửa giới hạn file tải lên, trang chủ ở 360 px, nhãn ô nhập | `e2e/sprint7.spec.ts` |
+| T-7.3 | Dữ liệu demo lớp DB-02 (quiz, đề đang mở, bài chờ chấm), đề đã công bố của DB-00, voucher, khoản chi; kịch bản demo | E2E chạy trên dữ liệu mẫu này |
+| T-7.4 | Hướng dẫn sử dụng, README, kiến trúc, rà soát phi chức năng | — |
+
+Kết quả ngày 24/12: lint, typecheck, format không lỗi; Vitest **559 / 559** (33 file); `npm run test:e2e:prod` **58 / 58** (máy tính và điện thoại); build thành công.
+
+### 3. Chưa thực hiện
+
+| Việc | Lý do | Xử lý |
+|---|---|---|
+| Thanh toán Stripe chế độ test | PO chưa cấp khoá | TD-02; đang dùng thanh toán giả lập |
+| US-06 quên mật khẩu | Cần dịch vụ email và bảng token trong ERD | TD-20 |
+| Báo cáo và slide | Việc của thành viên nhóm | T-7.5 |
+| Review của nhóm | Chưa có ai review từ Sprint 0 | TD-05 |
+
+### 4. Thiếu sót
+
+- Chưa thử trên Firefox, Safari, Edge (NFR-10); chưa thử chỉ dùng bàn phím và trình đọc màn hình (NFR-12).
+- Đo tải một lần, máy khách và máy chủ trên cùng một máy.
+- Chưa giới hạn số lần đăng nhập sai; CSP còn cho phép script nội tuyến.
+
+### 5. Lỗi đã mắc và cách tránh
+
+| Lỗi | Hậu quả | Cách tránh từ nay |
+|---|---|---|
+| Không đặt `serverActions.bodySizeLimit`, trong khi quyết định 21 ở Sprint 4 đã ghi rõ mặc định là 1 MB | File bài học, file quiz từ 1 MB trở lên không tải lên được suốt từ Sprint 1; test chỉ dùng file vài chục byte | Test giới hạn bằng dữ liệu sát giới hạn; có kịch bản tải file 3 MB |
+| Kiểm tra giao diện điện thoại chỉ ở khổ Pixel 7 (412 px) | Trang chủ tràn 113 px ở 360 px mà không biết | Có kịch bản kiểm tra ở 360 px |
+| `npm install`, `npm audit fix` xoá gói native của nền tảng khác khỏi `package-lock.json` (lặp lại lỗi Sprint 4) | Vitest không chạy; CI có thể lỗi | So lockfile với bản đã commit sau mỗi lần cài; `npm ci` thì an toàn |
+
+### 6. Lưu ý khi bàn giao
+
+- Trước buổi demo chạy `npm run db:reset` để ngày khai giảng, khuyến mãi, giờ thi tính theo ngày demo (lệnh này xoá CSDL đang có).
+- Lần đầu chạy `npm run docker:up` cần mạng để tải ảnh gốc; nên chạy trước ở nhà.
 
 ---
 
