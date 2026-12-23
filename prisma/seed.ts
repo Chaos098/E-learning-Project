@@ -62,7 +62,7 @@ const COURSES = [
 ];
 
 /**
- * Khuyến mãi mẫu (Sprint 3, US-51 → US-53): môn Python giảm 20% (tối đa 500.000 ₫) từ hôm qua tới 10 ngày sau.
+ * Khuyến mãi mẫu (Sprint 3, US-51 → US-53): môn Python giảm 20% (tối đa 500.000 ₫) từ hôm qua tới 30 ngày sau.
  * Chạy riêng với phần trên để CSDL đã có dữ liệu cũ cũng nhận được; chỉ tạo khi chưa có chương trình nào.
  */
 async function seedPromotions() {
@@ -80,7 +80,7 @@ async function seedPromotions() {
       discountValue: 20,
       maxDiscount: 500_000,
       startAt: addDays(now, -1),
-      endAt: addDays(now, 10),
+      endAt: addDays(now, 30),
       status: "PUBLISHED",
       courses: { create: [{ courseId: python.id }] },
     },
@@ -394,6 +394,464 @@ async function seedDemo() {
   );
 }
 
+type SeedQuestion = { text: string; options?: [string, string, string, string]; answer?: number };
+
+/** Ngân hàng câu hỏi mẫu; `answer` là vị trí phương án đúng, câu không có `options` là tự luận. */
+const QUESTIONS: Record<string, SeedQuestion[]> = {
+  "Lập trình Python cơ bản": [
+    {
+      text: "Hàm nào in dữ liệu ra màn hình?",
+      options: ["print()", "input()", "len()", "type()"],
+      answer: 0,
+    },
+    { text: "Kiểu dữ liệu của giá trị 3.14 là gì?", options: ["int", "float", "str", "bool"], answer: 1 },
+    {
+      text: "Từ khoá nào dùng để định nghĩa hàm?",
+      options: ["func", "function", "def", "lambda"],
+      answer: 2,
+    },
+    { text: "Kết quả của 7 // 2 là gì?", options: ["3.5", "4", "1", "3"], answer: 3 },
+    {
+      text: "Cấu trúc nào lưu các cặp khoá – giá trị?",
+      options: ["list", "dict", "tuple", "set"],
+      answer: 1,
+    },
+    {
+      text: "Lệnh nào kết thúc vòng lặp ngay lập tức?",
+      options: ["break", "continue", "pass", "return"],
+      answer: 0,
+    },
+    { text: "len([1, 2, 3]) trả về giá trị nào?", options: ["2", "6", "3", "Báo lỗi"], answer: 2 },
+    {
+      text: "Cách nào viết chú thích một dòng trong Python?",
+      options: ["// chú thích", "/* chú thích */", "<!-- chú thích -->", "# chú thích"],
+      answer: 3,
+    },
+    { text: "Trình bày sự khác nhau giữa list và tuple, cho ví dụ." },
+    { text: "Viết hàm tính tổng các số chẵn trong một danh sách và giải thích từng bước." },
+  ],
+  "Cơ sở dữ liệu": [
+    {
+      text: "Khoá chính có tính chất nào?",
+      options: ["Được phép trùng", "Duy nhất và khác NULL", "Chỉ là số", "Luôn gồm một cột"],
+      answer: 1,
+    },
+    {
+      text: "Mệnh đề nào lọc các dòng trước khi gom nhóm?",
+      options: ["WHERE", "HAVING", "ORDER BY", "LIMIT"],
+      answer: 0,
+    },
+    {
+      text: "Phép nối nào giữ lại mọi dòng của bảng bên trái?",
+      options: ["INNER JOIN", "CROSS JOIN", "LEFT JOIN", "RIGHT JOIN"],
+      answer: 2,
+    },
+    { text: "Hàm nào đếm số dòng?", options: ["SUM()", "AVG()", "MAX()", "COUNT()"], answer: 3 },
+    {
+      text: "Quan hệ nhiều – nhiều được cài đặt bằng cách nào?",
+      options: ["Một cột chung", "Bảng trung gian", "Chỉ mục", "View"],
+      answer: 1,
+    },
+    {
+      text: "Lệnh nào thêm dòng mới vào bảng?",
+      options: ["INSERT", "UPDATE", "ALTER", "CREATE"],
+      answer: 0,
+    },
+    { text: "Giải thích khoá ngoại và cho ví dụ hai bảng có quan hệ một – nhiều." },
+    { text: "Vì sao cần chuẩn hoá tới dạng chuẩn 3? Nêu một ví dụ dư thừa dữ liệu." },
+  ],
+};
+
+async function seedQuestionBank(tx: Tx, courseId: number, teacherId: number, items: SeedQuestion[]) {
+  if ((await tx.question.count({ where: { courseId } })) > 0) return;
+  for (const item of items) {
+    await tx.question.create({
+      data: {
+        courseId,
+        teacherId,
+        type: item.options ? "SINGLE" : "ESSAY",
+        description: item.text,
+        options: item.options
+          ? {
+              create: item.options.map((content, index) => ({
+                content,
+                orderNo: index + 1,
+                isCorrect: index === item.answer,
+              })),
+            }
+          : undefined,
+      },
+    });
+  }
+}
+
+const SINGLE_COUNT = 4;
+const EXAM_POINT = 2;
+
+/** Gắn đề 4 câu trắc nghiệm + 1 câu tự luận (mỗi câu 2 điểm) và lịch thi cho lớp. */
+async function demoExam(
+  tx: Tx,
+  input: {
+    klass: { id: number; courseId: number };
+    adminId: number;
+    name: string;
+    openAt: Date;
+    closeAt: Date;
+    publishedAt?: Date;
+  },
+) {
+  const pick = (type: "SINGLE" | "ESSAY", take: number) =>
+    tx.question.findMany({
+      where: { courseId: input.klass.courseId, type, status: "ACTIVE" },
+      orderBy: { id: "asc" },
+      take,
+      include: { options: { orderBy: { orderNo: "asc" } } },
+    });
+  const questions = [...(await pick("SINGLE", SINGLE_COUNT)), ...(await pick("ESSAY", 1))];
+  const data = {
+    name: input.name,
+    description: "Được dùng tài liệu giấy. Bài tự lưu sau mỗi câu trả lời.",
+    questionCount: questions.length,
+    durationMinutes: 30,
+    maxAttempts: 2,
+    openAt: input.openAt,
+    closeAt: input.closeAt,
+    status: input.publishedAt ? ("CLOSED" as const) : ("SCHEDULED" as const),
+    answersPublishedAt: input.publishedAt ?? null,
+    questions: {
+      create: questions.map((question, index) => ({ questionId: question.id, orderNo: index + 1 })),
+    },
+  };
+  const exam = await tx.exam.upsert({
+    where: { classId: input.klass.id },
+    create: { classId: input.klass.id, adminId: input.adminId, ...data },
+    update: data,
+  });
+  return { id: exam.id, questions };
+}
+
+/** Một bài thi đã nộp: `correct` câu trắc nghiệm đúng; `essay` là điểm tự luận, `null` là chờ giảng viên chấm. */
+async function demoAnswer(
+  tx: Tx,
+  exam: Awaited<ReturnType<typeof demoExam>>,
+  input: { studentId: number; teacherId: number; correct: number; essay: number | null; at: Date },
+) {
+  const graded = input.essay !== null;
+  const submittedAt = new Date(input.at.getTime() + 24 * 60_000);
+  await tx.answer.create({
+    data: {
+      examId: exam.id,
+      studentId: input.studentId,
+      gradedBy: graded ? input.teacherId : null,
+      attemptNo: 1,
+      status: graded ? "GRADED" : "SUBMITTED",
+      score: input.essay === null ? null : new Prisma.Decimal(input.correct * EXAM_POINT + input.essay),
+      startedAt: input.at,
+      submittedAt,
+      gradedAt: graded ? addDays(submittedAt, 1) : null,
+      details: {
+        create: exam.questions.map((question, index) => {
+          if (question.type === "ESSAY") {
+            return {
+              questionId: question.id,
+              answerText:
+                "Em trình bày theo nội dung bài học: nêu khái niệm, so sánh hai trường hợp và cho ví dụ.",
+              pointEarned: input.essay,
+              teacherComment: graded ? "Đúng ý chính, ví dụ cần cụ thể hơn." : null,
+            };
+          }
+          const isCorrect = index < input.correct;
+          return {
+            questionId: question.id,
+            chosenOptionId: question.options.find((option) => option.isCorrect === isCorrect)!.id,
+            isCorrect,
+            pointEarned: isCorrect ? EXAM_POINT : 0,
+          };
+        }),
+      },
+    },
+  });
+}
+
+/**
+ * Dữ liệu demo cho phần học và thi (T-7.3). Mốc thời gian tính theo hôm nay.
+ * - Ngân hàng câu hỏi Python, CSDL; đề đã công bố điểm của lớp DB-00.
+ * - Lớp DB-02 đang học: quiz chương 1 đã có điểm, quiz chương 2 nộp file đang mở; đề thi mở tới hết khoá, có một bài
+ *   chờ chấm tự luận. hv01 đủ điều kiện thi mà chưa làm bài; hv04 mới cọc nên học được nhưng chưa được thi (BR-10).
+ * - Voucher trong ví của hv06 → hv09 và khoản chi 3 tháng để thống kê thu chi.
+ * Chỉ nạp một lần: đã có lớp DB-02 thì bỏ qua.
+ */
+async function seedLearning() {
+  if (await db.class.findFirst({ where: { name: "DB-02" } })) return;
+  const admin = await db.admin.findFirst({ where: { user: { email: "admin@elearning.local" } } });
+  const teacher = await db.teacher.findFirst({ where: { user: { email: "gv.tranb@elearning.local" } } });
+  const finished = await db.class.findFirst({ where: { name: "DB-00" } });
+  const courses = await db.course.findMany({ where: { name: { in: COURSES.map((course) => course.name) } } });
+  const courseId = (name: string) => courses.find((course) => course.name === name)?.id;
+  const database = courseId("Cơ sở dữ liệu");
+  const python = courseId("Lập trình Python cơ bản");
+  const web = courseId("Thiết kế web với HTML và CSS");
+  const students = await db.user.findMany({
+    where: { email: { startsWith: "hv", endsWith: "@elearning.local" } },
+    select: { id: true, email: true },
+  });
+  const student = (n: number) =>
+    students.find((item) => item.email === `hv${String(n).padStart(2, "0")}@elearning.local`)?.id ?? 0;
+  if (!admin || !teacher || !finished || !database || !python || !web || !student(1) || !student(10)) {
+    console.log("Thiếu dữ liệu mẫu gốc — bỏ qua dữ liệu học và thi.");
+    return;
+  }
+  const now = new Date();
+  const today = todayDate(now);
+
+  await db.$transaction(
+    async (tx) => {
+      await seedQuestionBank(tx, python, teacher.userId, QUESTIONS["Lập trình Python cơ bản"]!);
+      await seedQuestionBank(tx, database, teacher.userId, QUESTIONS["Cơ sở dữ liệu"]!);
+
+      // DB-00 đã kết thúc: đề đã đóng, chấm xong và công bố.
+      if ((await tx.answer.count({ where: { exam: { classId: finished.id } } })) === 0) {
+        const openAt = addDays(now, -10);
+        const exam = await demoExam(tx, {
+          klass: finished,
+          adminId: admin.userId,
+          name: "Thi cuối kỳ Cơ sở dữ liệu – DB-00",
+          openAt,
+          closeAt: addDays(now, -8),
+          publishedAt: addDays(now, -6),
+        });
+        for (const [n, correct, essay] of [
+          [6, 4, 1.5],
+          [9, 3, 1],
+          [10, 2, 1],
+        ] as const) {
+          await demoAnswer(tx, exam, {
+            studentId: student(n),
+            teacherId: finished.teacherId,
+            correct,
+            essay,
+            at: addDays(openAt, 1),
+          });
+          await tx.studentCourseDetail.updateMany({
+            where: { classId: finished.id, studentId: student(n) },
+            data: { lastExamPoint: correct * EXAM_POINT + essay },
+          });
+        }
+      }
+
+      const klass = await tx.class.create({
+        data: {
+          courseId: database,
+          teacherId: teacher.userId,
+          adminId: admin.userId,
+          name: "DB-02",
+          tuitionFee: 1_500_000,
+          depositAmount: 400_000,
+          minStudents: 3,
+          maxStudents: 25,
+          startDate: addDays(today, -28),
+          endDate: addDays(today, 28),
+          status: "ONGOING",
+          dateCreated: addDays(today, -49),
+        },
+      });
+      for (const [n, lessonsDone] of [
+        [1, 3],
+        [2, 5],
+        [3, 2],
+        [4, 1],
+      ] as const) {
+        const enrolledAt = addDays(now, -35 + n);
+        await demoEnrollment(tx, {
+          studentId: student(n),
+          klass,
+          plan: n === 4 ? "DEPOSIT" : "FULL",
+          status: n === 4 ? "DEPOSITED" : "PAID",
+          detailStatus: "STUDYING",
+          payments: [{ type: n === 4 ? "DEPOSIT" : "FULL", at: enrolledAt }],
+          lessonsDone,
+          enrolledAt,
+        });
+      }
+
+      const sections = await tx.section.findMany({
+        where: { courseId: database },
+        orderBy: { orderNo: "asc" },
+        take: 2,
+      });
+      const quiz = await tx.quiz.create({
+        data: {
+          classId: klass.id,
+          sectionId: sections[0]!.id,
+          title: "Quiz chương 1: Mô hình quan hệ",
+          type: "MCQ",
+          description: "5 câu trắc nghiệm, mỗi câu 2 điểm.",
+          timeLimit: 15,
+          maxAttempts: 2,
+          status: "PUBLISHED",
+          publishedAt: addDays(now, -14),
+          questions: {
+            create: QUESTIONS["Cơ sở dữ liệu"]!.slice(0, 5).map((item, index) => ({
+              content: item.text,
+              orderNo: index + 1,
+              point: 2,
+              options: {
+                create: item.options!.map((content, optionIndex) => ({
+                  content,
+                  orderNo: optionIndex + 1,
+                  isCorrect: optionIndex === item.answer,
+                })),
+              },
+            })),
+          },
+        },
+        include: { questions: { orderBy: { orderNo: "asc" }, include: { options: true } } },
+      });
+      for (const [n, correct] of [
+        [1, 4],
+        [2, 5],
+        [3, 3],
+      ] as const) {
+        const startedAt = addDays(now, -13 + n);
+        const submittedAt = new Date(startedAt.getTime() + 9 * 60_000);
+        await tx.quizResult.create({
+          data: {
+            quizId: quiz.id,
+            studentId: student(n),
+            attemptNo: 1,
+            score: correct * 2,
+            status: "GRADED",
+            startedAt,
+            submittedAt,
+            gradedAt: submittedAt,
+            details: {
+              create: quiz.questions.map((question, index) => {
+                const isCorrect = index < correct;
+                return {
+                  quizQuestionId: question.id,
+                  chosenOptionId: question.options.find((option) => option.isCorrect === isCorrect)!.id,
+                  isCorrect,
+                  pointEarned: isCorrect ? 2 : 0,
+                };
+              }),
+            },
+          },
+        });
+        await tx.studentCourseDetail.updateMany({
+          where: { classId: klass.id, studentId: student(n) },
+          data: { middleExamPoint: correct * 2 },
+        });
+      }
+      await tx.quiz.create({
+        data: {
+          classId: klass.id,
+          sectionId: sections[1]!.id,
+          title: "Bài tập chương 2: Truy vấn SQL",
+          type: "FILE",
+          description: "Viết 5 câu truy vấn trên CSDL bán hàng, nộp một file PDF hoặc ZIP.",
+          dueAt: addDays(now, 14),
+          maxAttempts: 1,
+          status: "PUBLISHED",
+          publishedAt: addDays(now, -2),
+        },
+      });
+
+      const openAt = addDays(now, -1);
+      const exam = await demoExam(tx, {
+        klass,
+        adminId: admin.userId,
+        name: "Thi cuối kỳ Cơ sở dữ liệu – DB-02",
+        openAt,
+        closeAt: addDays(now, 27),
+      });
+      for (const [n, correct, essay] of [
+        [2, 3, null],
+        [3, 3, 1.5],
+      ] as const) {
+        await demoAnswer(tx, exam, {
+          studentId: student(n),
+          teacherId: teacher.userId,
+          correct,
+          essay,
+          at: new Date(openAt.getTime() + n * 3_600_000),
+        });
+      }
+
+      // Voucher: một mẫu giảm cả hoá đơn, một mẫu theo môn, đã nằm trong ví của hv06 → hv09.
+      const validity = { validFrom: addDays(now, -5), validTo: addDays(now, 60) };
+      const vouchers = [
+        await tx.voucher.create({
+          data: {
+            adminId: admin.userId,
+            code: "HOCVIENCU10",
+            name: "Tri ân học viên cũ",
+            scope: "ORDER",
+            discountType: "PERCENT",
+            discountValue: 10,
+            maxDiscount: 300_000,
+            minOrderValue: 1_000_000,
+            ...validity,
+          },
+        }),
+        await tx.voucher.create({
+          data: {
+            adminId: admin.userId,
+            code: "WEB200K",
+            name: "Giảm 200.000 ₫ môn Thiết kế web",
+            scope: "COURSE",
+            discountType: "AMOUNT",
+            discountValue: 200_000,
+            ...validity,
+            courses: { create: [{ courseId: web }] },
+          },
+        }),
+      ];
+      await tx.studentVoucher.createMany({
+        data: vouchers.flatMap((voucher) =>
+          [6, 7, 8, 9].map((n) => ({
+            voucherId: voucher.id,
+            studentId: student(n),
+            grantedBy: admin.userId,
+          })),
+        ),
+      });
+
+      // Khoản chi của 3 tháng gần đây (ngày 5 hằng tháng, không ghi ngày ở tương lai).
+      for (const monthsAgo of [1, 2, 3]) {
+        const expenseDate = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - monthsAgo, 5));
+        await tx.expense.createMany({
+          data: [
+            {
+              adminId: admin.userId,
+              expenseDate,
+              category: "Mặt bằng",
+              amount: 1_200_000,
+              note: "Thuê phòng học",
+            },
+            {
+              adminId: admin.userId,
+              expenseDate,
+              category: "Điện nước",
+              amount: 250_000 + monthsAgo * 20_000,
+            },
+            {
+              adminId: admin.userId,
+              expenseDate,
+              category: "Quảng cáo",
+              amount: 300_000,
+              note: "Quảng cáo mạng xã hội",
+            },
+          ],
+        });
+      }
+    },
+    { timeout: 60_000 },
+  );
+  console.log(
+    "Đã nạp dữ liệu học và thi: ngân hàng câu hỏi, lớp DB-02 (quiz, đề đang mở), voucher, khoản chi.",
+  );
+}
+
 /**
  * US-45 (ERD v1.3): mức lương theo giờ 150.000 ₫ từ 01/01/2026 và chấm công tháng trước cho các lớp đã học trong
  * tháng đó (Thứ 2, 4, 6, 18:00 – 20:00): đa số đúng giờ, vài buổi vào trễ 10 phút, một buổi quên "Ra ca" (để demo
@@ -446,6 +904,7 @@ async function main() {
     console.log(`CSDL đã có ${userCount} tài khoản — bỏ qua dữ liệu mẫu.`);
     await seedPromotions();
     await seedDemo();
+    await seedLearning();
     await seedPayroll();
     return;
   }
@@ -611,6 +1070,7 @@ async function main() {
   console.log(`Mật khẩu chung của tài khoản mẫu: ${DEMO_PASSWORD} (ví dụ admin@elearning.local).`);
   await seedPromotions();
   await seedDemo();
+  await seedLearning();
   await seedPayroll();
 }
 
