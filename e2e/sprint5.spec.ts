@@ -19,6 +19,11 @@ function fixture(): Fixture {
   return JSON.parse(output.trim().split("\n").pop()!) as Fixture;
 }
 
+/** Dời giờ mở / đóng đề về "vừa xong" thay cho việc chờ nhiều phút. */
+function shiftExamTime(classId: number, edge: "open" | "close") {
+  execSync(`npx tsx scripts/e2e-exam-time.ts ${classId} ${edge}`);
+}
+
 async function as(browser: Browser, email: string, home: string): Promise<Page> {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -43,7 +48,7 @@ async function addQuestion(page: Page, type: "SINGLE" | "ESSAY", text: string) {
 test("AT-06 (US-26 → US-38): soạn câu hỏi, lên lịch và random đề, học viên trả đủ làm bài, mới cọc bị chặn, chấm tự luận, công bố", async ({
   browser,
 }) => {
-  test.setTimeout(420_000);
+  test.setTimeout(150_000);
   const data = fixture();
 
   // Giảng viên soạn 3 câu trắc nghiệm và 1 câu tự luận cho môn.
@@ -53,12 +58,12 @@ test("AT-06 (US-26 → US-38): soạn câu hỏi, lên lịch và random đề, 
     await addQuestion(teacher, "SINGLE", `Câu trắc nghiệm ${i} của ${data.className}`);
   await addQuestion(teacher, "ESSAY", `Câu tự luận của ${data.className}`);
 
-  // Admin lên lịch thi: mở sau ≤ 2 phút, đóng sau 4 phút, làm 1 phút; random 3 + 1 câu.
+  // Admin lên lịch thi: mở sau 10 phút, đóng sau 20 phút, làm 1 phút; random 3 + 1 câu.
   const admin = await as(browser, ACCOUNTS.admin, "/admin");
   await admin.goto(`/admin/classes/${data.classId}`);
   const schedule = admin.getByRole("form", { name: "Lên lịch thi" });
-  await schedule.getByLabel("Giờ mở đề").fill(dateTimeFromNow(2));
-  await schedule.getByLabel("Giờ đóng đề").fill(dateTimeFromNow(4));
+  await schedule.getByLabel("Giờ mở đề").fill(dateTimeFromNow(10));
+  await schedule.getByLabel("Giờ đóng đề").fill(dateTimeFromNow(20));
   await schedule.getByLabel("Thời gian làm bài (phút)").fill("1");
   await schedule.getByLabel("Số lần làm").fill("1");
   await schedule.getByLabel("Số câu trắc nghiệm").fill("3");
@@ -72,14 +77,13 @@ test("AT-06 (US-26 → US-38): soạn câu hỏi, lên lịch và random đề, 
   await deposited.goto(`/student/classes/${data.classId}/exam`);
   await expect(deposited.getByTestId("exam-block")).toContainText("trả đủ học phí");
 
-  // Học viên trả đủ chờ tới giờ mở đề rồi làm bài.
+  // Học viên trả đủ thấy đề chưa mở; tới giờ mở đề thì làm bài.
   const student = await as(browser, data.paidEmail, "/student");
   await student.goto(`/student/classes/${data.classId}/exam`);
   await expect(student.getByTestId("exam-label")).toContainText("Chưa mở");
-  await expect(async () => {
-    await student.reload();
-    await expect(student.getByRole("button", { name: "Bắt đầu làm bài" })).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 150_000, intervals: [5_000] });
+  await expect(student.getByRole("button", { name: "Bắt đầu làm bài" })).toHaveCount(0);
+  shiftExamTime(data.classId, "open");
+  await student.reload();
   await student.getByRole("button", { name: "Bắt đầu làm bài" }).click();
   await expect(student).toHaveURL(/\/student\/exams\/\d+$/);
   const questions = student.getByTestId("exam-question");
@@ -112,13 +116,10 @@ test("AT-06 (US-26 → US-38): soạn câu hỏi, lên lịch và random đề, 
   await expect(row).toContainText("Đã chấm");
   await expect(row).toContainText("9.5");
 
-  // Đề đóng thì công bố.
-  await expect(async () => {
-    await teacher.reload();
-    await expect(teacher.getByRole("button", { name: "Công bố đáp án và điểm" })).toBeVisible({
-      timeout: 2_000,
-    });
-  }).toPass({ timeout: 180_000, intervals: [5_000] });
+  // Đề chưa đóng thì chưa công bố được; đóng rồi mới công bố.
+  await expect(teacher.getByRole("button", { name: "Công bố đáp án và điểm" })).toHaveCount(0);
+  shiftExamTime(data.classId, "close");
+  await teacher.reload();
   await teacher.getByRole("button", { name: "Công bố đáp án và điểm" }).click();
   await expect(teacher.getByTestId("publish-block")).toContainText("Đã công bố");
 

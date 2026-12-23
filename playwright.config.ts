@@ -2,6 +2,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = `http://localhost:${PORT}`;
+// E2E_PROD=1: chạy trên bản đã `npm run build` — nhanh và nhẹ hơn dev server (không biên dịch từng trang).
+const serverScript = process.env.E2E_PROD ? "start" : "dev";
+// E2E_CHANNEL=chrome: dùng Google Chrome đã cài trên máy (hồ sơ tạm riêng) thay cho Chromium của Playwright.
+const channel = process.env.E2E_CHANNEL;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -16,6 +20,9 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL,
+    // Thao tác không tìm thấy phần tử thì báo lỗi sớm, không chờ hết thời gian của cả test.
+    actionTimeout: 20_000,
+    channel,
     locale: "vi-VN",
     timezoneId: "Asia/Ho_Chi_Minh",
     trace: "on-first-retry",
@@ -25,7 +32,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: `npm run dev -- --port ${PORT}`,
+    command: `npm run ${serverScript} -- --port ${PORT}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
