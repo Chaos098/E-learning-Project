@@ -114,7 +114,7 @@ function financeSection(doc: PdfDoc, report: FinanceReport, show: ReportShow) {
   note(
     doc,
     "Thu thuần = thu từ đơn mới + thu của đơn tháng trước − hoàn tiền (G-9). Tổng chi = lương đã trả + khoản chi còn hiệu lực. " +
-      "Lương tính từ Sprint 5.",
+      "Lương đã trả lấy từ bảng lương đã trả của tháng.",
   );
 }
 

@@ -15,7 +15,11 @@ import {
   quizQuestionSchema,
   type QuizQuestionInput,
   quizSchema,
+  resolveFeedbackSchema,
+  type ResolveFeedbackInput,
   resultIdSchema,
+  feedbackIdSchema,
+  feedbackSchema,
 } from "@/server/quizzes/schemas";
 import {
   attemptDeadline,
@@ -379,4 +383,70 @@ export async function downloadQuizSubmission(
   } catch {
     return { status: "missing" };
   }
+}
+
+// ---------- US-50: báo sai sót quiz đã khoá ----------
+
+/** US-50: giảng viên đứng lớp báo sai sót của quiz đã publish cho Admin (trạng thái `PENDING`). */
+export async function reportQuizIssue(
+  actor: Actor | null,
+  quizId: number | string,
+  input: { content: string },
+  now: Date = new Date(),
+): Promise<void> {
+  assertRole(actor, "TEACHER");
+  const id = quizIdSchema.parse(quizId);
+  const data = feedbackSchema.parse(input);
+  await runInTransaction(async (ctx) => {
+    const quiz = await quizzes.findQuiz(id, ctx);
+    if (!quiz || quiz.klass.teacherId !== actor.id)
+      throw new NotFoundError("Không tìm thấy quiz của lớp bạn dạy.");
+    if (quiz.status === "DRAFT")
+      throw new BusinessError("Quiz còn nháp thì sửa trực tiếp, không cần báo sai sót.");
+    await quizzes.createFeedback(ctx, id, actor.id, data.content, now);
+  });
+}
+
+/**
+ * US-50: Admin xử lý báo sai sót — chấp nhận thì điều chỉnh điểm các bài làm bị ảnh hưởng (ghi `adjust_note`, không
+ * sửa nội dung quiz) rồi tính lại điểm quá trình; hoặc từ chối. Giảng viên thấy kết quả.
+ */
+export async function resolveQuizFeedback(
+  actor: Actor | null,
+  feedbackId: number | string,
+  input: ResolveFeedbackInput,
+  now: Date = new Date(),
+): Promise<void> {
+  assertRole(actor, "ADMIN");
+  const id = feedbackIdSchema.parse(feedbackId);
+  const data = resolveFeedbackSchema.parse(input);
+  await runInTransaction(async (ctx) => {
+    await quizzes.lockFeedback(ctx, id);
+    const feedback = await quizzes.findFeedback(id, ctx);
+    if (!feedback) throw new NotFoundError("Không tìm thấy báo sai sót.");
+    if (feedback.status !== "PENDING") throw new BusinessError("Báo sai sót đã được xử lý.");
+    const quiz = (await quizzes.findQuiz(feedback.quizId, ctx))!;
+    const changed = new Set<number>();
+    if (data.decision === "RESOLVED") {
+      const max = quizMaxScore(quiz);
+      const results = await quizzes.listResults({ quizId: quiz.id }, ctx);
+      for (const adjustment of data.adjustments) {
+        if (adjustment.score === null) continue;
+        const result = results.find((item) => item.id === adjustment.resultId);
+        if (!result) throw new BusinessError("Bài làm không thuộc quiz này.");
+        if (result.status !== "GRADED") throw new BusinessError("Chỉ điều chỉnh được bài đã có điểm.");
+        if (adjustment.score > max) throw new BusinessError(`Điểm điều chỉnh tối đa là ${max}.`);
+        if (adjustment.score === result.score) continue;
+        await quizzes.adjustResultScore(
+          ctx,
+          result.id,
+          adjustment.score,
+          `${data.adminNote} (từ ${result.score ?? 0} thành ${adjustment.score}, ${now.toISOString().slice(0, 10)})`,
+        );
+        changed.add(result.studentId);
+      }
+    }
+    await quizzes.closeFeedback(ctx, id, data.decision, actor.id, data.adminNote, now);
+    for (const studentId of changed) await refreshProcessScore(ctx, quiz.classId, studentId);
+  });
 }

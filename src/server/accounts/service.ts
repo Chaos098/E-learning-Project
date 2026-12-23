@@ -1,9 +1,11 @@
-import { hashPassword } from "@/lib/password";
+import { hashPassword, verifyPassword } from "@/lib/password";
 import type { CreatedUser, NewUser } from "@/server/accounts/dto";
 import * as accounts from "@/server/accounts/repository";
 import * as classes from "@/server/classes/repository";
 import {
   accountNameSchema,
+  changePasswordSchema,
+  type ChangePasswordInput,
   createAdminSchema,
   type CreateAdminInput,
   createStudentSchema,
@@ -139,4 +141,22 @@ export async function setUserStatus(
     }
   }
   return accounts.updateUserStatus(data.userId, data.status, ctx);
+}
+
+/** US-04: người dùng (mọi vai trò) sửa tên của chính mình. */
+export async function updateMyName(actor: Actor | null, input: { name: string }): Promise<void> {
+  assertRole(actor, "ADMIN", "TEACHER", "STUDENT");
+  const name = accountNameSchema.parse(input.name);
+  await accounts.updateUserName(actor.id, name);
+}
+
+/** US-04: đổi mật khẩu phải nhập đúng mật khẩu hiện tại (NFR-01: lưu bản băm). */
+export async function changeMyPassword(actor: Actor | null, input: ChangePasswordInput): Promise<void> {
+  assertRole(actor, "ADMIN", "TEACHER", "STUDENT");
+  const data = changePasswordSchema.parse(input);
+  const current = await accounts.findPasswordHash(actor.id);
+  if (!current || !(await verifyPassword(data.currentPassword, current))) {
+    throw new BusinessError("Mật khẩu hiện tại không đúng.");
+  }
+  await accounts.updatePasswordHash(actor.id, await hashPassword(data.newPassword));
 }

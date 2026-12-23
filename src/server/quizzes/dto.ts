@@ -1,5 +1,5 @@
 // Đối tượng dữ liệu (DTO) của quiz theo chương (US-41 → US-44).
-import type { AttemptStatus, QuizStatus, QuizType } from "@/server/shared/enums";
+import type { AttemptStatus, FeedbackStatus, QuizStatus, QuizType } from "@/server/shared/enums";
 
 export type QuizQuestionRecord = {
   id: number;
@@ -114,3 +114,21 @@ export type StudentQuizDetail = {
   canSubmitFile: boolean;
   blockReason: string | null;
 };
+
+/** US-50: báo sai sót quiz đã khoá. */
+export type QuizFeedbackRecord = {
+  id: number;
+  quizId: number;
+  quizTitle: string;
+  classId: number;
+  className: string;
+  teacherName: string;
+  content: string;
+  status: FeedbackStatus;
+  adminName: string | null;
+  adminNote: string | null;
+  createdAt: Date;
+  resolvedAt: Date | null;
+};
+
+export type QuizFeedbackDetail = QuizFeedbackRecord & { maxScore: number; results: QuizResultRow[] };

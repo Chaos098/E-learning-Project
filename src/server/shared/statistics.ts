@@ -37,7 +37,7 @@ export type MonthAmounts = {
   oldIncome: number;
   /** Tiền hoàn trong tháng (số dương). */
   refunds: number;
-  /** Lương đã trả tính theo tháng của bảng lương (Sprint 5; hiện bằng 0). */
+  /** Lương đã trả: bảng lương `PAID` tính theo tháng của bảng lương (US-46). */
   salary: number;
   /** Khoản chi khác còn hiệu lực. */
   expenses: number;

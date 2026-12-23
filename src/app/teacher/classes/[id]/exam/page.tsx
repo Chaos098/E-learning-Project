@@ -47,6 +47,9 @@ export default async function TeacherExamPage({ params }: PageProps<"/teacher/cl
         }
       />
       <div className="flex flex-wrap items-center gap-3">
+        <Link href={`/teacher/classes/${id}/exam/preview`} className="text-brand-text text-sm font-semibold">
+          Xem trước đề (kèm đáp án)
+        </Link>
         <p className="text-sm">
           {view.pendingCount > 0 ? `${view.pendingCount} bài chờ chấm tự luận.` : "Không có bài chờ chấm."}
         </p>

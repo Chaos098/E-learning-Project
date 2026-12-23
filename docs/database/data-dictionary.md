@@ -2,9 +2,9 @@
 
 | Mục | Nội dung |
 |---|---|
-| Phiên bản | v1.2 — khớp với ERD v1.2 (PO duyệt Q-91 ngày 05/12/2026) và requirement v1.3 |
+| Phiên bản | v1.3 — khớp với ERD v1.3 (PO duyệt thay đổi lương theo Q-95 ngày 07/12/2026; ERD v1.2 duyệt 05/12) và requirement v1.3 |
 | Ngày | 05/12/2026 |
-| Sơ đồ | [`So_do_CSDL.drawio`](../../So_do_CSDL.drawio) (35 bảng: 27 bảng v1.1 + 8 bảng v1.2) |
+| Sơ đồ | [`So_do_CSDL.drawio`](../../So_do_CSDL.drawio) (36 bảng: 27 bảng v1.1 + 8 bảng v1.2 + `class_session` v1.3) |
 | Hệ quản trị | PostgreSQL 17, truy cập qua Prisma 7 |
 
 Tài liệu này là cơ sở để viết `prisma/schema.prisma`. Khi sơ đồ đổi thì sửa sơ đồ, tài liệu này và migration trong cùng một lần.
@@ -136,24 +136,42 @@ Chỉ mục: `(course_id)`, `(teacher_id)`, `(status, start_date)`.
 
 Chỉ mục: `(class_id)`, `(teacher_id)`, `(status)`. Chỉ mục duy nhất một phần `UQ(class_id) WHERE status = 'PENDING'`: mỗi lớp chỉ có 1 đề xuất đang chờ (US-14).
 
-#### `salary` — bảng lương tháng
+#### `class_session` — buổi học và chấm công giảng viên *(v1.3, US-45, Q-95)*
+
+| Cột | Kiểu | Ràng buộc | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `session_id` | INTEGER | PK | tự tăng | |
+| `class_id` | INTEGER | NN, FK → `classes` | | |
+| `teacher_id` | INTEGER | NN, FK → `teacher` | | Giảng viên dạy buổi này (đổi giảng viên lớp thì đổi cho các buổi chưa chấm công) |
+| `starts_at` | TIMESTAMPTZ | NN | | Giờ bắt đầu theo lịch |
+| `ends_at` | TIMESTAMPTZ | NN, > `starts_at` | | Giờ kết thúc theo lịch |
+| `status` | `session_status` | NN | `SCHEDULED` | `CANCELLED`: buổi nghỉ, không tính giờ |
+| `check_in_at` | TIMESTAMPTZ | | | Giảng viên bấm "Vào ca" (giờ server, BR-25) |
+| `check_out_at` | TIMESTAMPTZ | ≥ `check_in_at` | | Giảng viên bấm "Ra ca" |
+| `adjusted_by` | INTEGER | FK → `admin` | | Admin sửa chấm công |
+| `adjust_reason` | TEXT | | | Bắt buộc khi sửa (cùng có hoặc cùng rỗng với `adjusted_by`, `adjusted_at`) |
+| `adjusted_at` | TIMESTAMPTZ | | | |
+
+Chỉ mục: `(class_id, starts_at)`, `(teacher_id, starts_at)`, `(adjusted_by)`. Sinh từ lịch học của lớp (các thứ trong tuần, giờ bắt đầu – kết thúc) từ ngày khai giảng tới ngày kết thúc. **Số phút dạy** của một buổi = phần giao nhau giữa [vào ca, ra ca] và [giờ bắt đầu, giờ kết thúc] (đi muộn, về sớm bị trừ; vào sớm, về muộn không được cộng — Q-95 (c), (d)).
+
+#### `salary` — bảng lương tháng *(sửa ở v1.3)*
 
 | Cột | Kiểu | Ràng buộc | Mặc định | Ghi chú |
 |---|---|---|---|---|
 | `salary_id` | INTEGER | PK | tự tăng | |
 | `teacher_id` | INTEGER | NN, FK → `teacher` | | |
 | `admin_id` | INTEGER | NN, FK → `admin` | | Người tính |
-| `month` | DATE | NN | | Ngày đầu tháng, ví dụ `2026-12-01` |
-| `salary_coefficient` | NUMERIC(4,2) | NN | | Hệ số tại thời điểm tính |
-| `class_count` | INTEGER | NN, ≥ 0 | | Số lớp dạy trong tháng |
-| `student_count` | INTEGER | NN, ≥ 0 | | Tổng số học viên các lớp |
-| `total_amount` | INTEGER | NN, ≥ 0 | | Tổng lương (VND) |
-| `status` | `salary_status` | NN | `DRAFT` | |
+| `month` | DATE | NN, ngày 1 | | Ngày đầu tháng, ví dụ `2026-12-01` |
+| `salary_coefficient` | NUMERIC(4,2) | NN, > 0 | | Hệ số tại thời điểm tính |
+| `total_minutes` | INTEGER | NN, ≥ 0 | | Tổng phút dạy trong tháng *(v1.3, thay `class_count`)* |
+| `hourly_rate` | INTEGER | NN, > 0 | | Lương theo giờ đã dùng *(v1.3, thay `student_count`)* |
+| `total_amount` | INTEGER | NN, ≥ 0 | | = ⌊hệ số × tổng phút ÷ 60 × lương theo giờ⌋ (VND) |
+| `status` | `salary_status` | NN | `DRAFT` | Đã `APPROVED` thì không tính lại (US-46) |
 | `date_created` | TIMESTAMPTZ | NN | `now()` | |
 
-Chỉ mục: `UQ(teacher_id, month)`.
+Chỉ mục: `UQ(teacher_id, month)`, `(month, status)`.
 
-> **Cập nhật 02/12/2026:** PO chọn lưu tham số lương ở bảng `SALARY_CONFIG` có ngày hiệu lực (Q-83) và đổi công thức lương thành hệ số × số giờ dạy × lương theo giờ (Q-50). Lịch học, chấm công và các cột của `SALARY_CONFIG`, `SALARY` chờ PO trả lời Q-95 (docs/QA.md). Bảng này sẽ được sửa cùng ERD v1.2 khi PO duyệt Q-91.
+> **Cập nhật 07/12/2026 (ERD v1.3):** PO trả lời Q-95: lương theo giờ là một mức chung, khác nhau qua hệ số lương (theo thâm niên); giảng viên tự chấm công; tính theo phút thực tế trong khung giờ của lịch, vào sớm / về muộn không cộng. Thêm bảng `class_session`; `salary` thay `class_count`, `student_count` bằng `total_minutes`, `hourly_rate`.
 
 ### 2.4 Đăng ký, thanh toán và học tập
 
@@ -506,7 +524,7 @@ CHECK: `status = 'USED'` khi và chỉ khi `used_enrollment_id` có giá trị.
 | `changes` | JSONB | | | Giá trị trước / sau của từng ô bị sửa (Q-70) |
 | `created_at` | TIMESTAMPTZ | NN | `now()` | |
 
-#### `salary_config` — tham số lương có ngày hiệu lực *(Sprint 5)*
+#### `salary_config` — tham số lương có ngày hiệu lực *(v1.3, US-45)*
 
 | Cột | Kiểu | Ràng buộc | Mặc định | Ghi chú |
 |---|---|---|---|---|
@@ -516,7 +534,7 @@ CHECK: `status = 'USED'` khi và chỉ khi `used_enrollment_id` có giá trị.
 | `hourly_rate` | INTEGER | NN, > 0 | | Lương theo giờ (VND), một mức chung (đề xuất Q-95) |
 | `created_at` | TIMESTAMPTZ | NN | `now()` | |
 
-> Bảng lịch học và chấm công giảng viên **chưa** có trong ERD v1.2; thiết kế theo đề xuất Q-95 sẽ trình PO trước Sprint 5.
+> Lương theo giờ là **một mức chung** cho cả trung tâm (PO trả lời Q-95 (a)); khác biệt giữa giảng viên thể hiện qua `teacher.salary_coefficient`.
 
 ## 3. Kiểu liệt kê (ENUM)
 
@@ -528,6 +546,7 @@ CHECK: `status = 'USED'` khi và chỉ khi `used_enrollment_id` có giá trị.
 | `class_status` | `classes.status` | `UPCOMING`, `ONGOING`, `FINISHED`, `CANCELLED` |
 | `request_status` | `class_decline_request.status` | `PENDING`, `APPROVED`, `REJECTED` |
 | `salary_status` | `salary.status` | `DRAFT`, `APPROVED`, `PAID` |
+| `session_status` *(v1.3)* | `class_session.status` | `SCHEDULED`, `CANCELLED` |
 | `enrollment_status` | `enrollment.status` | `PENDING_PAYMENT`, `DEPOSITED`, `PAID`, `CANCELLED` |
 | `course_detail_status` | `student_courses_detail.status` | `PENDING`, `STUDYING`, `COMPLETED`, `CANCELLED` |
 | `payment_type` | `payment.payment_type` | `DEPOSIT`, `REMAINDER`, `FULL`, `REFUND` |

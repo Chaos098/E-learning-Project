@@ -171,3 +171,13 @@ export async function countUsersByRole(): Promise<Record<UserRole, number>> {
   for (const row of rows) result[row.role] = row._count._all;
   return result;
 }
+
+/** US-04: mật khẩu đã băm của tài khoản (chỉ lớp nghiệp vụ dùng để kiểm tra mật khẩu cũ). */
+export async function findPasswordHash(id: number, ctx?: DbContext): Promise<string | null> {
+  const row = await conn(ctx).user.findUnique({ where: { id }, select: { hashedPwd: true } });
+  return row?.hashedPwd ?? null;
+}
+
+export async function updatePasswordHash(id: number, hashedPwd: string, ctx?: DbContext): Promise<void> {
+  await conn(ctx).user.update({ where: { id }, data: { hashedPwd } });
+}

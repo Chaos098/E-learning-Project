@@ -55,6 +55,37 @@ enum ExamStatus {
   @@map("exam_status")
 }
 
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("request_status")
+}
+
+enum FeedbackStatus {
+  PENDING
+  RESOLVED
+  REJECTED
+
+  @@map("feedback_status")
+}
+
+enum SessionStatus {
+  SCHEDULED
+  CANCELLED
+
+  @@map("session_status")
+}
+
+enum SalaryStatus {
+  DRAFT
+  APPROVED
+  PAID
+
+  @@map("salary_status")
+}
+
 enum QuestionType {
   SINGLE
   ESSAY
@@ -229,14 +260,20 @@ model Admin {
   userId Int  @id @map("user_id")
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  courses         Course[]
-  classes         Class[]
-  exams           Exam[]
-  promotions      Promotion[]
-  vouchers        Voucher[]
-  grantedVouchers StudentVoucher[]
-  expenses        Expense[]
-  imports         ImportLog[]
+  courses          Course[]
+  classes          Class[]
+  exams            Exam[]
+  promotions       Promotion[]
+  vouchers         Voucher[]
+  grantedVouchers  StudentVoucher[]
+  expenses         Expense[]
+  imports          ImportLog[]
+  // US-45 (ERD v1.3): sửa chấm công, tham số lương, bảng lương.
+  adjustedSessions ClassSession[]
+  declineReviews   ClassDeclineRequest[]
+  quizFeedbacks    QuizFeedback[]
+  salaryConfigs    SalaryConfig[]
+  salaries         Salary[]
 
   @@map("admin")
 }
@@ -246,10 +283,15 @@ model Teacher {
   salaryCoefficient Decimal @default(1.00) @map("salary_coefficient") @db.Decimal(4, 2)
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  classes       Class[]
+  classes         Class[]
   // Sprint 5: câu hỏi đã soạn, bài thi đã chấm.
-  questions     Question[]
-  gradedAnswers Answer[]
+  questions       Question[]
+  gradedAnswers   Answer[]
+  // US-45: buổi dạy (chấm công) và bảng lương.
+  sessions        ClassSession[]
+  declineRequests ClassDeclineRequest[]
+  quizFeedbacks   QuizFeedback[]
+  salaries        Salary[]
 
   @@map("teacher")
 }
@@ -341,13 +383,15 @@ model Class {
   endDate       DateTime    @map("end_date") @db.Date
   dateCreated   DateTime    @default(now()) @map("date_class_created") @db.Timestamptz(6)
 
-  course  Course                @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  teacher Teacher               @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
-  admin   Admin                 @relation(fields: [adminId], references: [userId], onDelete: Restrict)
-  exam    Exam?
-  quizzes Quiz[]
-  details StudentCourseDetail[]
-  studies Study[]
+  course          Course                @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  teacher         Teacher               @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
+  admin           Admin                 @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+  exam            Exam?
+  quizzes         Quiz[]
+  declineRequests ClassDeclineRequest[]
+  sessions        ClassSession[]
+  details         StudentCourseDetail[]
+  studies         Study[]
 
   @@index([courseId])
   @@index([teacherId])
@@ -499,6 +543,7 @@ model Quiz {
   section   Section        @relation(fields: [sectionId], references: [id], onDelete: Restrict)
   questions QuizQuestion[]
   results   QuizResult[]
+  feedbacks QuizFeedback[]
 
   @@unique([classId, sectionId])
   @@index([sectionId])
@@ -802,4 +847,106 @@ model ImportLog {
   @@index([dataType, createdAt])
   @@index([adminId])
   @@map("import_log")
+}
+
+// ---------- 2.3 Lịch học, chấm công và lương (US-45, ERD v1.3, Q-95) ----------
+
+model ClassSession {
+  id           Int           @id @default(autoincrement()) @map("session_id")
+  classId      Int           @map("class_id")
+  teacherId    Int           @map("teacher_id")
+  startsAt     DateTime      @map("starts_at") @db.Timestamptz(6)
+  endsAt       DateTime      @map("ends_at") @db.Timestamptz(6)
+  status       SessionStatus @default(SCHEDULED)
+  checkInAt    DateTime?     @map("check_in_at") @db.Timestamptz(6)
+  checkOutAt   DateTime?     @map("check_out_at") @db.Timestamptz(6)
+  adjustedBy   Int?          @map("adjusted_by")
+  adjustReason String?       @map("adjust_reason")
+  adjustedAt   DateTime?     @map("adjusted_at") @db.Timestamptz(6)
+
+  class    Class   @relation(fields: [classId], references: [id], onDelete: Restrict)
+  teacher  Teacher @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
+  adjuster Admin?  @relation(fields: [adjustedBy], references: [userId], onDelete: Restrict)
+
+  @@index([classId, startsAt])
+  @@index([teacherId, startsAt])
+  @@index([adjustedBy])
+  @@map("class_session")
+}
+
+model SalaryConfig {
+  id            Int      @id @default(autoincrement()) @map("config_id")
+  adminId       Int      @map("admin_id")
+  effectiveFrom DateTime @unique @map("effective_from") @db.Date
+  hourlyRate    Int      @map("hourly_rate")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  admin Admin @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+
+  @@index([adminId])
+  @@map("salary_config")
+}
+
+model Salary {
+  id                Int          @id @default(autoincrement()) @map("salary_id")
+  teacherId         Int          @map("teacher_id")
+  adminId           Int          @map("admin_id")
+  month             DateTime     @db.Date
+  salaryCoefficient Decimal      @map("salary_coefficient") @db.Decimal(4, 2)
+  totalMinutes      Int          @map("total_minutes")
+  hourlyRate        Int          @map("hourly_rate")
+  totalAmount       Int          @map("total_amount")
+  status            SalaryStatus @default(DRAFT)
+  dateCreated       DateTime     @default(now()) @map("date_created") @db.Timestamptz(6)
+
+  teacher Teacher @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
+  admin   Admin   @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+
+  @@unique([teacherId, month])
+  @@index([adminId])
+  @@index([month, status])
+  @@map("salary")
+}
+
+// ---------- Sprint 6: đề xuất không dạy lớp (US-14, US-15), báo sai sót quiz (US-50) — có trong ERD từ v1.1 ----------
+
+model ClassDeclineRequest {
+  id         Int           @id @default(autoincrement()) @map("request_id")
+  classId    Int           @map("class_id")
+  teacherId  Int           @map("teacher_id")
+  adminId    Int?          @map("admin_id")
+  reason     String
+  status     RequestStatus @default(PENDING)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  reviewedAt DateTime?     @map("reviewed_at") @db.Timestamptz(6)
+
+  class   Class   @relation(fields: [classId], references: [id], onDelete: Restrict)
+  teacher Teacher @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
+  admin   Admin?  @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+
+  @@index([classId])
+  @@index([teacherId])
+  @@index([status])
+  @@map("class_decline_request")
+}
+
+model QuizFeedback {
+  id         Int            @id @default(autoincrement()) @map("feedback_id")
+  quizId     Int            @map("quiz_id")
+  teacherId  Int            @map("teacher_id")
+  adminId    Int?           @map("admin_id")
+  content    String
+  status     FeedbackStatus @default(PENDING)
+  adminNote  String?        @map("admin_note")
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  resolvedAt DateTime?      @map("resolved_at") @db.Timestamptz(6)
+
+  quiz    Quiz    @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  teacher Teacher @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
+  admin   Admin?  @relation(fields: [adminId], references: [userId], onDelete: Restrict)
+
+  @@index([quizId])
+  @@index([teacherId])
+  @@index([status])
+  @@map("quiz_feedback")
 }

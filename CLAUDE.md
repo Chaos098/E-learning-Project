@@ -23,6 +23,7 @@ Nguồn chuẩn của CSDL là `So_do_CSDL.drawio` (ERD v1.1). Đổi CSDL thì 
 | `npm run dev` | Dev server ở http://localhost:3000 |
 | `npm run check` | Lint + typecheck + kiểm tra format + unit test — **chạy trước mỗi commit** |
 | `npm run test` / `npm run test:e2e` | Vitest / Playwright (tự bật dev server ở cổng 3100, cần CSDL đang chạy) |
+| `npm run test:e2e:prod` | Playwright trên bản production và CSDL riêng tạo mới — **chạy trước khi merge** (bắt được lỗi mà dev server không lộ ra) |
 | `npm run db:up` / `db:down` | Bật / tắt PostgreSQL (Docker, cổng 5440) |
 | `npm run db:migrate` | Tạo và áp migration khi sửa `schema.prisma` |
 | `npm run db:seed` | Nạp dữ liệu mẫu |

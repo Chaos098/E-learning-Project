@@ -6,16 +6,16 @@
 | Yêu cầu | [docs/requirement.md](docs/requirement.md) — tài liệu yêu cầu người dùng (URD) v1.3 · câu hỏi ở [docs/QA.md](docs/QA.md) |
 | Sơ đồ CSDL | [So_do_CSDL.drawio](So_do_CSDL.drawio) — ERD v1.2, 35 bảng (PO duyệt Q-91 ngày 05/12) |
 | Phương pháp | Agile / Scrum; từ 02/12 mỗi sprint **1 ngày** |
-| Hạn nộp | **07/12/2026** (Q-39, PO dời từ 06/12 sang 07/12 ngày 02/12; làm đủ cũ và mới, ưu tiên yêu cầu mới) |
+| Hạn nộp | **07/12/2026** (đã qua; ngày 24/12 PO yêu cầu làm nốt việc tồn) (Q-39, PO dời từ 06/12 sang 07/12 ngày 02/12; làm đủ cũ và mới, ưu tiên yêu cầu mới) |
 | Nhóm | 4 thành viên + Claude Code (Planner, Coder, Tester, E2E) |
-| Sprint hiện tại | **Sprint 7** — hoàn thiện và bàn giao (Sprint 5 code xong trừ lương ⛔ Q-95; Sprint 2 – 4 đã merge vào `main` ngày 07/12) |
-| Cập nhật lần cuối | 07/12/2026 |
+| Sprint hiện tại | **Sprint 7** — hoàn thiện và bàn giao (Sprint 2 – 5 đã merge vào `main`; lương và Sprint 6 merge qua PR ngày 24/12) |
+| Cập nhật lần cuối | 24/12/2026 |
 
 ---
 
 ## 1. Tiến độ tổng quan
 
-**Tổng tiến độ phát triển: `▓▓▓▓▓▓▓▓░░` 210 / 259 SP user story code xong (81%)** · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
+**Tổng tiến độ phát triển: `▓▓▓▓▓▓▓▓▓▓` 256 / 259 SP user story code xong (99%)** · còn US-06 (Could, 3 SP) chờ dịch vụ email · việc kỹ thuật kiến trúc 3 lớp: 13 / 13 SP 👀 (chờ review)
 
 | Sprint | Thời gian | Mục tiêu | SP kế hoạch | SP xong | Trạng thái |
 |---|---|---|---:|---:|---|
@@ -25,8 +25,8 @@
 | S2 | 02/12 | Kiến trúc 3 lớp (NFR-13), tái cấu trúc mã Sprint 1 | 13 (kỹ thuật) | 13 | ✅ Merge vào `main` qua PR #2 ngày 07/12 |
 | S3 | 05 – 06/12 (kế hoạch cũ 03/12) | Đăng ký, thanh toán, học tập + khuyến mãi theo môn; giao diện theo bản demo | 47 | 47 👀 | 👀 Code xong 06/12, chưa commit (US-18 mới có thanh toán giả lập, chưa có Stripe — TD-02) |
 | S4 | 06 – 07/12 (kế hoạch cũ 04/12) | Voucher, thống kê, nhập xuất Excel / PDF (chỉ Must) | 50 | 50 | ✅ Merge vào `main` qua PR #2 ngày 07/12; không phải cắt story nào |
-| S5 | 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 68 👀 | 👀 Code xong 68 SP, chưa commit; lương (13 SP) ⛔ chờ PO duyệt bảng lịch học, chấm công — Q-95 |
-| S6 | Nếu còn thời gian | Các story Should & Could cũ | 38 | 0 | ⬜ Chỉ làm khi xong Must (quyết định 05/12) |
+| S5 | 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 81 👀 | 👀 68 SP merge vào `main` qua PR #3; lương US-45 (+ US-46, US-47 Should) code xong sau khi PO trả lời Q-95, chưa commit |
+| S6 | 07/12 | Các story Should & Could cũ | 29 | 29 👀 | 👀 Code xong 07/12, chưa commit; US-06 để lại (cần email, bảng token — TD-20) |
 | S7 | 07/12 | Hoàn thiện & bàn giao, nộp đồ án | — | — | ⬜ |
 | | | **Tổng** | **259** + 13 | **92** + 13 | |
 
@@ -159,7 +159,7 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 | US-01 | E1 Tài khoản | Khách đăng ký tài khoản học viên | Must | 3 | S1 | ✅ |
 | US-02 | E1 Tài khoản | Đăng nhập / đăng xuất | Must | 3 | S1 | ✅ |
 | US-03 | E1 Tài khoản | Phân quyền 3 vai trò | Must | 5 | S1 | ✅ |
-| US-04 | E1 Tài khoản | Hồ sơ cá nhân, đổi mật khẩu | Should | 2 | S6 | ⬜ |
+| US-04 | E1 Tài khoản | Hồ sơ cá nhân, đổi mật khẩu | Should | 2 | S6 | 👀 |
 | US-05 | E1 Tài khoản | Admin quản lý tài khoản, tạo giảng viên và Admin khác | Must | 5 | S1 | ✅ |
 | US-06 | E1 Tài khoản | Quên mật khẩu | Could | 3 | S6 | ⬜ |
 | US-07 | E2 Môn học | Admin tạo / sửa / ẩn môn học (môn Ngừng không hiện công khai — đã đúng từ S1) | Must | 3 | S1 | ✅ |
@@ -169,43 +169,43 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 | US-11 | E2 Môn học | Chi tiết môn học, lớp đang mở | Must | 3 | S1 | ✅ (số chỗ còn lại tính đúng từ S3) |
 | US-12 | E3 Lớp học | Admin mở lớp, phân công giảng viên (v1.3: khai giảng cách ≥ 7 ngày — sửa ở S2) | Must | 5 | S1 | ✅ |
 | US-13 | E3 Lớp học | Giảng viên xem lớp được phân công | Must | 3 | S1 | ✅ (danh sách học viên có dữ liệu từ S3) |
-| US-14 | E3 Lớp học | Giảng viên đề xuất không dạy lớp | Should | 3 | S6 | ⬜ |
-| US-15 | E3 Lớp học | Admin duyệt / từ chối đề xuất | Should | 3 | S6 | ⬜ |
+| US-14 | E3 Lớp học | Giảng viên đề xuất không dạy lớp | Should | 3 | S6 | 👀 |
+| US-15 | E3 Lớp học | Admin duyệt / từ chối đề xuất | Should | 3 | S6 | 👀 |
 | US-16 | E3 Lớp học | Mở lớp theo sĩ số tối thiểu, huỷ + hoàn tiền, kết thúc lớp | Must | 5 | S3 | 👀 |
 | US-17 | E4 Đăng ký | Tạo đơn đăng ký một hoặc nhiều lớp, chọn trả đủ / đặt cọc (chặn khi còn nợ) | Must | 8 | S3 | 👀 |
 | US-18 | E4 Đăng ký | Thanh toán Stripe test / giả lập, cọc hoặc trả đủ | Must | 8 | S3 | 👀 (giả lập; Stripe chờ khoá test — TD-02) |
 | US-19 | E4 Đăng ký | Kích hoạt đơn, mở quyền vào lớp | Must | 5 | S3 | 👀 |
 | US-20 | E4 Đăng ký | Huỷ đơn chưa thanh toán | Should | 2 | S6 | 👀 Làm sớm ngày 06/12 (nhóm 1, B4) |
-| US-21 | E4 Đăng ký | Lịch sử đơn và thanh toán | Should | 2 | S6 | ⬜ |
-| US-22 | E4 Đăng ký | Admin theo dõi thanh toán, hoàn tiền | Should | 3 | S6 | ⬜ |
+| US-21 | E4 Đăng ký | Lịch sử đơn và thanh toán | Should | 2 | S6 | 👀 |
+| US-22 | E4 Đăng ký | Admin theo dõi thanh toán, hoàn tiền | Should | 3 | S6 | 👀 |
 | US-23 | E5 Học tập | "Môn học của tôi" | Must | 3 | S3 | 👀 |
 | US-24 | E5 Học tập | Học bài, đánh dấu hoàn thành, tiến độ | Must | 5 | S3 | 👀 |
-| US-25 | E5 Học tập | Giảng viên xem tiến độ học viên | Should | 3 | S6 | ⬜ |
+| US-25 | E5 Học tập | Giảng viên xem tiến độ học viên | Should | 3 | S6 | 👀 |
 | US-26 | E6 Câu hỏi | Giảng viên soạn câu hỏi (trắc nghiệm, tự luận) cho môn | Must | 5 | S5 | 👀 |
 | US-27 | E6 Câu hỏi | Phương án và đáp án đúng | Must | 5 | S5 | 👀 |
 | US-28 | E6 Câu hỏi | ~~Nhập câu hỏi từ Excel/CSV~~ — gộp vào US-63 | Could | — | — | ➖ Gộp |
 | US-29 | E7 Đề thi | Tự tạo đề cuối kỳ khi mở lớp | Must | 2 | S1 | ✅ |
 | US-30 | E7 Đề thi | Admin lên lịch thi | Must | 3 | S5 | 👀 |
 | US-31 | E7 Đề thi | Admin random câu hỏi tạo đề | Must | 5 | S5 | 👀 |
-| US-32 | E7 Đề thi | Xem trước đề thi | Should | 2 | S6 | ⬜ |
+| US-32 | E7 Đề thi | Xem trước đề thi | Should | 2 | S6 | 👀 |
 | US-33 | E8 Làm bài | Học viên xem đề thi của lớp | Must | 2 | S5 | 👀 |
 | US-34 | E8 Làm bài | Làm bài và nộp bài | Must | 8 | S5 | 👀 |
 | US-35 | E8 Làm bài | Tự chấm câu trắc nghiệm 1 đáp án | Must | 5 | S5 | 👀 |
 | US-36 | E8 Làm bài | Giảng viên chấm tự luận | Must | 5 | S5 | 👀 |
 | US-37 | E8 Làm bài | Công bố đáp án và điểm | Must | 3 | S5 | 👀 |
 | US-38 | E8 Làm bài | Ghi điểm cuối kỳ | Must | 3 | S5 | 👀 |
-| US-39 | E8 Làm bài | Bảng điểm của lớp | Should | 3 | S6 | ⬜ |
+| US-39 | E8 Làm bài | Bảng điểm của lớp | Should | 3 | S6 | 👀 |
 | US-40 | E8 Làm bài | ~~Xuất bảng điểm Excel~~ — gộp vào US-62 | Could | — | — | ➖ Gộp |
 | US-41 | E9 Quiz | Giảng viên tạo quiz cho từng chương (trắc nghiệm hoặc nộp file) | Must | 8 | S5 | 👀 |
 | US-42 | E9 Quiz | Học viên làm quiz (trắc nghiệm 2 lần / nộp file 1 lần) | Must | 8 | S5 | 👀 |
 | US-43 | E9 Quiz | Chấm quiz | Must | 5 | S5 | 👀 |
 | US-44 | E9 Quiz | Xem điểm quiz, điểm quá trình | Must | 3 | S5 | 👀 |
-| US-45 | E10 Lương | Admin tính lương tháng — **công thức mới theo giờ dạy và chấm công** (Q-50), cần lịch học và chấm công | Must | 13 | S5 | ⛔ Q-95 |
-| US-46 | E10 Lương | Duyệt và đánh dấu đã trả lương | Should | 2 | S6 | ⬜ |
-| US-47 | E10 Lương | Giảng viên xem bảng lương | Should | 2 | S6 | ⬜ |
-| US-48 | E10 Thống kê | Dashboard Admin | Should | 3 | S6 | ⬜ |
-| US-49 | E10 Thống kê | Dashboard giảng viên | Could | 2 | S6 | ⬜ |
-| US-50 | E9 Quiz | Giảng viên báo sai sót quiz, Admin sửa điểm | Should | 3 | S6 | ⬜ |
+| US-45 | E10 Lương | Admin tính lương tháng theo giờ dạy và chấm công (Q-50, Q-95); lịch học, giảng viên tự chấm công | Must | 13 | S5 | 👀 |
+| US-46 | E10 Lương | Duyệt và đánh dấu đã trả lương | Should | 2 | S5 | 👀 |
+| US-47 | E10 Lương | Giảng viên xem bảng lương | Should | 2 | S5 | 👀 |
+| US-48 | E10 Thống kê | Dashboard Admin | Should | 3 | S6 | 👀 |
+| US-49 | E10 Thống kê | Dashboard giảng viên | Could | 2 | S6 | 👀 |
+| US-50 | E9 Quiz | Giảng viên báo sai sót quiz, Admin sửa điểm | Should | 3 | S6 | 👀 |
 | US-51 | E11 Khuyến mãi | Admin quản lý chương trình khuyến mãi theo môn | Must | 5 | S3 | 👀 |
 | US-52 | E11 Khuyến mãi | Hiện giá khuyến mãi, % giảm, đếm ngược kiểu Udemy | Must | 3 | S3 | 👀 |
 | US-53 | E11 Khuyến mãi | Áp khuyến mãi cho đơn trả đủ, tính lại lúc thanh toán | Must | 5 | S3 | 👀 |
@@ -348,26 +348,26 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 - [x] T-5.3 Học viên xem đề, làm bài, lưu từng câu, nộp bài, tự nộp khi hết giờ, chỉ đơn đã trả đủ (US-33, US-34)
 - [x] T-5.4 Tự chấm trắc nghiệm, giảng viên chấm tự luận, công bố, ghi điểm cuối kỳ (US-35 → US-38)
 - [x] T-5.5 Giảng viên soạn quiz (trắc nghiệm / nộp file), publish, khoá khi có bài làm; học viên làm quiz, chấm quiz, điểm quá trình (US-41 → US-44)
-- [ ] T-5.6 ⛔ Q-95 — Lịch học, buổi học, chấm công giảng viên, `SALARY_CONFIG`, `SALARY`; tính lương tháng (US-45)
-- [x] T-5.7 Tester: random đề, chấm điểm, hết giờ, ẩn đáp án, số lần làm quiz, khoá quiz · E2E: AT-06, AT-07 (AT-08 chờ US-45)
+- [x] T-5.6 Q-95 (PO trả lời 07/12, ERD v1.3) — Lịch học, buổi học, chấm công giảng viên, `SALARY_CONFIG`, `SALARY`; tính lương tháng, duyệt, giảng viên xem (US-45 → US-47)
+- [x] T-5.7 Tester: random đề, chấm điểm, hết giờ, ẩn đáp án, số lần làm quiz, khoá quiz · E2E: AT-06, AT-07, AT-08
 
 **Demo cuối sprint:** chạy AT-06, AT-07 (kịch bản Playwright `e2e/sprint5.spec.ts`, dữ liệu lớp đã khai giảng dựng bằng `scripts/e2e-fixture.ts`).
 
-### Sprint 6 — Các story Should & Could (06/12) · 43 SP
+### Sprint 6 — Các story Should & Could (07/12) · 29 SP
 
-**Mục tiêu:** bổ sung chức năng nên có theo thứ tự ưu tiên; hết ngày 06/12 thì ngừng thêm tính năng.
-**User story:** US-04, US-14, US-15, US-20, US-21, US-22, US-25, US-32, US-39, US-46, US-47, US-48, US-50 (Should, 33 SP) · US-06, US-49 (Could, 5 SP)
+**Mục tiêu:** bổ sung chức năng nên có (Should) và một story Could, theo yêu cầu PO ngày 07/12.
+**User story:** US-04, US-14, US-15, US-21, US-22, US-25, US-32, US-39, US-48, US-50 (Should, 27 SP) · US-49 (Could, 2 SP). Đã làm trước: US-20 (S3), US-46, US-47 (cùng US-45). Bỏ: US-57 (05/12).
+**Definition of Ready (07/12):** bảng `CLASS_DECLINE_REQUEST`, `QUIZ_FEEDBACK` đã có trong ERD từ v1.1 (từ điển dữ liệu mục 2.3, 2.6) nên không đổi sơ đồ. **US-06 (quên mật khẩu, Could) chưa sẵn sàng:** cần dịch vụ gửi email và bảng token đặt lại mật khẩu chưa có trong ERD → để lại, ghi việc tồn.
 
-- [ ] T-6.1 Schema: `CLASS_DECLINE_REQUEST`, `QUIZ_FEEDBACK`, `REFERRAL`
-- [ ] T-6.2 Đề xuất không dạy lớp, Admin duyệt (US-14, US-15)
-- [ ] T-6.3 Huỷ đơn chưa thanh toán, lịch sử đơn, Admin theo dõi thanh toán (US-20 → US-22)
-- [ ] T-6.4 Duyệt, trả lương; giảng viên xem bảng lương (US-46, US-47)
-- [ ] T-6.5 Báo sai sót quiz (US-50); xem trước đề, tiến độ học viên, bảng điểm lớp (US-32, US-25, US-39)
-- [ ] T-6.6 Hồ sơ cá nhân, Dashboard Admin, mã giới thiệu (US-04, US-48, US-57)
-- [ ] T-6.7 *(Could)* Dashboard giảng viên, quên mật khẩu (US-49, US-06)
-- [ ] T-6.8 Tester và E2E cho các story đã làm
+- [x] T-6.1 Schema + migration: `CLASS_DECLINE_REQUEST`, `QUIZ_FEEDBACK` (đúng từ điển dữ liệu)
+- [x] T-6.2 Giảng viên đề xuất không dạy lớp; Admin duyệt (chọn giảng viên khác) hoặc từ chối (US-14, US-15)
+- [x] T-6.3 Lịch sử đơn của học viên đủ cột "còn phải trả"; Admin theo dõi giao dịch, lọc theo trạng thái / loại (US-21, US-22)
+- [x] T-6.4 Bảng tiến độ và bảng điểm lớp cho giảng viên, xem trước đề thi kèm đáp án (US-25, US-39, US-32)
+- [x] T-6.5 Báo sai sót quiz; Admin điều chỉnh điểm bài làm (ghi chú), tính lại điểm quá trình (US-50)
+- [x] T-6.6 Hồ sơ cá nhân, đổi mật khẩu; tổng quan Admin; tổng quan giảng viên (US-04, US-48, US-49)
+- [x] T-6.7 Tester và E2E cho các story đã làm
 
-**Demo cuối sprint:** giảng viên xin không dạy, Admin duyệt và giao lớp cho người khác; Admin duyệt bảng lương; người mới đăng ký bằng mã giới thiệu nhận voucher.
+**Demo cuối sprint:** giảng viên xin không dạy, Admin duyệt và giao lớp cho người khác; giảng viên báo sai sót quiz, Admin điều chỉnh điểm; người dùng đổi mật khẩu (`e2e/sprint6.spec.ts`; báo sai sót kiểm bằng `quizzes/feedback.test.ts`).
 
 ### Sprint 7 — Hoàn thiện & bàn giao (07/12)
 
@@ -448,3 +448,6 @@ docs/
 | 06/12/2026 | Bắt đầu Sprint 4. Q-96, Q-97, Q-98 quá hạn nên làm theo đề xuất của BA, ghi thành giả định G-8 → G-10. Thu hẹp phạm vi nạp / xuất Excel cho các bảng đã có (câu hỏi, điểm, lương chờ Sprint 5, TD-17). Báo PO thứ tự cắt nếu không kịp. |
 | 07/12/2026 | Sprint 4 code xong đủ 11 story Must (50 SP), không phải cắt story nào: 400 test Vitest, Playwright 42 / 42 (6 lượt mới cho AT-09 → AT-11). Phát hiện lệch múi giờ giữa adapter Prisma và CSDL đặt `Asia/Ho_Chi_Minh` (TD-18): đã sửa truy vấn thống kê, sửa tận gốc chờ PO. Chưa commit. |
 | 07/12/2026 | PO cho commit, push và merge PR #2 (Sprint 2 – 4) vào `main` sau khi CI pass. Sprint 5 làm trên nhánh `feature/sprint-5-exam-quiz`: 10 bảng mới theo ERD v1.2, ngân hàng câu hỏi, thi cuối kỳ, quiz theo chương (68 SP). US-45 lương chưa làm vì Q-95 chưa có câu trả lời. Giả định G-11, G-12. |
+| 07/12/2026 | PR #3 (Sprint 5, 68 SP) merge vào `main`. PO trả lời Q-95 và duyệt ERD v1.3 (`CLASS_SESSION`, sửa `SALARY`); làm US-45 → US-47 trên nhánh `feature/us-45-salary` (13 + 4 SP). PO chọn sửa TD-18 bằng cách đặt phiên kết nối CSDL ở UTC và seed lại CSDL demo. |
+| 07/12/2026 | Push nhánh `feature/us-45-salary`. PO yêu cầu làm Sprint 6: nhánh `feature/sprint-6-should`, 11 story (29 SP) — đề xuất không dạy lớp, theo dõi giao dịch, bảng điểm, xem trước đề, báo sai sót quiz, hồ sơ, tổng quan Admin / giảng viên; bảng `class_decline_request`, `quiz_feedback` theo ERD v1.1. US-06 để lại (TD-20). |
+| 24/12/2026 | PO cho chốt, push và merge Sprint 6 cùng lương (US-45 → US-47). Chạy E2E trên bản production lần đầu, tìm ra và sửa lỗi đăng xuất bị khôi phục phiên (`src/proxy.ts`). Thêm `npm run test:e2e:prod`. PO yêu cầu làm hết việc tồn. |

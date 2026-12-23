@@ -11,6 +11,8 @@ import {
   deleteQuizQuestion,
   gradeQuizFile,
   publishQuiz,
+  reportQuizIssue,
+  resolveQuizFeedback,
   saveQuizAnswer,
   startQuiz,
   submitQuiz,
@@ -182,4 +184,47 @@ export async function submitQuizFileAction(
   }
   revalidatePath(`/student/quizzes/${quizId}`);
   return { ok: true, message: "Đã nộp bài." };
+}
+
+export async function reportQuizIssueAction(
+  classId: number,
+  quizId: number,
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const actor = await requireActor("TEACHER");
+  const values = formToObject(formData);
+  try {
+    await reportQuizIssue(actor, quizId, { content: values.content ?? "" });
+  } catch (error) {
+    return toActionState(error, values);
+  }
+  revalidatePath(`/teacher/classes/${classId}/quizzes/${quizId}`);
+  return { ok: true, message: "Đã gửi báo sai sót cho Admin." };
+}
+
+export async function resolveQuizFeedbackAction(
+  feedbackId: number,
+  _state: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const actor = await requireActor("ADMIN");
+  const values = formToObject(formData);
+  const resultIds = formData.getAll("resultId").map(String);
+  const scores = formData.getAll("score").map(String);
+  try {
+    await resolveQuizFeedback(actor, feedbackId, {
+      decision: values.decision === "REJECTED" ? "REJECTED" : "RESOLVED",
+      adminNote: values.adminNote ?? "",
+      adjustments: resultIds.map((resultId, index) => ({ resultId, score: scores[index] ?? "" })),
+    });
+  } catch (error) {
+    return toActionState(error, values);
+  }
+  revalidatePath(`/admin/quiz-feedback/${feedbackId}`);
+  revalidatePath("/admin/quiz-feedback");
+  return {
+    ok: true,
+    message: values.decision === "REJECTED" ? "Đã từ chối báo sai sót." : "Đã xử lý và điều chỉnh điểm.",
+  };
 }

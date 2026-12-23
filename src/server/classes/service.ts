@@ -13,7 +13,8 @@ import {
 } from "@/server/classes/schemas";
 import * as courses from "@/server/courses/repository";
 import * as enrollments from "@/server/enrollments/repository";
-import { type DbContext, runInTransaction, withTransaction } from "@/server/data/client";
+import * as salary from "@/server/salary/repository";
+import { type DbContext, withTransaction } from "@/server/data/client";
 import { BusinessError, NotFoundError } from "@/server/errors";
 
 /** BR-35 (Q-84): ngày khai giảng cách ngày mở lớp ít nhất 7 ngày, để học viên kịp đăng ký trước khi chốt sĩ số. */
@@ -129,16 +130,19 @@ export async function updateClass(
 export async function changeTeacher(
   actor: Actor | null,
   input: { classId: number | string; teacherId: number | string },
+  tx?: DbContext,
 ): Promise<ClassRecord> {
   assertRole(actor, "ADMIN");
   const data = changeTeacherSchema.parse(input);
-  return runInTransaction(async (ctx) => {
+  return withTransaction(tx, async (ctx) => {
     const current = await classes.findClass(data.classId, ctx);
     if (!current) throw new NotFoundError("Không tìm thấy lớp học.");
     if (current.status === "FINISHED" || current.status === "CANCELLED") {
       throw new BusinessError("Lớp đã kết thúc hoặc đã huỷ, không đổi giảng viên được.");
     }
     await assertActiveTeacher(ctx, data.teacherId);
+    // US-45: các buổi học từ nay chưa chấm công chuyển sang giảng viên mới (giờ dạy tính cho người dạy thực tế).
+    await salary.reassignFutureSessions(ctx, data.classId, data.teacherId, new Date());
     return classes.setClassTeacher(ctx, data.classId, data.teacherId);
   });
 }

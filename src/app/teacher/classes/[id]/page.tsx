@@ -6,11 +6,15 @@ import { PageHeader } from "@/components/app-shell";
 import { DataTable, DataTableBody, DataTableHead, EmptyRow, Td, Th, Tr } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
-import { formatDate, formatVnd } from "@/lib/format";
+import { formatDate, formatDateTime, formatVnd } from "@/lib/format";
 import { idParam } from "@/lib/params";
 import { requireActor } from "@/server/auth/session";
 import { teacherGetClass } from "@/server/classes/queries";
 import { NotFoundError } from "@/server/errors";
+import { requestDeclineAction } from "@/server/requests/actions";
+import { teacherDeclineRequests } from "@/server/requests/queries";
+
+import { DeclineForm } from "./decline-form";
 
 export const metadata: Metadata = { title: "Lớp học" };
 
@@ -23,6 +27,10 @@ export default async function TeacherClassPage({ params }: PageProps<"/teacher/c
     if (error instanceof NotFoundError) notFound();
     throw error;
   });
+  const declines = await teacherDeclineRequests(actor, id);
+  const canDecline =
+    (item.status === "UPCOMING" || item.status === "ONGOING") &&
+    !declines.some((request) => request.status === "PENDING");
 
   return (
     <>
@@ -42,6 +50,12 @@ export default async function TeacherClassPage({ params }: PageProps<"/teacher/c
         }
         actions={
           <>
+            <Link
+              href={`/teacher/classes/${item.id}/gradebook`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Tiến độ và bảng điểm
+            </Link>
             <Link
               href={`/teacher/classes/${item.id}/quizzes`}
               className={buttonVariants({ variant: "outline" })}
@@ -105,6 +119,35 @@ export default async function TeacherClassPage({ params }: PageProps<"/teacher/c
             ))}
           </DataTableBody>
         </DataTable>
+      </section>
+
+      <section aria-labelledby="decline-heading" className="mt-6 grid gap-3">
+        <h2 id="decline-heading" className="font-semibold">
+          Đề xuất không dạy lớp
+        </h2>
+        {declines.length > 0 ? (
+          <ul className="grid gap-1 text-sm" data-testid="decline-requests">
+            {declines.map((request) => (
+              <li key={request.id}>
+                {formatDateTime(request.createdAt)} ·{" "}
+                <StatusBadge status={request.status === "PENDING" ? "WAITING" : request.status} /> ·{" "}
+                {request.reason}
+                {request.reviewedAt
+                  ? ` (xử lý ${formatDateTime(request.reviewedAt)} bởi ${request.adminName})`
+                  : ""}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {canDecline ? (
+          <DeclineForm action={requestDeclineAction.bind(null, item.id)} />
+        ) : (
+          <p className="text-subtle text-sm">
+            {declines.some((request) => request.status === "PENDING")
+              ? "Đề xuất đang chờ Admin xử lý."
+              : "Lớp đã kết thúc hoặc đã huỷ."}
+          </p>
+        )}
       </section>
     </>
   );

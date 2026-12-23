@@ -1,7 +1,7 @@
 // Lớp nghiệp vụ — thống kê thu chi và theo môn (US-60, US-61). Chỉ đọc; mọi Admin xem được (Q-69).
 import { todayDate } from "@/lib/format";
 import { type Actor, assertRole } from "@/server/auth/roles";
-import type { CourseReport, FinanceReport } from "@/server/reports/dto";
+import type { CourseReport, FinanceReport, PaymentExportRow } from "@/server/reports/dto";
 import * as reports from "@/server/reports/repository";
 import {
   courseFilterSchema,
@@ -9,6 +9,7 @@ import {
   financeFilterSchema,
   type FinanceFilterInput,
 } from "@/server/reports/schemas";
+import * as salary from "@/server/salary/repository";
 import {
   aggregateCourseStats,
   buildFinanceTable,
@@ -16,11 +17,12 @@ import {
   quarterLabel,
   vnMonthStart,
 } from "@/server/shared/statistics";
+import type { PaymentStatus, PaymentType } from "@/server/shared/enums";
 
 /**
  * US-60: thu, chi, lợi nhuận theo quý (3 tháng) hoặc theo năm (12 tháng, 4 quý), kèm "% so với kỳ trước".
  * Thu tính theo ngày thanh toán thành công, hoàn tiền trừ vào thu (Q-62, Q-63, G-9).
- * Chi = lương đã trả (bảng lương làm ở Sprint 5, hiện bằng 0) + khoản chi khác còn hiệu lực.
+ * Chi = lương đã trả (bảng lương `PAID` của tháng, US-46) + khoản chi khác còn hiệu lực.
  */
 export async function financeReport(
   actor: Actor | null,
@@ -32,9 +34,13 @@ export async function financeReport(
   // Lấy cả năm trước để so sánh tháng 1, quý I và cả năm.
   const from = vnMonthStart(filter.year - 1, 1);
   const to = vnMonthStart(filter.year + 1, 1);
-  const [income, expenses] = await Promise.all([
+  const [income, expenses, salaries] = await Promise.all([
     reports.monthlyIncome(from, to),
     reports.monthlyExpenses(`${filter.year - 1}-01-01`, `${filter.year + 1}-01-01`),
+    salary.monthlyPaidSalaries(
+      new Date(Date.UTC(filter.year - 1, 0, 1)),
+      new Date(Date.UTC(filter.year + 1, 0, 1)),
+    ),
   ]);
   const amounts = new Map<string, MonthAmounts>();
   const entry = (key: string) => {
@@ -49,6 +55,8 @@ export async function financeReport(
     target.refunds = row.refunds;
   }
   for (const row of expenses) entry(row.month).expenses = row.amount;
+  // G-9: lương đã trả (bảng lương `PAID`) tính theo tháng của bảng lương.
+  for (const row of salaries) entry(row.month).salary = row.amount;
   return { ...buildFinanceTable(amounts, filter.view, filter.year, filter.quarter), generatedAt: now };
 }
 
@@ -103,4 +111,21 @@ export async function courseReport(
     },
     generatedAt: now,
   };
+}
+
+/**
+ * US-22: Admin theo dõi giao dịch — lọc theo trạng thái, loại (gồm hoàn tiền khi huỷ lớp) và khoảng ngày theo giờ VN
+ * (`from`, `to` là ngày "yyyy-MM-dd" đã đổi sang Date, `to` tính hết ngày).
+ */
+export async function adminListPayments(
+  actor: Actor | null,
+  filter: { status: PaymentStatus | null; type: PaymentType | null; from: Date | null; to: Date | null },
+): Promise<PaymentExportRow[]> {
+  assertRole(actor, "ADMIN");
+  const VN = 7 * 3_600_000;
+  return reports.listPayments(
+    filter.from ? new Date(filter.from.getTime() - VN) : null,
+    filter.to ? new Date(filter.to.getTime() + 24 * 3_600_000 - VN) : null,
+    { status: filter.status, type: filter.type },
+  );
 }

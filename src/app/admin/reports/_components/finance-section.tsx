@@ -131,7 +131,7 @@ export function FinanceSection({ report, show }: { report: FinanceReport; show: 
       <p className="text-subtle text-xs">
         Thu tính theo ngày thanh toán thành công; &quot;Thu đơn tháng trước&quot; là tiền thu trong tháng của
         đơn tạo ở các tháng trước (chủ yếu là trả phần còn lại); hoàn tiền trừ vào thu. Lương đã trả lấy từ
-        bảng lương (Sprint 5, hiện bằng 0). Chi khác chỉ tính khoản chi chưa huỷ.
+        bảng lương đã đánh dấu &quot;Đã trả&quot; của tháng. Chi khác chỉ tính khoản chi chưa huỷ.
       </p>
     </div>
   );

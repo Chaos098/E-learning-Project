@@ -6,10 +6,12 @@ import { revalidatePath } from "next/cache";
 import { type ActionState, formToObject, toActionState } from "@/server/action-state";
 import { loginSchema } from "@/server/accounts/schemas";
 import {
+  changeMyPassword,
   createAdmin,
   createTeacher,
   registerStudent,
   setUserStatus,
+  updateMyName,
   updateSalaryCoefficient,
 } from "@/server/accounts/service";
 import { authenticate } from "@/server/auth/service";
@@ -142,4 +144,31 @@ export async function setUserStatusAction(userId: number, status: "ACTIVE" | "LO
   } catch (error) {
     return toActionState(error);
   }
+}
+
+export async function updateMyNameAction(_state: ActionState, formData: FormData): Promise<ActionState> {
+  const actor = await requireActor();
+  const values = formToObject(formData);
+  try {
+    await updateMyName(actor, { name: values.name ?? "" });
+  } catch (error) {
+    return toActionState(error, values);
+  }
+  revalidatePath("/profile");
+  return { ok: true, message: "Đã lưu họ tên. Tên mới hiện ở thanh trên sau khi đăng nhập lại." };
+}
+
+export async function changeMyPasswordAction(_state: ActionState, formData: FormData): Promise<ActionState> {
+  const actor = await requireActor();
+  const values = formToObject(formData);
+  try {
+    await changeMyPassword(actor, {
+      currentPassword: values.currentPassword ?? "",
+      newPassword: values.newPassword ?? "",
+      confirmPassword: values.confirmPassword ?? "",
+    });
+  } catch (error) {
+    return toActionState(error);
+  }
+  return { ok: true, message: "Đã đổi mật khẩu." };
 }

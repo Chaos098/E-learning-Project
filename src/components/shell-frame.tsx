@@ -16,7 +16,9 @@ import {
   Upload,
   User,
   Users,
+  Clock,
   FileQuestion,
+  Inbox,
   Wallet,
   X,
 } from "lucide-react";
@@ -40,6 +42,8 @@ const ICONS = {
   chart: ChartColumn,
   upload: Upload,
   question: FileQuestion,
+  clock: Clock,
+  inbox: Inbox,
 } as const;
 
 export type ShellNavItem = { href: string; label: string; icon: keyof typeof ICONS; exact?: boolean };
@@ -190,6 +194,13 @@ export function ShellFrame({
               >
                 <House className="size-4" aria-hidden />
                 Trang chủ của tôi
+              </Link>
+              <Link
+                href="/profile"
+                className="hover:bg-brand-soft hover:text-brand-text flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px]"
+              >
+                <User className="size-4" aria-hidden />
+                Hồ sơ cá nhân
               </Link>
             </div>
           </details>

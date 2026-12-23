@@ -8,10 +8,14 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { Prisma, PrismaClient } from "../src/generated/prisma/client";
 import { todayDate } from "../src/lib/format";
 import { hashPassword } from "../src/lib/password";
+import { generateSessions } from "../src/server/shared/payroll";
+import { PG_SESSION_OPTIONS } from "../src/lib/pg-options";
 
 export const DEMO_PASSWORD = "matkhau123";
 
-const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+const db = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL, options: PG_SESSION_OPTIONS }),
+});
 
 function addDays(date: Date, days: number): Date {
   return new Date(date.getTime() + days * 24 * 60 * 60 * 1000);
@@ -390,12 +394,59 @@ async function seedDemo() {
   );
 }
 
+/**
+ * US-45 (ERD v1.3): mức lương theo giờ 150.000 ₫ từ 01/01/2026 và chấm công tháng trước cho các lớp đã học trong
+ * tháng đó (Thứ 2, 4, 6, 18:00 – 20:00): đa số đúng giờ, vài buổi vào trễ 10 phút, một buổi quên "Ra ca" (để demo
+ * Admin xem lại). Chỉ nạp một lần: đã có mức lương thì bỏ qua.
+ */
+async function seedPayroll() {
+  if ((await db.salaryConfig.count()) > 0) return;
+  const admin = await db.user.findUniqueOrThrow({ where: { email: "admin@elearning.local" } });
+  await db.salaryConfig.create({
+    data: { adminId: admin.id, effectiveFrom: new Date("2026-01-01T00:00:00Z"), hourlyRate: 150_000 },
+  });
+  const today = todayDate();
+  const firstOfThisMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+  const firstOfLastMonth = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1));
+  const lastOfLastMonth = addDays(firstOfThisMonth, -1);
+  const classes = await db.class.findMany({
+    where: {
+      status: { in: ["ONGOING", "FINISHED"] },
+      startDate: { lte: lastOfLastMonth },
+      endDate: { gte: firstOfLastMonth },
+    },
+    select: { id: true, teacherId: true, startDate: true, endDate: true },
+  });
+  let count = 0;
+  for (const klass of classes) {
+    const from = klass.startDate > firstOfLastMonth ? klass.startDate : firstOfLastMonth;
+    const to = klass.endDate < lastOfLastMonth ? klass.endDate : lastOfLastMonth;
+    const sessions = generateSessions(from, to, [2, 4, 6], 18 * 60, 20 * 60);
+    await db.classSession.createMany({
+      data: sessions.map((session, index) => {
+        const late = index % 4 === 1 ? 10 : 0;
+        const forgot = index === sessions.length - 1 && count === 0;
+        return {
+          classId: klass.id,
+          teacherId: klass.teacherId,
+          ...session,
+          checkInAt: new Date(session.startsAt.getTime() + (late - 5) * 60_000),
+          checkOutAt: forgot ? null : new Date(session.endsAt.getTime() + 3 * 60_000),
+        };
+      }),
+    });
+    count += sessions.length;
+  }
+  console.log(`Đã nạp lương mẫu: 150.000 ₫ / giờ từ 01/01/2026, ${count} buổi chấm công tháng trước.`);
+}
+
 async function main() {
   const userCount = await db.user.count();
   if (userCount > 0) {
     console.log(`CSDL đã có ${userCount} tài khoản — bỏ qua dữ liệu mẫu.`);
     await seedPromotions();
     await seedDemo();
+    await seedPayroll();
     return;
   }
 
@@ -560,6 +611,7 @@ async function main() {
   console.log(`Mật khẩu chung của tài khoản mẫu: ${DEMO_PASSWORD} (ví dụ admin@elearning.local).`);
   await seedPromotions();
   await seedDemo();
+  await seedPayroll();
 }
 
 main()

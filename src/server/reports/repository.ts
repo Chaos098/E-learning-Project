@@ -2,6 +2,7 @@
 // `student_courses_detail`, `course`. Tháng tính theo giờ Việt Nam (BR-25).
 import { conn } from "@/server/data/client";
 import type { PaymentExportRow } from "@/server/reports/dto";
+import type { PaymentStatus, PaymentType } from "@/server/shared/enums";
 import type { StatClass, StatDetail } from "@/server/shared/statistics";
 
 type IncomeRow = { month: string; new_income: bigint; old_income: bigint; refunds: bigint };
@@ -91,9 +92,17 @@ export async function classesStartingBetween(
 }
 
 /** Giao dịch có thời điểm thanh toán trong [from, to) (cả thành công và thất bại), mới nhất trước — để xuất Excel. */
-export async function listPayments(from: Date | null, to: Date | null): Promise<PaymentExportRow[]> {
+export async function listPayments(
+  from: Date | null,
+  to: Date | null,
+  filter: { status?: PaymentStatus | null; type?: PaymentType | null } = {},
+): Promise<PaymentExportRow[]> {
   const rows = await conn().payment.findMany({
-    where: { paidAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } },
+    where: {
+      ...(from || to ? { paidAt: { ...(from ? { gte: from } : {}), ...(to ? { lt: to } : {}) } } : {}),
+      ...(filter.status ? { status: filter.status } : {}),
+      ...(filter.type ? { paymentType: filter.type } : {}),
+    },
     orderBy: [{ paidAt: "desc" }, { id: "desc" }],
     include: {
       enrollment: {
@@ -113,4 +122,21 @@ export async function listPayments(from: Date | null, to: Date | null): Promise<
     transactionCode: row.transactionCode,
     paidAt: row.paidAt,
   }));
+}
+
+/** US-48: số đơn còn hiệu lực và tiền đã thu (trừ hoàn tiền) từ trước tới nay. */
+export async function dashboardTotals(): Promise<{
+  enrollments: number;
+  collected: number;
+  refunded: number;
+}> {
+  const [enrollments, sums] = await Promise.all([
+    conn().enrollment.count({ where: { status: { not: "CANCELLED" } } }),
+    conn().payment.groupBy({ by: ["paymentType"], where: { status: "SUCCEEDED" }, _sum: { amount: true } }),
+  ]);
+  const of = (refund: boolean) =>
+    sums
+      .filter((row) => (row.paymentType === "REFUND") === refund)
+      .reduce((total, row) => total + (row._sum.amount ?? 0), 0);
+  return { enrollments, collected: of(false), refunded: of(true) };
 }
