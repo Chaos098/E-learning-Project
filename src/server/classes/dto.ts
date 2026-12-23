@@ -46,6 +46,9 @@ export type AdminClassDetail = ClassRecord & {
   adminName: string;
   exam: ExamSummary | null;
   studentCount: number;
+  /** Quy tắc của service trả sẵn cho trang: lớp còn sửa được thông tin / còn đổi được giảng viên. */
+  editable: boolean;
+  canChangeTeacher: boolean;
 };
 
 /** Học viên trong lớp của giảng viên (US-13; có dữ liệu từ Sprint 3). */

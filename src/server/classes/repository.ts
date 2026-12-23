@@ -11,7 +11,7 @@ import type {
   TeacherOption,
 } from "@/server/classes/dto";
 import { conn, type DbContext } from "@/server/data/client";
-import type { ClassStatus, UserStatus } from "@/server/shared/enums";
+import type { ClassStatus, ExamStatus, UserStatus } from "@/server/shared/enums";
 import type { PageRequest } from "@/server/shared/paging";
 
 const listSelect = {
@@ -26,6 +26,23 @@ const listSelect = {
   endDate: true,
   course: { select: { id: true, name: true } },
   teacher: { select: { userId: true, user: { select: { name: true } } } },
+} as const satisfies Prisma.ClassSelect;
+
+/** Các cột của bảng `classes` trong `ClassRecord`. */
+const recordSelect = {
+  id: true,
+  courseId: true,
+  teacherId: true,
+  adminId: true,
+  name: true,
+  status: true,
+  tuitionFee: true,
+  depositAmount: true,
+  minStudents: true,
+  maxStudents: true,
+  startDate: true,
+  endDate: true,
+  dateCreated: true,
 } as const satisfies Prisma.ClassSelect;
 
 type ListRow = Prisma.ClassGetPayload<{ select: typeof listSelect }>;
@@ -81,10 +98,12 @@ export async function listClassesOfTeacher(
 
 export async function findClassForAdmin(
   classId: number,
-): Promise<Omit<AdminClassDetail, "studentCount"> | null> {
+): Promise<Omit<AdminClassDetail, "studentCount" | "editable" | "canChangeTeacher"> | null> {
+  // Chọn từng cột: cột mới thêm vào bảng không tự lộ ra ngoài lớp dữ liệu (TD-13).
   const row = await conn().class.findUnique({
     where: { id: classId },
-    include: {
+    select: {
+      ...recordSelect,
       course: { select: { id: true, name: true, dateEnd: true } },
       teacher: { select: { user: { select: { name: true, email: true } } } },
       admin: { select: { user: { select: { name: true } } } },
@@ -171,10 +190,10 @@ export async function listOpenClassNamesOfTeacher(teacherId: number, ctx?: DbCon
   return rows.map((row) => row.name);
 }
 
-/** Giảng viên đang hoạt động, dùng cho ô chọn khi mở lớp / đổi giảng viên. */
-export async function listActiveTeachers(): Promise<TeacherOption[]> {
+/** Giảng viên có tài khoản ở trạng thái `status`, xếp theo tên. */
+export async function listTeachersWithStatus(status: UserStatus): Promise<TeacherOption[]> {
   const rows = await conn().teacher.findMany({
-    where: { user: { status: "ACTIVE" } },
+    where: { user: { status } },
     orderBy: { user: { name: "asc" } },
     select: { userId: true, user: { select: { name: true, email: true } } },
   });
@@ -193,15 +212,16 @@ export async function findTeacherAccountStatus(
   return teacher?.user.status ?? null;
 }
 
-/** Tạo lớp `UPCOMING` kèm đề thi cuối kỳ `DISABLED` (US-29, BR-12) trong cùng lệnh ghi. */
+/** Tạo lớp kèm đề thi cuối kỳ ở trạng thái `examStatus` trong cùng lệnh ghi (US-29). */
 export async function createClassWithExam(
   ctx: DbContext,
   courseId: number,
   adminId: number,
   fields: ClassFields,
+  examStatus: ExamStatus,
 ): Promise<ClassRecord> {
   return ctx.class.create({
-    data: { courseId, adminId, ...fields, exam: { create: { adminId, status: "DISABLED" } } },
+    data: { courseId, adminId, ...fields, exam: { create: { adminId, status: examStatus } } },
   });
 }
 

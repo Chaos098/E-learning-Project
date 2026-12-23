@@ -23,6 +23,11 @@ export async function authenticate(email: string, password: string): Promise<Aut
   return { status: "ok", user: { id: user.id, email: user.email, name: user.name, role: user.role } };
 }
 
+/** Vai trò của tài khoản theo email, để chuyển về đúng trang chủ sau khi đăng nhập. */
+export async function roleOfEmail(email: string): Promise<UserRole | null> {
+  return (await accounts.findCredentialsByEmail(email.trim().toLowerCase()))?.role ?? null;
+}
+
 /** Người dùng của phiên đăng nhập, đọc lại từ CSDL; `null` nếu tài khoản không còn hoặc đã bị khoá. */
 export async function loadActiveActor(userId: number): Promise<Actor | null> {
   const user = await accounts.findIdentityById(userId);

@@ -16,6 +16,7 @@ import * as enrollments from "@/server/enrollments/repository";
 import * as salary from "@/server/salary/repository";
 import { type DbContext, withTransaction } from "@/server/data/client";
 import { BusinessError, NotFoundError } from "@/server/errors";
+import type { ClassStatus } from "@/server/shared/enums";
 
 /** BR-35 (Q-84): ngày khai giảng cách ngày mở lớp ít nhất 7 ngày, để học viên kịp đăng ký trước khi chốt sĩ số. */
 export const MIN_DAYS_BEFORE_START = 7;
@@ -24,6 +25,16 @@ const DAY_MS = 86_400_000;
 /** Ngày khai giảng sớm nhất được phép cho lớp mở vào ngày `openedAt` (giờ server, BR-25). */
 export function earliestStartDate(openedAt: Date): Date {
   return new Date(todayDate(openedAt).getTime() + MIN_DAYS_BEFORE_START * DAY_MS);
+}
+
+/** Lớp còn sửa được thông tin: chỉ khi đang nhận đăng ký (US-12). */
+export function isClassEditable(status: ClassStatus): boolean {
+  return status === "UPCOMING";
+}
+
+/** Lớp còn đổi được giảng viên: chưa kết thúc và chưa huỷ (FR-3.2). */
+export function isTeacherChangeable(status: ClassStatus): boolean {
+  return status === "UPCOMING" || status === "ONGOING";
 }
 
 function assertStartDate(startDate: Date, openedAt: Date, now: Date) {
@@ -85,7 +96,7 @@ export async function openClass(
     if (course.status === "ARCHIVED") throw new BusinessError("Môn học đã ngừng, không mở lớp mới được.");
     assertBeforeCourseEnd(data.startDate, course.dateEnd);
     await assertActiveTeacher(ctx, data.teacherId);
-    return classes.createClassWithExam(ctx, data.courseId, actor.id, classFields(data));
+    return classes.createClassWithExam(ctx, data.courseId, actor.id, classFields(data), "DISABLED");
   });
 }
 
@@ -108,7 +119,7 @@ export async function updateClass(
     await enrollments.lockClasses(ctx, [id]);
     const current = await classes.findClass(id, ctx);
     if (!current) throw new NotFoundError("Không tìm thấy lớp học.");
-    if (current.status !== "UPCOMING") throw new BusinessError("Chỉ sửa được lớp đang nhận đăng ký.");
+    if (!isClassEditable(current.status)) throw new BusinessError("Chỉ sửa được lớp đang nhận đăng ký.");
     // BR-37: sĩ số tối đa không nhỏ hơn số học viên đã cọc hoặc trả đủ.
     const active = (await classes.countActiveStudents([id], ctx)).get(id) ?? 0;
     if (data.maxStudents < active) {
@@ -137,7 +148,7 @@ export async function changeTeacher(
   return withTransaction(tx, async (ctx) => {
     const current = await classes.findClass(data.classId, ctx);
     if (!current) throw new NotFoundError("Không tìm thấy lớp học.");
-    if (current.status === "FINISHED" || current.status === "CANCELLED") {
+    if (!isTeacherChangeable(current.status)) {
       throw new BusinessError("Lớp đã kết thúc hoặc đã huỷ, không đổi giảng viên được.");
     }
     await assertActiveTeacher(ctx, data.teacherId);

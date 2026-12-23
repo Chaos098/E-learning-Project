@@ -221,9 +221,12 @@ const GUARDED: Record<string, UserRole[]> = {
 /** Hàm công khai hoặc tự quyết định quyền theo cách riêng (có test riêng bên dưới hoặc ở file test của phân hệ). */
 const PUBLIC: Record<string, string> = {
   "accounts/service.registerStudent": "US-01: khách tự đăng ký",
+  "auth/service.roleOfEmail": "US-02: chọn trang chủ theo vai trò ngay sau khi đăng nhập thành công",
   "auth/service.authenticate": "US-02: kiểm tra email + mật khẩu khi đăng nhập",
   "auth/service.loadActiveActor": "đọc lại người dùng của phiên đăng nhập",
   "classes/service.earliestStartDate": "hàm thuần của BR-35",
+  "classes/service.isClassEditable": "hàm thuần của US-12",
+  "classes/service.isTeacherChangeable": "hàm thuần của FR-3.2",
   "courses/queries.listPublishedCourses": "US-10: danh mục công khai",
   "courses/queries.getPublishedCourseDetail": "US-11: chi tiết môn công khai",
   "courses/queries.canDownloadLessonAttachment": "FR-2.4: tự kiểm tra vai trò, trả về true/false",

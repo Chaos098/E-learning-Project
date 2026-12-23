@@ -15,6 +15,7 @@ import type {
   UpcomingClass,
 } from "@/server/classes/dto";
 import * as classes from "@/server/classes/repository";
+import { isClassEditable, isTeacherChangeable } from "@/server/classes/service";
 import * as courses from "@/server/courses/repository";
 import * as enrollments from "@/server/enrollments/repository";
 import { settleClasses } from "@/server/enrollments/service";
@@ -61,13 +62,17 @@ export async function adminGetClass(actor: Actor | null, classId: number): Promi
   const item = await classes.findClassForAdmin(classId);
   if (!item) throw new NotFoundError("Không tìm thấy lớp học.");
   const [withCount] = await withStudentCounts([item]);
-  return withCount!;
+  return {
+    ...withCount!,
+    editable: isClassEditable(item.status),
+    canChangeTeacher: isTeacherChangeable(item.status),
+  };
 }
 
 /** Giảng viên đang hoạt động, dùng cho ô chọn khi mở lớp / đổi giảng viên. */
 export async function listActiveTeachers(actor: Actor | null): Promise<TeacherOption[]> {
   assertRole(actor, "ADMIN");
-  return classes.listActiveTeachers();
+  return classes.listTeachersWithStatus("ACTIVE");
 }
 
 /** Môn học còn mở lớp được (chưa `ARCHIVED`, BR-34). */

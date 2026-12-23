@@ -153,8 +153,35 @@ export async function findCourseForAdmin(courseId: number): Promise<AdminCourseD
     },
   });
   if (!course) return null;
-  const { admin, _count, ...rest } = course;
-  return { ...rest, adminName: admin.user.name, classCount: _count.classes };
+  // Ghi rõ từng trường: cột mới thêm vào bảng không tự lộ ra ngoài lớp dữ liệu (TD-13).
+  return {
+    id: course.id,
+    adminId: course.adminId,
+    name: course.name,
+    description: course.description,
+    status: course.status,
+    dateCreated: course.dateCreated,
+    dateEnd: course.dateEnd,
+    adminName: course.admin.user.name,
+    classCount: course._count.classes,
+    sections: course.sections.map((section) => ({
+      id: section.id,
+      courseId: section.courseId,
+      name: section.name,
+      description: section.description,
+      orderNo: section.orderNo,
+      lessons: section.lessons.map((lesson) => ({
+        id: lesson.id,
+        sectionId: lesson.sectionId,
+        title: lesson.title,
+        description: lesson.description,
+        videoUrl: lesson.videoUrl,
+        content: lesson.content,
+        attachmentUrl: lesson.attachmentUrl,
+        orderNo: lesson.orderNo,
+      })),
+    })),
+  };
 }
 
 export async function findCourse(courseId: number, ctx?: DbContext): Promise<Course | null> {

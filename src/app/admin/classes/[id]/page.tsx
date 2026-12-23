@@ -37,8 +37,7 @@ export default async function AdminClassDetailPage({ params }: PageProps<"/admin
     id: teacher.id,
     label: `${teacher.name} (${teacher.email})`,
   }));
-  const editable = item.status === "UPCOMING";
-  const canChangeTeacher = item.status === "UPCOMING" || item.status === "ONGOING";
+  const { editable, canChangeTeacher } = item;
 
   return (
     <>

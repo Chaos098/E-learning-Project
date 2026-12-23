@@ -4,8 +4,11 @@ import Credentials from "next-auth/providers/credentials";
 import { authenticate } from "@/server/auth/service";
 import type { UserRole } from "@/server/shared/enums";
 
+/** Mã lỗi khi đúng mật khẩu nhưng tài khoản đã khoá. */
+export const LOCKED_CODE = "locked";
+
 class LockedAccountError extends CredentialsSignin {
-  code = "locked";
+  code = LOCKED_CODE;
 }
 
 // Auth.js v5, phiên lưu trong JWT (cookie HttpOnly, NFR-01). Mỗi trang và server action

@@ -1,7 +1,8 @@
 "use server";
 
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { type ActionState, formToObject, toActionState } from "@/server/action-state";
 import { loginSchema } from "@/server/accounts/schemas";
@@ -14,8 +15,8 @@ import {
   updateMyName,
   updateSalaryCoefficient,
 } from "@/server/accounts/service";
-import { authenticate } from "@/server/auth/service";
-import { signIn, signOut } from "@/server/auth/config";
+import { roleOfEmail } from "@/server/auth/service";
+import { LOCKED_CODE, signIn, signOut } from "@/server/auth/config";
 import { safeCallbackPath } from "@/server/auth/roles";
 import { requireActor } from "@/server/auth/session";
 
@@ -27,29 +28,24 @@ export async function loginAction(_state: ActionState, formData: FormData): Prom
   const parsed = loginSchema.safeParse(values);
   if (!parsed.success) return toActionState(parsed.error, values);
 
-  const result = await authenticate(parsed.data.email, parsed.data.password);
-  if (result.status === "invalid")
-    return { ok: false, message: INVALID_LOGIN, values: { email: values.email ?? "" } };
-  if (result.status === "locked") {
-    return {
-      ok: false,
-      message: "Tài khoản đã bị khoá. Vui lòng liên hệ quản trị viên.",
-      values: { email: values.email ?? "" },
-    };
-  }
-
+  // Mật khẩu chỉ được kiểm tra một lần, trong `authorize` của Auth.js (bcrypt chậm có chủ đích).
   try {
     await signIn("credentials", {
       email: parsed.data.email,
       password: parsed.data.password,
-      redirectTo: safeCallbackPath(values.callbackUrl, result.user.role),
+      redirect: false,
     });
   } catch (error) {
-    if (error instanceof AuthError)
-      return { ok: false, message: INVALID_LOGIN, values: { email: values.email ?? "" } };
-    throw error; // chuyển trang thành công cũng là một "lỗi" redirect của Next, phải ném lại
+    if (!(error instanceof AuthError)) throw error;
+    const locked = error instanceof CredentialsSignin && error.code === LOCKED_CODE;
+    return {
+      ok: false,
+      message: locked ? "Tài khoản đã bị khoá. Vui lòng liên hệ quản trị viên." : INVALID_LOGIN,
+      values: { email: values.email ?? "" },
+    };
   }
-  return {};
+  const role = await roleOfEmail(parsed.data.email);
+  redirect(role ? safeCallbackPath(values.callbackUrl, role) : "/");
 }
 
 /** US-01: khách đăng ký tài khoản học viên rồi được đăng nhập luôn. */
@@ -154,8 +150,9 @@ export async function updateMyNameAction(_state: ActionState, formData: FormData
   } catch (error) {
     return toActionState(error, values);
   }
-  revalidatePath("/profile");
-  return { ok: true, message: "Đã lưu họ tên. Tên mới hiện ở thanh trên sau khi đăng nhập lại." };
+  // Tên nằm ở thanh trên của mọi trang nên làm mới cả layout.
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Đã lưu họ tên." };
 }
 
 export async function changeMyPasswordAction(_state: ActionState, formData: FormData): Promise<ActionState> {
