@@ -1,7 +1,7 @@
 // Lớp nghiệp vụ — lịch học, chấm công giảng viên và lương tháng (US-45 → US-47, BR-18, BR-25, Q-83, Q-95, G-13).
 import { todayDate } from "@/lib/format";
 import { type Actor, assertRole } from "@/server/auth/roles";
-import { runInTransaction } from "@/server/data/client";
+import { type DbContext, runInTransaction, withTransaction } from "@/server/data/client";
 import { DuplicateKeyError } from "@/server/data/errors";
 import { BusinessError, NotFoundError } from "@/server/errors";
 import * as salary from "@/server/salary/repository";
@@ -144,10 +144,14 @@ export async function adjustAttendance(
 }
 
 /** Q-83, Q-95 (a): thêm mức lương theo giờ chung có ngày hiệu lực (không sửa mức cũ để không đổi lương các tháng trước). */
-export async function createSalaryConfig(actor: Actor | null, input: SalaryConfigInput): Promise<void> {
+export async function createSalaryConfig(
+  actor: Actor | null,
+  input: SalaryConfigInput,
+  tx?: DbContext,
+): Promise<void> {
   assertRole(actor, "ADMIN");
   const data = salaryConfigSchema.parse(input);
-  await runInTransaction(async (ctx) => {
+  await withTransaction(tx, async (ctx) => {
     if (await salary.configExists(data.effectiveFrom, ctx)) {
       throw new BusinessError("Đã có mức lương hiệu lực từ ngày này.");
     }

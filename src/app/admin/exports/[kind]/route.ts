@@ -4,21 +4,27 @@ import { parseDateInput, toDateInputValue, todayDate } from "@/lib/format";
 import { enumParam, idParam } from "@/lib/params";
 import { ROLE_LABELS } from "@/server/auth/roles";
 import { getActor } from "@/server/auth/session";
-import { ForbiddenError } from "@/server/errors";
+import { ForbiddenError, NotFoundError } from "@/server/errors";
 import {
   exportClasses,
+  exportClassScores,
   exportCourses,
   exportExpenses,
   exportPayments,
   exportPromotions,
+  exportQuestions,
+  exportSalaries,
   exportUsers,
+  exportVoucherGrants,
   exportVouchers,
 } from "@/server/exports/queries";
+import { QUESTION_OPTION_HEADERS } from "@/server/imports/schemas";
 import { courseReport, financeReport } from "@/server/reports/queries";
 import { CLASS_STATUSES, COURSE_STATUSES, EXPENSE_STATUSES, USER_ROLES } from "@/server/shared/enums";
 import { describeVoucher, PROMOTION_PHASE_LABELS } from "@/server/shared/pricing";
 
 import { parseReportParams } from "../../reports/report-params";
+import { scoreSheets } from "../score-sheets";
 
 const PAYMENT_TYPE_LABELS: Record<string, string> = {
   DEPOSIT: "Đặt cọc",
@@ -26,6 +32,8 @@ const PAYMENT_TYPE_LABELS: Record<string, string> = {
   FULL: "Trả đủ",
   REFUND: "Hoàn tiền",
 };
+
+const SALARY_STATUS_LABELS: Record<string, string> = { DRAFT: "Nháp", APPROVED: "Đã duyệt", PAID: "Đã trả" };
 
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -47,7 +55,7 @@ async function build(kind: string, url: URL): Promise<Built | null> {
           defineSheet(
             "Tài khoản",
             [
-              { header: "Mã", type: "int", value: (r) => r.id },
+              { header: "Mã tài khoản", type: "int", value: (r) => r.id },
               { header: "Họ tên", width: 28, value: (r) => r.name },
               { header: "Email", width: 32, value: (r) => r.email },
               { header: "Vai trò", value: (r) => ROLE_LABELS[r.role] },
@@ -91,11 +99,14 @@ async function build(kind: string, url: URL): Promise<Built | null> {
             [
               { header: "Mã môn", type: "int", value: (r) => r.course.id },
               { header: "Tên môn", width: 28, value: (r) => r.course.name },
+              { header: "Mã chương", type: "int", value: (r) => r.section.id },
               { header: "Thứ tự chương", type: "int", value: (r) => r.section.orderNo },
               { header: "Tên chương", width: 28, value: (r) => r.section.name },
               { header: "Mã bài", type: "int", value: (r) => r.lesson?.id ?? null },
               { header: "Tên bài học", width: 32, value: (r) => r.lesson?.title ?? null },
+              { header: "Mô tả", width: 32, value: (r) => r.lesson?.description ?? null },
               { header: "Video", width: 30, value: (r) => r.lesson?.videoUrl ?? null },
+              { header: "Nội dung", width: 40, value: (r) => r.lesson?.content ?? null },
             ],
             lessons,
           ),
@@ -117,13 +128,14 @@ async function build(kind: string, url: URL): Promise<Built | null> {
               { header: "Mã môn", type: "int", value: (r) => r.course.id },
               { header: "Môn học", width: 28, value: (r) => r.course.name },
               { header: "Giảng viên", width: 24, value: (r) => r.teacherName },
+              { header: "Email giảng viên", width: 30, value: (r) => r.teacherEmail },
               { header: "Học phí", type: "money", width: 16, value: (r) => r.tuitionFee },
               { header: "Tiền cọc", type: "money", width: 16, value: (r) => r.depositAmount },
               { header: "Sĩ số tối thiểu", type: "int", value: (r) => r.minStudents },
               { header: "Sĩ số tối đa", type: "int", value: (r) => r.maxStudents },
               { header: "Đã đăng ký", type: "int", value: (r) => r.studentCount },
-              { header: "Khai giảng", type: "date", value: (r) => r.startDate },
-              { header: "Kết thúc", type: "date", value: (r) => r.endDate },
+              { header: "Ngày khai giảng", type: "date", value: (r) => r.startDate },
+              { header: "Ngày kết thúc", type: "date", value: (r) => r.endDate },
               { header: "Trạng thái", value: (r) => statusLabel(r.status) },
             ],
             rows,
@@ -140,13 +152,15 @@ async function build(kind: string, url: URL): Promise<Built | null> {
           defineSheet(
             "Khuyến mãi",
             [
-              { header: "Mã", type: "int", value: (r) => r.id },
+              { header: "Mã chương trình", type: "int", value: (r) => r.id },
               { header: "Tên chương trình", width: 30, value: (r) => r.name },
+              { header: "Mô tả", width: 36, value: (r) => r.description },
               { header: "Hình thức", value: (r) => (r.discountType === "PERCENT" ? "Phần trăm" : "Số tiền") },
               { header: "Mức giảm", type: "int", value: (r) => r.discountValue },
               { header: "Giảm tối đa", type: "money", width: 16, value: (r) => r.maxDiscount },
               { header: "Bắt đầu", type: "datetime", width: 18, value: (r) => r.startAt },
               { header: "Kết thúc", type: "datetime", width: 18, value: (r) => r.endAt },
+              { header: "Mã các môn", width: 16, value: (r) => r.courseIds.join(", ") },
               { header: "Môn học", width: 40, value: (r) => r.courseNames.join(", ") },
               { header: "Giai đoạn", value: (r) => PROMOTION_PHASE_LABELS[r.phase] },
               { header: "Lớp đã dùng", type: "int", value: (r) => r.usageCount },
@@ -166,9 +180,14 @@ async function build(kind: string, url: URL): Promise<Built | null> {
             "Voucher",
             [
               { header: "Mã voucher", width: 18, value: (r) => r.code },
-              { header: "Tên", width: 30, value: (r) => r.name },
+              { header: "Tên voucher", width: 30, value: (r) => r.name },
               { header: "Loại", value: (r) => (r.scope === "ORDER" ? "Hoá đơn" : "Môn học") },
-              { header: "Mức giảm, điều kiện", width: 50, value: (r) => describeVoucher(r) },
+              { header: "Hình thức", value: (r) => (r.discountType === "PERCENT" ? "Phần trăm" : "Số tiền") },
+              { header: "Mức giảm", type: "int", value: (r) => r.discountValue },
+              { header: "Giảm tối đa", type: "money", width: 16, value: (r) => r.maxDiscount },
+              { header: "Đơn tối thiểu", type: "money", width: 16, value: (r) => r.minOrderValue },
+              { header: "Mã các môn", width: 16, value: (r) => r.courses.map((c) => c.id).join(", ") },
+              { header: "Mô tả mức giảm", width: 50, value: (r) => describeVoucher(r) },
               { header: "Dùng từ", type: "datetime", width: 18, value: (r) => r.validFrom },
               { header: "Hạn dùng", type: "datetime", width: 18, value: (r) => r.validTo },
               { header: "Đã tặng", type: "int", value: (r) => r.grantedCount },
@@ -176,6 +195,17 @@ async function build(kind: string, url: URL): Promise<Built | null> {
               { header: "Trạng thái", value: (r) => (r.status === "CANCELLED" ? "Đã huỷ" : "Hoạt động") },
             ],
             rows,
+          ),
+          defineSheet(
+            "Danh sách tặng",
+            [
+              { header: "Mã voucher", width: 18, value: (r) => r.code },
+              { header: "Email học viên", width: 32, value: (r) => r.studentEmail },
+              { header: "Họ tên", width: 26, value: (r) => r.studentName },
+              { header: "Ngày tặng", type: "datetime", width: 18, value: (r) => r.grantedAt },
+              { header: "Trạng thái", value: (r) => statusLabel(r.status) },
+            ],
+            await exportVoucherGrants(actor),
           ),
         ],
       };
@@ -193,7 +223,7 @@ async function build(kind: string, url: URL): Promise<Built | null> {
           defineSheet(
             "Khoản chi",
             [
-              { header: "Mã", type: "int", value: (r) => r.id },
+              { header: "Mã khoản chi", type: "int", value: (r) => r.id },
               { header: "Ngày chi", type: "date", value: (r) => r.expenseDate },
               { header: "Loại chi", width: 20, value: (r) => r.category },
               { header: "Số tiền", type: "money", width: 16, value: (r) => r.amount },
@@ -202,6 +232,84 @@ async function build(kind: string, url: URL): Promise<Built | null> {
               { header: "Người nhập", width: 22, value: (r) => r.adminName },
             ],
             rows,
+          ),
+        ],
+      };
+    }
+    case "questions": {
+      const rows = await exportQuestions(actor, idParam(p.courseId) ?? undefined);
+      return {
+        title: "Ngân hàng câu hỏi",
+        fileName: `cau-hoi-${stamp}.xlsx`,
+        sheets: [
+          defineSheet(
+            "Câu hỏi",
+            [
+              { header: "Mã câu hỏi", type: "int", value: (r) => r.id },
+              { header: "Mã môn", type: "int", value: (r) => r.courseId },
+              { header: "Môn học", width: 28, value: (r) => r.courseName },
+              { header: "Email giảng viên", width: 30, value: (r) => r.teacherEmail },
+              { header: "Loại", value: (r) => (r.type === "SINGLE" ? "Trắc nghiệm" : "Tự luận") },
+              { header: "Nội dung", width: 50, value: (r) => r.description },
+              ...QUESTION_OPTION_HEADERS.map((header, index) => ({
+                header,
+                width: 24,
+                value: (r: (typeof rows)[number]) => r.options[index]?.content ?? null,
+              })),
+              {
+                header: "Đáp án đúng",
+                type: "int",
+                value: (r) => {
+                  const right = r.options.findIndex((option) => option.isCorrect);
+                  return right < 0 ? null : right + 1;
+                },
+              },
+              { header: "Trạng thái", value: (r) => statusLabel(r.status) },
+              { header: "Số bài làm", type: "int", value: (r) => r.usedInAnswers },
+            ],
+            rows,
+          ),
+        ],
+      };
+    }
+    case "scores": {
+      const classId = idParam(p.classId);
+      if (!classId) return null;
+      const scores = await exportClassScores(actor, classId);
+      return {
+        title: `Điểm lớp ${scores.className}`,
+        fileName: `diem-${scores.className}-${stamp}.xlsx`,
+        sheets: scoreSheets(scores),
+      };
+    }
+    case "salaries": {
+      const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(p.month ?? "") ? p.month! : stamp.slice(0, 7);
+      const { salaries, configs } = await exportSalaries(actor, month);
+      return {
+        title: `Bảng lương ${month}`,
+        fileName: `bang-luong-${month}-${stamp}.xlsx`,
+        sheets: [
+          defineSheet(
+            `Bảng lương ${month}`,
+            [
+              { header: "Giảng viên", width: 26, value: (r) => r.teacherName },
+              { header: "Email", width: 30, value: (r) => r.teacherEmail },
+              { header: "Hệ số lương", value: (r) => r.salaryCoefficient },
+              { header: "Số phút dạy", type: "int", value: (r) => r.totalMinutes },
+              { header: "Lương theo giờ", type: "money", width: 16, value: (r) => r.hourlyRate },
+              { header: "Tổng lương", type: "money", width: 18, value: (r) => r.totalAmount },
+              { header: "Trạng thái", value: (r) => SALARY_STATUS_LABELS[r.status] },
+            ],
+            salaries,
+          ),
+          defineSheet(
+            "Tham số lương",
+            [
+              { header: "Ngày hiệu lực", type: "date", value: (r) => r.effectiveFrom },
+              { header: "Lương theo giờ", type: "money", width: 16, value: (r) => r.hourlyRate },
+              { header: "Người nhập", width: 24, value: (r) => r.adminName },
+            ],
+            configs,
           ),
         ],
       };
@@ -329,6 +437,7 @@ export async function GET(request: Request, ctx: RouteContext<"/admin/exports/[k
     return excelResponse(data, built.fileName);
   } catch (error) {
     if (error instanceof ForbiddenError) return new Response("Chỉ Admin được xuất dữ liệu.", { status: 403 });
+    if (error instanceof NotFoundError) return new Response(error.message, { status: 404 });
     throw error;
   }
 }

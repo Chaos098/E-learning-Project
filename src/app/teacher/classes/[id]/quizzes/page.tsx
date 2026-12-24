@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/format";
 import { idParam } from "@/lib/params";
 import { requireActor } from "@/server/auth/session";
 import { NotFoundError } from "@/server/errors";
+import { maxUploadBytes } from "@/server/files/rules";
 import { createQuizAction } from "@/server/quizzes/actions";
 import { teacherQuizOverview } from "@/server/quizzes/queries";
 
@@ -81,6 +82,7 @@ export default async function TeacherQuizzesPage({ params }: PageProps<"/teacher
               }))}
               initial={{ type: "MCQ", timeLimit: "15" }}
               submitLabel="Tạo quiz"
+              maxMb={Math.round(maxUploadBytes() / 1024 / 1024)}
             />
           )}
         </aside>

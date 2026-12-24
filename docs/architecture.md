@@ -2,19 +2,13 @@
 
 | Mục | Nội dung |
 |---|---|
-| Phiên bản | v1.1 — kiến trúc 3 lớp có lớp truy cập dữ liệu riêng (Sprint 2, NFR-13) |
-| Ngày | 02/12/2026 |
+| Phiên bản | v1.2 — cập nhật khi bàn giao (Sprint 7) |
+| Ngày | 24/12/2026 |
 | Tài liệu liên quan | [Yêu cầu người dùng](requirement.md) · [Từ điển dữ liệu](database/data-dictionary.md) · [Wireframe](ui/wireframes.md) · [PLAN.md](../PLAN.md) |
 
 Tài liệu này mô tả hệ thống được chia thành những phần nào, mỗi phần nằm ở đâu trong mã nguồn và các phần nói chuyện với nhau ra sao. Yêu cầu nghiệp vụ nằm ở tài liệu yêu cầu; chi tiết từng bảng nằm ở từ điển dữ liệu.
 
-> **Hiện trạng (Sprint 6, 07/12/2026):** thêm đề xuất không dạy lớp (`requests/`), báo sai sót quiz và điều chỉnh điểm, bảng điểm lớp, xem trước đề, theo dõi giao dịch, hồ sơ cá nhân (`/profile`), tổng quan Admin và giảng viên; thêm bảng `class_decline_request`, `quiz_feedback` (33 / 36 bảng). Trước đó —
->
-> **Sprint 5, 07/12/2026:** thêm ngân hàng câu hỏi, lịch thi và random đề, làm bài có tự lưu và tự nộp khi hết giờ, tự chấm trắc nghiệm, giảng viên chấm tự luận, công bố điểm; quiz theo chương (trắc nghiệm 2 lần, nộp file), điểm quá trình; 31 / 35 bảng (thêm `questions`, `question_option`, `exam_question`, `answer`, `answer_detail`, `quiz`, `quiz_question`, `quiz_option`, `quiz_result`, `quiz_result_detail`). Lương theo giờ dạy và chấm công (US-45 → US-47) theo câu trả lời Q-95, thêm bảng `class_session` (ERD v1.3); kết nối CSDL chạy giờ UTC (TD-18). Trước đó —
->
-> **Sprint 4, 07/12/2026:** thêm voucher (tặng, ví, dùng khi đăng ký, trả khi huỷ), khoản chi, thống kê thu chi và theo môn có biểu đồ SVG, xuất Excel 8 loại dữ liệu, xuất PDF thống kê do server tạo, nạp Excel 4 loại dữ liệu có xem trước và lịch sử nạp; 21 / 35 bảng (thêm `voucher`, `voucher_course`, `student_voucher`, `expense`, `import_log`). Trước đó —
-> **Sprint 3, 05/12/2026:** thêm đăng ký nhiều lớp, thanh toán giả lập, chốt sĩ số và hoàn tiền tự động, học bài và tiến độ, khuyến mãi theo môn; 16 / 35 bảng (ERD v1.2). Trước đó —
-> **Sprint 2, 02/12/2026:** đã có đăng nhập và phân quyền 3 vai trò, quản lý tài khoản, môn học / chương / bài học có file đính kèm, mở lớp kèm đề thi cuối kỳ, trang giảng viên; 9 / 27 bảng. Từ Sprint 2 mã nguồn theo **kiến trúc 3 lớp** có lớp truy cập dữ liệu riêng (repository), DTO và luật ESLint chặn gọi sai tầng (mục 4). Yêu cầu mới v1.3 (khuyến mãi, voucher, thống kê, Excel / PDF) sẽ thêm các phân hệ `promotions/`, `vouchers/`, `reports/`, `imports/` theo cùng quy ước. Các phần đánh dấu ⬜ là **thiết kế dự kiến**, sẽ được xây ở các sprint sau và có thể được điều chỉnh khi làm. Phần đánh dấu ✅ đã có trong mã nguồn. Tài liệu này được cập nhật cuối mỗi sprint.
+> **Hiện trạng (Sprint 7, 24/12/2026):** đủ 13 phân hệ, 36 / 36 bảng của ERD v1.3. Cả hệ thống chạy được bằng Docker Compose. Phần đánh dấu ✅ đã có trong mã nguồn; phần ⬜ còn lại là Stripe (TD-02). Lịch sử theo từng sprint nằm ở [sprint-reports.md](sprint-reports.md).
 
 ## Mục lục
 
@@ -110,11 +104,11 @@ flowchart TB
 
 | Thành phần | Công nghệ | Vai trò | Trạng thái |
 |---|---|---|---|
-| Trình duyệt | React 19, Tailwind CSS 4, shadcn/ui | Hiển thị giao diện, xử lý tương tác (form, đồng hồ làm bài) | ✅ khung |
-| Ứng dụng | Next.js 16.4 (App Router), TypeScript, Node.js 22+ | Render trang, xử lý nghiệp vụ, kiểm tra quyền | ✅ khung |
-| Cơ sở dữ liệu | PostgreSQL 17 trong Docker | Lưu toàn bộ dữ liệu nghiệp vụ (27 bảng) | ✅ 9 bảng (S1) |
-| Lưu file | Thư mục `uploads/` trên máy chạy | File đính kèm bài học, file đề và bài nộp quiz | ✅ file bài học (S1) |
-| Stripe | Stripe Checkout + webhook, chế độ test | Thu học phí | ⬜ Sprint 2 |
+| Trình duyệt | React 19, Tailwind CSS 4, shadcn/ui | Hiển thị giao diện, xử lý tương tác (form, đồng hồ làm bài) | ✅ |
+| Ứng dụng | Next.js 16.4 (App Router), TypeScript, Node.js 22+ | Render trang, xử lý nghiệp vụ, kiểm tra quyền | ✅ |
+| Cơ sở dữ liệu | PostgreSQL 17 trong Docker | Lưu toàn bộ dữ liệu nghiệp vụ (36 bảng) | ✅ |
+| Lưu file | Thư mục `uploads/` trên máy chạy | File đính kèm bài học, file đề và bài nộp quiz | ✅ |
+| Stripe | Stripe Checkout + webhook, chế độ test | Thu học phí | ⬜ chờ khoá test (TD-02); đang dùng thanh toán giả lập |
 
 ## 4. Các tầng bên trong ứng dụng
 
@@ -236,9 +230,9 @@ E-Learning Project/
 │   │   │   ├── health/route.ts     ✅ kiểm tra sức khoẻ ứng dụng và CSDL
 │   │   │   ├── auth/[...nextauth]/ ✅ Auth.js
 │   │   │   ├── lessons/[id]/attachment/ ✅ tải file bài học có kiểm tra quyền
-│   │   │   └── stripe/webhook/     ⬜ nhận kết quả thanh toán (S2)
+│   │   │   └── stripe/webhook/     ⬜ nhận kết quả thanh toán (TD-02)
 │   │   ├── (public)/               ✅ trang chủ, đăng nhập, đăng ký, 403, danh mục và chi tiết môn học
-│   │   ├── student/                ✅ khung; ⬜ môn học của tôi, học bài (S2 → S4)
+│   │   ├── student/                ✅ môn học của tôi, học bài, giỏ, đơn đăng ký, ví voucher, thi, quiz
 │   │   ├── teacher/                ✅ lớp của tôi (S1), ngân hàng câu hỏi, thi cuối kỳ (chấm, công bố), quiz theo chương, chấm công, bảng lương (S5)
 │   │   └── admin/                  ✅ tổng quan, tài khoản, môn học, lớp học (S1), khuyến mãi (S3), voucher, khoản chi, thống kê + PDF (`reports/pdf`), xuất Excel (`exports/[kind]`), nạp Excel + lịch sử (`imports/`) (S4); lịch thi và random đề ở trang chi tiết lớp, lịch học và chấm công (`classes/[id]/schedule`), lương (`salaries`) (S5)
 │   ├── components/
@@ -253,7 +247,7 @@ E-Learning Project/
 │   │   ├── accounts/  courses/  classes/   ✅ (S1, tái cấu trúc S2; S3 thêm sĩ số thật, giá khuyến mãi ở trang công khai)
 │   │   ├── enrollments/  learning/  promotions/                    ✅ S3: đơn, thanh toán giả lập, chốt sĩ số, học bài, khuyến mãi
 │   │   ├── vouchers/  expenses/                                     ✅ S4: voucher, ví voucher, khoản chi
-│   │   ├── reports/  exports/  imports/                             ✅ S4: thống kê, dữ liệu xuất Excel, nạp Excel (savepoint từng dòng) và lịch sử nạp
+│   │   ├── reports/  exports/  imports/                             ✅ S4: thống kê, dữ liệu xuất Excel, nạp Excel 10 loại (savepoint từng dòng; xử lý từng loại dòng ở `imports/handlers/`) và lịch sử nạp
 │   │   ├── questions/  exams/  quizzes/                             ✅ S5: ngân hàng câu hỏi; thi cuối kỳ (lịch, random, làm bài, chấm, công bố); quiz; báo sai sót quiz (S6)
 │   │   ├── requests/                                                ✅ S6: đề xuất không dạy lớp, Admin duyệt / từ chối
 │   │   └── salary/                                                  ✅ lịch học, chấm công, lương tháng (US-45 → US-47, ERD v1.3)
@@ -268,17 +262,18 @@ E-Learning Project/
 │   ├── generated/prisma/           mã Prisma tự sinh, không commit
 │   └── proxy.ts                    ✅ chặn đường dẫn theo vai trò
 ├── prisma/
-│   ├── schema.prisma               ✅ 9 / 27 model (S1), thêm dần theo sprint
+│   ├── schema.prisma               ✅ 36 model (ERD v1.3)
 │   ├── migrations/                 ✅ lịch sử thay đổi CSDL (kèm ràng buộc CHECK viết tay)
-│   └── seed.ts                     ✅ dữ liệu mẫu: 1 Admin, 3 giảng viên, 10 học viên, 4 môn, 4 lớp
-├── e2e/                            ✅ kịch bản Playwright: đăng nhập, phân quyền, luồng Admin → khách → giảng viên
+│   └── seed.ts                     ✅ dữ liệu mẫu và dữ liệu demo theo ngày tương đối (đơn, đề thi, quiz, voucher, khoản chi, chấm công)
+├── e2e/                            ✅ kịch bản Playwright theo AT-xx và theo sprint
 ├── scripts/setup.mjs               ✅ chuẩn bị môi trường cho `npm run up`
 ├── uploads/                        file người dùng tải lên, không commit
 ├── docs/                           tài liệu
-├── docker-compose.yml              ✅ PostgreSQL
+├── Dockerfile  .dockerignore       ✅ đóng gói ứng dụng (standalone) và bước migration + dữ liệu mẫu
+├── docker-compose.yml              ✅ PostgreSQL; thêm ứng dụng khi dùng profile `app`
 ├── prisma.config.ts                ✅ cấu hình Prisma 7
-├── next.config.ts                  ✅ cấu hình Next.js
-└── So_do_CSDL.drawio               ✅ sơ đồ CSDL (ERD v1.1)
+├── next.config.ts                  ✅ cấu hình Next.js: header bảo mật, giới hạn file tải lên, bản đóng gói
+└── So_do_CSDL.drawio               ✅ sơ đồ CSDL (ERD v1.3)
 ```
 
 Bên trong mỗi thư mục phân hệ của `src/server/` (đã dùng từ S1):
@@ -289,6 +284,7 @@ Bên trong mỗi thư mục phân hệ của `src/server/` (đã dùng từ S1):
 | `schemas.ts` | Nghiệp vụ | Lược đồ Zod cho dữ liệu đầu vào |
 | `queries.ts` | Nghiệp vụ | Hàm đọc cho trang: kiểm tra quyền, gọi repository, ghép kết quả |
 | `service.ts` | Nghiệp vụ | Hàm ghi: kiểm tra quyền, kiểm tra dữ liệu, quy tắc nghiệp vụ, mở transaction |
+| `handlers/*.ts` | Nghiệp vụ | Chỉ có ở `imports/`: mỗi loại dữ liệu một hàm xử lý dòng, gọi lại service của phân hệ tương ứng (BR-33) |
 | `dto.ts` | Dùng chung | Kiểu dữ liệu trả về và nhận vào của phân hệ |
 | `repository.ts` | Truy cập dữ liệu | Truy vấn Prisma, trả về DTO; **chỉ file này được import Prisma** |
 | `*.test.ts` | Test | Test Vitest cho service và quy tắc nghiệp vụ (được miễn luật phân tầng) |
@@ -349,7 +345,7 @@ Thứ tự các sprint trong PLAN.md đi theo đúng chiều phụ thuộc này:
 
 ## 7. Đường đi của một yêu cầu
 
-Ví dụ: học viên bấm "Đánh dấu hoàn thành" ở một bài học ⬜.
+Ví dụ: học viên bấm "Đánh dấu hoàn thành" ở một bài học.
 
 ```mermaid
 sequenceDiagram
@@ -388,22 +384,24 @@ Mọi thao tác ghi đều đi qua bốn bước theo thứ tự: **xác thực 
 | Phiên đăng nhập | Auth.js v5 (Credentials, phiên JWT 8 giờ), cookie HttpOnly | Xác định người dùng và vai trò; mật khẩu băm bằng bcrypt (`bcryptjs`, 10 vòng). `getActor()` đọc lại người dùng trong CSDL ở mỗi request nên tài khoản vừa bị khoá mất quyền ngay | ✅ S1 |
 | Chặn theo khu vực | `src/proxy.ts` | Chưa đăng nhập → về `/login?callbackUrl=…`; sai vai trò với `/admin`, `/teacher`, `/student` → trang 403 (mã 403) | ✅ S1 |
 | Kiểm tra vai trò | Trang và server action: `requireActor(...)`; service và truy vấn: `assertRole(actor, ...)` | Hàm dùng chung trong `src/server/auth/` | ✅ S1 |
-| Kiểm tra quyền trên dữ liệu | Trong service và truy vấn | Giảng viên chỉ thao tác trên lớp được phân công; học viên chỉ xem lớp đã được mở quyền và bài làm của mình | ✅ giảng viên (S1); ⬜ học viên (S2) |
+| Kiểm tra quyền trên dữ liệu | Trong service và truy vấn | Giảng viên chỉ thao tác trên lớp được phân công; học viên chỉ xem lớp đã được mở quyền và bài làm của mình | ✅ |
 
 `proxy.ts` chỉ là lớp chặn sớm để điều hướng cho gọn; **quyết định cuối cùng luôn nằm ở tầng nghiệp vụ**, vì server action có thể bị gọi trực tiếp mà không đi qua trang (US-03, BR-20). Đáp án đúng không bao giờ được gửi về trình duyệt khi học viên đang làm bài (BR-24): truy vấn cho màn hình làm bài không chọn cột `is_correct`.
 
 ## 9. Dữ liệu
 
-Cơ sở dữ liệu gồm 27 bảng chia thành 6 nhóm. Sơ đồ đầy đủ ở `So_do_CSDL.drawio`, chi tiết cột ở [từ điển dữ liệu](database/data-dictionary.md).
+Cơ sở dữ liệu gồm 36 bảng chia thành 8 nhóm. Sơ đồ đầy đủ ở `So_do_CSDL.drawio`, chi tiết cột ở [từ điển dữ liệu](database/data-dictionary.md).
 
 ```mermaid
 flowchart LR
     G1["Người dùng<br/>user, admin, teacher, student"]
     G2["Môn học<br/>course, section, lesson"]
-    G3["Lớp & lương<br/>classes, class_decline_request, salary"]
+    G3["Lớp & lương<br/>classes, class_decline_request,<br/>class_session, salary_config, salary"]
     G4["Đăng ký & học tập<br/>enrollment, student_courses_detail,<br/>study, payment, lesson_progress"]
     G5["Câu hỏi & thi<br/>questions, question_option, exam,<br/>exam_question, answer, answer_detail"]
     G6["Quiz<br/>quiz, quiz_question, quiz_option,<br/>quiz_result, quiz_result_detail, quiz_feedback"]
+    G7["Khuyến mãi & voucher<br/>promotion, promotion_course,<br/>voucher, voucher_course, student_voucher"]
+    G8["Thu chi & nhập xuất<br/>expense, import_log"]
 
     G1 --> G2 --> G3 --> G4
     G2 --> G5
@@ -411,6 +409,8 @@ flowchart LR
     G3 --> G6
     G4 --> G5
     G4 --> G6
+    G2 --> G7 --> G4
+    G1 --> G8
 ```
 
 | Chủ đề | Cách làm |
@@ -424,7 +424,7 @@ flowchart LR
 
 ## 10. Tích hợp và lưu trữ file
 
-### 10.1 Thanh toán qua Stripe ⬜ Sprint 2
+### 10.1 Thanh toán qua Stripe ⬜ (thiết kế, chờ khoá test — TD-02)
 
 ```mermaid
 sequenceDiagram
@@ -451,11 +451,11 @@ sequenceDiagram
 
 ### 10.2 Lưu trữ file ✅ Sprint 1
 
-File đính kèm bài học, file đề và bài nộp quiz được lưu trong thư mục `uploads/` với tên do hệ thống sinh (`<uuid>__<tên gốc đã làm sạch>`); CSDL chỉ giữ đường dẫn tương đối. Đường dẫn thoát khỏi `uploads/` bị chặn. File **không** được phục vụ trực tiếp như file tĩnh: mọi lượt tải về đi qua một route handler để kiểm tra quyền trước (`/api/lessons/[id]/attachment`: Admin, giảng viên dạy lớp của môn; học viên từ S2). Dung lượng và định dạng được kiểm tra ở server (NFR-05).
+File đính kèm bài học, file đề và bài nộp quiz được lưu trong thư mục `uploads/` với tên do hệ thống sinh (`<uuid>__<tên gốc đã làm sạch>`); CSDL chỉ giữ đường dẫn tương đối. Đường dẫn thoát khỏi `uploads/` bị chặn. File **không** được phục vụ trực tiếp như file tĩnh: mọi lượt tải về đi qua một route handler để kiểm tra quyền trước (`/api/lessons/[id]/attachment`: Admin, giảng viên dạy lớp của môn, học viên đã được mở quyền vào lớp). Dung lượng và định dạng được kiểm tra ở server (NFR-05); ô chọn file báo quá dung lượng ngay khi chọn.
 
 ## 11. Xử lý phụ thuộc thời gian
 
-Một số việc phải xảy ra đúng thời điểm mà không có người bấm: chốt sĩ số tại ngày khai giảng, mở và đóng đề thi, tự nộp bài khi hết giờ, kết thúc lớp. Hệ thống **không có tiến trình chạy nền**; cách xử lý dự kiến ⬜:
+Một số việc phải xảy ra đúng thời điểm mà không có người bấm: chốt sĩ số tại ngày khai giảng, mở và đóng đề thi, tự nộp bài khi hết giờ, kết thúc lớp. Hệ thống **không có tiến trình chạy nền**; cách xử lý:
 
 | Việc | Cách xử lý |
 |---|---|
@@ -463,7 +463,7 @@ Một số việc phải xảy ra đúng thời điểm mà không có người 
 | Hết giờ làm bài | Trình duyệt đếm ngược và tự gửi bài; server luôn kiểm tra lại hạn theo `started_at` + thời lượng, bài quá hạn được chốt với những câu đã lưu |
 | Chốt sĩ số, kết thúc lớp | Một hàm xử lý **chạy lại nhiều lần vẫn cho cùng kết quả**, được gọi khi có người mở trang liên quan tới lớp và khi Admin mở trang quản lý lớp |
 
-Cách làm thứ ba sẽ được chốt khi làm US-16 ở Sprint 2. Mọi mốc thời gian đều lấy theo giờ server (BR-25).
+Cách làm thứ ba là hàm `settleClasses()` (quyết định 18). Mọi mốc thời gian đều lấy theo giờ server (BR-25).
 
 ## 12. Triển khai và cấu hình
 
@@ -484,10 +484,11 @@ flowchart LR
 
 | Chủ đề | Hiện tại |
 |---|---|
-| Khởi động | `npm run up`: tạo `.env`, bật PostgreSQL bằng Docker Compose, sinh Prisma Client, áp migration, chạy ứng dụng |
+| Để phát triển | `npm run up`: tạo `.env`, bật PostgreSQL bằng Docker Compose, sinh Prisma Client, áp migration, nạp dữ liệu mẫu, chạy dev server |
+| Để demo | `npm run docker:up`: chạy cả hệ thống trong Docker. Thứ tự: `db` sẵn sàng → `migrate` áp migration, nạp dữ liệu mẫu rồi thoát → `app` chạy bản production. Hai cách dùng chung một CSDL nhưng thư mục file tải lên khác nhau |
 | Cấu hình | Biến môi trường trong `.env` (mẫu ở `.env.example`): kết nối CSDL, khoá Auth.js, khoá Stripe, thư mục và giới hạn file tải lên |
-| Dữ liệu bền vững | Volume Docker `elearning-db-data` và thư mục `uploads/` |
-| Chưa làm | Ứng dụng chưa chạy trong Docker (mới có CSDL); chưa triển khai online — ngoài phạm vi giai đoạn này |
+| Dữ liệu bền vững | Volume `elearning-db-data`; file tải lên ở thư mục `uploads/` (khi phát triển) hoặc volume `elearning-uploads` (khi chạy trong Docker) |
+| Chưa làm | Chưa triển khai online — ngoài phạm vi giai đoạn này |
 
 ## 13. Kiểm thử và chất lượng
 
@@ -522,9 +523,13 @@ flowchart LR
 | 18 | Chốt sĩ số, huỷ lớp, hoàn tiền, kết thúc lớp chạy trong `settleClasses()`, được gọi khi mở trang công khai, trang học viên, trang lớp của Admin và giảng viên (tiếp tục quyết định 9) | Không cần tiến trình chạy nền; kết quả đúng ngay khi có người xem | Trang đầu tiên sau ngày khai giảng chạy thêm một transaction; mã hoàn tiền `REFUND-<lớp>-<dòng>` là duy nhất nên chạy lại không hoàn hai lần |
 | 19 | Giá đơn chưa thanh toán tính lại lúc thanh toán; trình duyệt gửi kèm số tiền đã thấy, lệch thì từ chối (BR-29) | Học viên luôn thấy giá mới trước khi trả khi khuyến mãi vừa hết | Thêm một lần tải lại trang khi giá đổi |
 | 20 | Nạp Excel gọi lại đúng hàm service của giao diện (mở lớp, tạo tài khoản, ghi khoản chi, tặng voucher) với tham số `ctx` tuỳ chọn; cả file chạy trong một transaction dài (`runLongTransaction`), mỗi dòng sau một `SAVEPOINT` (S4) | Quy tắc nghiệp vụ không bị viết hai lần (BR-33); dòng lỗi CSDL không làm hỏng việc kiểm tra các dòng sau; xem trước = chạy thật rồi huỷ | Xem trước tốn thời gian như áp dụng; transaction giữ khoá tới hết file (giới hạn 5.000 dòng) |
-| 21 | Tải file nạp qua Route Handler `POST /admin/imports/run`, không qua Server Action (S4) | Server Action mặc định chỉ nhận 1 MB, file nạp tới 5 MB; không phải đổi `next.config.ts` | Kiểm tra quyền vẫn ở service; route tự đổi lỗi thành JSON |
+| 21 | Tải file nạp qua Route Handler `POST /admin/imports/run`, không qua Server Action (S4) | Server Action mặc định chỉ nhận 1 MB, file nạp tới 5 MB; trả về được JSON có danh sách lỗi từng dòng | Kiểm tra quyền vẫn ở service; route tự đổi lỗi thành JSON |
 | 22 | PDF thống kê vẽ bằng pdfkit trên server với font Roboto; biểu đồ vẽ lại bằng lệnh pdfkit, không chụp ảnh trang (S4) | Tiếng Việt đúng dấu, không cần trình duyệt không giao diện; bảng danh sách thì dùng trang in của trình duyệt (nút "In / Lưu PDF") | Biểu đồ PDF và SVG trên trang là hai bản vẽ, dùng chung bảng màu |
 | 23 | Mọi kết nối Prisma (ứng dụng, seed, script) đặt phiên `TimeZone=UTC` (`src/lib/pg-options.ts`); giờ Việt Nam chỉ dùng khi hiển thị và khi tính tháng trong SQL (`AT TIME ZONE`) (S4 → S5, TD-18) | Adapter Prisma gửi mốc giờ theo giờ UTC không kèm múi giờ; CSDL Docker đặt `TZ` giờ VN làm giá trị lưu lệch 7 tiếng. Đặt UTC ở phiên kết nối sửa tận gốc mà không đổi cấu hình Docker | Dữ liệu ghi trước khi sửa phải seed lại (`npm run db:reset`, PO đồng ý 07/12) |
 | 24 | Không có tiến trình nền: trạng thái đề (chưa mở / đang mở / đã đóng) tính theo giờ server lúc đọc; bài thi / quiz quá giờ được tự nộp khi học viên hoặc giảng viên mở trang, kèm đồng hồ tự nộp ở trình duyệt (S5, G-11) | Đơn giản, không cần cron; giờ chuẩn là giờ server (BR-25); lưu từng câu nên tự nộp không mất bài | Bài quá hạn chỉ được chấm khi có người mở trang; thời gian cho phép trễ 15 giây cho độ trễ mạng |
 | 25 | Câu hỏi đang làm bài chỉ gửi id và nội dung phương án; DTO "đang làm" và DTO "kết quả" tách riêng (S5, BR-24) | Không lộ đáp án qua công cụ trình duyệt; test kiểm tra chuỗi JSON không chứa `isCorrect` | Hai DTO cho cùng một bài làm |
 | 26 | `proxy.ts` đọc cookie phiên bằng `getToken`, không dùng `auth()` của Auth.js (24/12) | `auth()` ghi lại cookie trong mọi phản hồi, kể cả yêu cầu tải trước, nên có thể khôi phục phiên vừa đăng xuất | Phiên không tự gia hạn: hết 8 giờ thì đăng nhập lại |
+| 27 | Bản Docker dùng `output: "standalone"` của Next, chỉ bật khi build image (`NEXT_OUTPUT`); migration và dữ liệu mẫu chạy ở container riêng (24/12, NFR-09) | Image ứng dụng khoảng 250 MB, không chứa công cụ build; ứng dụng chỉ chạy khi CSDL đã đúng phiên bản | Font PDF phải khai báo trong `outputFileTracingIncludes` vì được đọc theo đường dẫn lúc chạy |
+| 28 | Header bảo mật đặt tĩnh trong `next.config.ts`, CSP không dùng nonce (24/12, NFR-01) | Áp cho mọi trang mà không phải mở rộng `proxy.ts`, vốn chỉ chạy ở ba khu vực | CSP còn cho phép script nội tuyến |
+| 29 | Tên cột khi xuất Excel trùng với file mẫu nạp (24/12, TD-17) | Xuất ra, sửa, nạp lại được ngay | Đổi tên cột phải sửa cả hai bên; có test xuất rồi nạp lại |
+| 30 | Quan hệ vai trò → bảng con (`admin`, `teacher`, `student`) nằm ở `accounts/repository.ts` (TD-13) | Là cách lưu trữ của BR-02, không phải quy tắc nghiệp vụ | Thêm vai trò mới phải sửa repository |

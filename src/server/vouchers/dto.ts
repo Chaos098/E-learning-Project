@@ -38,6 +38,15 @@ export type VoucherHolder = {
   usedAt: Date | null;
 };
 
+/** Một lượt tặng voucher trong file xuất (US-62). */
+export type VoucherGrantRow = {
+  code: string;
+  studentName: string;
+  studentEmail: string;
+  status: StudentVoucherStatus;
+  grantedAt: Date;
+};
+
 export type VoucherDetail = VoucherListItem & { holders: VoucherHolder[] };
 
 /** Một voucher trong ví học viên (US-55). */

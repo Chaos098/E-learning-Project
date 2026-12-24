@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 import { FieldError } from "@/components/form-message";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +23,9 @@ export function TextField({
   className,
   ...props
 }: BaseProps & Omit<React.ComponentProps<"input">, "name">) {
-  const id = props.id ?? `field-${name}`;
+  // Trang có nhiều form dùng cùng tên ô (ví dụ "name"): id phải khác nhau thì nhãn mới gắn đúng ô.
+  const uid = useId();
+  const id = props.id ?? `${uid}-${name}`;
   const describedBy = [errors?.length ? `${id}-error` : null, hint ? `${id}-hint` : null]
     .filter(Boolean)
     .join(" ");
@@ -53,7 +57,8 @@ export function TextAreaField({
   className,
   ...props
 }: BaseProps & Omit<React.ComponentProps<"textarea">, "name">) {
-  const id = props.id ?? `field-${name}`;
+  const uid = useId();
+  const id = props.id ?? `${uid}-${name}`;
   return (
     <div className={cn("grid gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>
@@ -86,7 +91,8 @@ export function SelectField({
   children,
   ...props
 }: BaseProps & Omit<React.ComponentProps<"select">, "name">) {
-  const id = props.id ?? `field-${name}`;
+  const uid = useId();
+  const id = props.id ?? `${uid}-${name}`;
   return (
     <div className={cn("grid gap-1.5", className)}>
       <Label htmlFor={id}>{label}</Label>

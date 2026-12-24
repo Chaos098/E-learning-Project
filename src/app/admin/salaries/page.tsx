@@ -43,6 +43,14 @@ export default async function SalariesPage({ searchParams }: PageProps<"/admin/s
       <PageHeader
         title="Lương giảng viên"
         description="Lương tháng = hệ số lương × số giờ dạy theo chấm công × lương theo giờ (làm tròn xuống). Đi muộn, về sớm bị trừ phút; vào sớm, về muộn không được cộng."
+        actions={
+          <a
+            href={`/admin/exports/salaries?month=${month}`}
+            className={buttonVariants({ variant: "outline" })}
+          >
+            Xuất Excel
+          </a>
+        }
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <section className="grid content-start gap-3" aria-labelledby="salary-month">

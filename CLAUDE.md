@@ -9,11 +9,11 @@
 1. [PLAN.md](PLAN.md) — sprint hiện tại, backlog, việc `T-x.y`, Definition of Done.
 2. [docs/requirement.md](docs/requirement.md) — tài liệu yêu cầu người dùng (URD): yêu cầu người dùng (`UR-xx`), user story (`US-xx`, mục 6), chức năng hệ thống (`FR-m.n`, mục 7), quy tắc nghiệp vụ (`BR-xx`), yêu cầu phi chức năng (`NFR-xx`), kịch bản nghiệm thu (`AT-xx`). Câu trả lời của PO ở Phụ lục A có giá trị cao nhất. Toàn bộ câu hỏi BA ↔ PO, kể cả câu còn chờ trả lời, nằm ở [docs/QA.md](docs/QA.md).
 3. [docs/architecture.md](docs/architecture.md) — cấu trúc hệ thống: các tầng, phân hệ, cấu trúc thư mục, quy tắc phụ thuộc. Cập nhật file này cuối mỗi sprint (đổi ⬜ thành ✅, sửa phần thiết kế đã thay đổi).
-4. [docs/database/data-dictionary.md](docs/database/data-dictionary.md) — kiểu dữ liệu, ràng buộc, chỉ mục của 27 bảng.
+4. [docs/database/data-dictionary.md](docs/database/data-dictionary.md) — kiểu dữ liệu, ràng buộc, chỉ mục của 36 bảng.
 5. [docs/ui/wireframes.md](docs/ui/wireframes.md) — sơ đồ màn hình và bố cục.
 6. [docs/sprint-reports.md](docs/sprint-reports.md) — việc tồn đang mở, nhật ký từng ngày của sprint đang chạy, báo cáo các sprint trước (thiếu sót, lỗi đã mắc).
 
-Nguồn chuẩn của CSDL là `So_do_CSDL.drawio` (ERD v1.1). Đổi CSDL thì sửa **cùng lúc**: sơ đồ, từ điển dữ liệu, `prisma/schema.prisma` và migration. File `.drawio` là XML thường, sửa bằng script; PO hay mở file này trong draw.io nên phải nhắc PO đóng và mở lại sau khi sửa.
+Nguồn chuẩn của CSDL là `So_do_CSDL.drawio` (ERD v1.3). Đổi CSDL thì sửa **cùng lúc**: sơ đồ, từ điển dữ liệu, `prisma/schema.prisma` và migration. File `.drawio` là XML thường, sửa bằng script; PO hay mở file này trong draw.io nên phải nhắc PO đóng và mở lại sau khi sửa.
 
 ## Lệnh
 
@@ -24,6 +24,7 @@ Nguồn chuẩn của CSDL là `So_do_CSDL.drawio` (ERD v1.1). Đổi CSDL thì 
 | `npm run check` | Lint + typecheck + kiểm tra format + unit test — **chạy trước mỗi commit** |
 | `npm run test` / `npm run test:e2e` | Vitest / Playwright (tự bật dev server ở cổng 3100, cần CSDL đang chạy) |
 | `npm run test:e2e:prod` | Playwright trên bản production và CSDL riêng tạo mới — **chạy trước khi merge** (bắt được lỗi mà dev server không lộ ra) |
+| `npm run docker:up` / `docker:down` | Chạy / tắt cả ứng dụng và CSDL trong Docker (bản production, để demo; NFR-09) |
 | `npm run db:up` / `db:down` | Bật / tắt PostgreSQL (Docker, cổng 5440) |
 | `npm run db:migrate` | Tạo và áp migration khi sửa `schema.prisma` |
 | `npm run db:seed` | Nạp dữ liệu mẫu |
@@ -45,7 +46,7 @@ src/server/         theo từng phân hệ: actions.ts (trình bày) · service.
 src/lib/            tiện ích không phụ thuộc nghiệp vụ (db, format, validation)
 prisma/             schema.prisma, migrations/, seed.ts
 e2e/                kịch bản Playwright
-docs/               requirement, database, ui, report
+docs/               requirement, architecture, database, ui, user-guide, demo-script, nfr-review, sprint-reports
 uploads/            file người dùng tải lên (không commit)
 ```
 

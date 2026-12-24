@@ -10,6 +10,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { formatDateTime } from "@/lib/format";
 import { requireActor } from "@/server/auth/session";
 import { NotFoundError } from "@/server/errors";
+import { maxUploadBytes } from "@/server/files/rules";
 import { startQuizAction, submitQuizFileAction } from "@/server/quizzes/actions";
 import { studentGetQuiz } from "@/server/quizzes/queries";
 
@@ -64,7 +65,12 @@ export default async function StudentQuizPage({ params }: PageProps<"/student/qu
           <SubmitButton>{view.attempts.length === 0 ? "Bắt đầu làm quiz" : "Làm lại lần 2"}</SubmitButton>
         </ActionForm>
       ) : null}
-      {view.canSubmitFile ? <SubmitFileForm action={submitQuizFileAction.bind(null, quiz.id)} /> : null}
+      {view.canSubmitFile ? (
+        <SubmitFileForm
+          action={submitQuizFileAction.bind(null, quiz.id)}
+          maxMb={Math.round(maxUploadBytes() / 1024 / 1024)}
+        />
+      ) : null}
       <DataTable>
         <DataTableHead>
           <Th>Lần</Th>

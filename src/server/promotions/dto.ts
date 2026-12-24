@@ -18,6 +18,7 @@ export type PromotionRecord = {
 
 export type PromotionListItem = PromotionRecord & {
   phase: PromotionPhase;
+  courseIds: number[];
   courseNames: string[];
   /** Số lớp trong đơn đăng ký đã dùng chương trình (Q-92: đã có đơn dùng thì không xoá). */
   usageCount: number;

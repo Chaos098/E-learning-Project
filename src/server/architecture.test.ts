@@ -42,6 +42,7 @@ function layerOf(rel: string): Layer | null {
   }
   if (
     /^src\/server\/(?!shared\/)(?:.+\/)?(?:service|queries|schemas|pricing)\.ts$/.test(rel) ||
+    rel.startsWith("src/server/imports/handlers/") ||
     rel === "src/server/auth/roles.ts"
   ) {
     return "business";

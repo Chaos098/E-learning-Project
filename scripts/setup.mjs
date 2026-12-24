@@ -21,6 +21,9 @@ if (/^AUTH_SECRET=""\s*$/m.test(envText)) {
   console.log("Đã sinh AUTH_SECRET trong file .env");
 }
 
+// `npm run docker:up` chỉ cần file .env: thư viện, migration và dữ liệu mẫu do container lo.
+if (process.argv.includes("--env-only")) process.exit(0);
+
 if (!existsSync("node_modules")) {
   run("npm install");
 }

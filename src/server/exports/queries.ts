@@ -14,7 +14,17 @@ import type { PaymentExportRow } from "@/server/reports/dto";
 import * as reports from "@/server/reports/repository";
 import type { ClassStatus, CourseStatus, UserRole } from "@/server/shared/enums";
 import { promotionPhase } from "@/server/shared/pricing";
-import type { VoucherListItem } from "@/server/vouchers/dto";
+import { NotFoundError } from "@/server/errors";
+import * as exams from "@/server/exams/repository";
+import type { ClassScores, ScoreRow } from "@/server/exports/dto";
+import type { QuestionRecord } from "@/server/questions/dto";
+import * as questions from "@/server/questions/repository";
+import * as quizzes from "@/server/quizzes/repository";
+import type { SalaryConfigRecord, SalaryRecord } from "@/server/salary/dto";
+import * as salary from "@/server/salary/repository";
+import { monthSchema } from "@/server/salary/schemas";
+import { monthRange } from "@/server/shared/payroll";
+import type { VoucherGrantRow, VoucherListItem } from "@/server/vouchers/dto";
 import * as vouchers from "@/server/vouchers/repository";
 
 /** Giới hạn số dòng mỗi lần xuất, tránh làm treo server. */
@@ -64,6 +74,72 @@ export async function exportPromotions(
 export async function exportVouchers(actor: Actor | null): Promise<VoucherListItem[]> {
   assertRole(actor, "ADMIN");
   return vouchers.listVouchers();
+}
+
+/** Danh sách tặng voucher (Q-71). */
+export async function exportVoucherGrants(actor: Actor | null): Promise<VoucherGrantRow[]> {
+  assertRole(actor, "ADMIN");
+  return vouchers.listAllGrants();
+}
+
+/** Ngân hàng câu hỏi kèm đáp án đúng, của một môn hoặc mọi môn (Q-71). Email người soạn để nạp lại được. */
+export async function exportQuestions(
+  actor: Actor | null,
+  courseId?: number,
+): Promise<(QuestionRecord & { courseName: string })[]> {
+  assertRole(actor, "ADMIN");
+  return questions.listQuestionsForExport(courseId);
+}
+
+/** Bảng lương của tháng và các mức lương theo giờ (Q-71). */
+export async function exportSalaries(
+  actor: Actor | null,
+  month: string,
+): Promise<{ salaries: SalaryRecord[]; configs: SalaryConfigRecord[] }> {
+  assertRole(actor, "ADMIN");
+  const range = monthRange(monthSchema.parse(month))!;
+  const [salaries, configs] = await Promise.all([
+    salary.listSalaries({ month: range.firstDay }),
+    salary.listConfigs(),
+  ]);
+  return { salaries, configs };
+}
+
+/** Điểm của một lớp: bảng điểm, từng lượt thi cuối kỳ, từng lượt làm quiz (Q-71). Giảng viên chỉ xem lớp mình (BR-20). */
+export async function exportClassScores(actor: Actor | null, classId: number): Promise<ClassScores> {
+  assertRole(actor, "ADMIN", "TEACHER");
+  const klass = await classes.findClass(classId);
+  if (!klass || (actor.role === "TEACHER" && klass.teacherId !== actor.id)) {
+    throw new NotFoundError("Không tìm thấy lớp học.");
+  }
+  const [gradebook, exam, quizList] = await Promise.all([
+    classes.listGradebook(classId),
+    exams.findExamOfClass(classId),
+    quizzes.listQuizzesOfClass(classId),
+  ]);
+  const [attempts, results] = await Promise.all([
+    exam ? exams.listExamAnswers(exam.id) : [],
+    quizzes.listResults({ quizIds: quizList.map((quiz) => quiz.id) }),
+  ]);
+  const titles = new Map(quizList.map((quiz) => [quiz.id, quiz.title]));
+  return {
+    className: klass.name,
+    gradebook: gradebook.sort((a, b) => a.name.localeCompare(b.name, "vi")),
+    exams: attempts.map((attempt) => toScoreRow(attempt, exam?.name ?? "Thi cuối kỳ")),
+    quizzes: results.map((result) => toScoreRow(result, titles.get(result.quizId) ?? "")),
+  };
+}
+
+function toScoreRow(row: Omit<ScoreRow, "title">, title: string): ScoreRow {
+  return {
+    title,
+    studentName: row.studentName,
+    studentEmail: row.studentEmail,
+    attemptNo: row.attemptNo,
+    status: row.status,
+    score: row.score,
+    submittedAt: row.submittedAt,
+  };
 }
 
 export async function exportExpenses(actor: Actor | null, filter: ExpenseFilter): Promise<ExpenseRecord[]> {

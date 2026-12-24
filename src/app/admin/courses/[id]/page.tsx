@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/app-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { SubmitButton } from "@/components/submit-button";
 import { formatDate, formatDateTime, toDateInputValue } from "@/lib/format";
+import { buttonVariants } from "@/components/ui/button";
 import { idParam } from "@/lib/params";
 import type { ActionState } from "@/server/action-state";
 import { requireActor } from "@/server/auth/session";
@@ -101,11 +102,19 @@ export default async function AdminCourseDetailPage({ params }: PageProps<"/admi
           </span>
         }
         actions={
-          course.status === "PUBLISHED" ? (
-            <Link href={`/courses/${course.id}`} className="text-sm underline">
-              Xem trang công khai
-            </Link>
-          ) : null
+          <>
+            {course.status === "PUBLISHED" ? (
+              <Link href={`/courses/${course.id}`} className="self-center text-sm underline">
+                Xem trang công khai
+              </Link>
+            ) : null}
+            <a
+              href={`/admin/exports/questions?courseId=${course.id}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Xuất câu hỏi
+            </a>
+          </>
         }
       />
 

@@ -113,11 +113,15 @@ function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-/** Giá trị một ô ExcelJS → chuỗi. Ô ngày (Excel lưu không kèm múi giờ) → "yyyy-MM-dd". */
+/** Giá trị một ô ExcelJS → chuỗi. Ô ngày (Excel lưu không kèm múi giờ) → "yyyy-MM-dd", có giờ → "yyyy-MM-ddTHH:mm". */
 function cellText(value: ExcelJS.CellValue): string {
   if (value === null || value === undefined) return "";
   if (value instanceof Date) {
-    return `${value.getUTCFullYear()}-${pad(value.getUTCMonth() + 1)}-${pad(value.getUTCDate())}`;
+    // Excel lưu giờ bằng số thực nên có thể lệch vài mili giây: làm tròn tới giây trước khi tách.
+    const exact = new Date(Math.round(value.getTime() / 1000) * 1000);
+    const day = `${exact.getUTCFullYear()}-${pad(exact.getUTCMonth() + 1)}-${pad(exact.getUTCDate())}`;
+    const minutes = exact.getUTCHours() * 60 + exact.getUTCMinutes();
+    return minutes === 0 ? day : `${day}T${pad(exact.getUTCHours())}:${pad(exact.getUTCMinutes())}`;
   }
   if (typeof value === "object") {
     if ("richText" in value) return value.richText.map((part) => part.text).join("");
@@ -190,8 +194,10 @@ function toTable(matrix: string[][]): Table {
   return { headers: headers.filter(Boolean), rows };
 }
 
-/** Đọc sheet đầu tiên của file `.xlsx` hoặc file `.csv` UTF-8; dòng trống bị bỏ qua. */
-export async function readTable(data: Uint8Array, fileName: string): Promise<Table> {
+/**
+ * Đọc sheet `sheetName` (không có thì sheet đầu tiên) của file `.xlsx`, hoặc file `.csv` UTF-8; dòng trống bị bỏ qua.
+ */
+export async function readTable(data: Uint8Array, fileName: string, sheetName?: string): Promise<Table> {
   if (data.byteLength === 0) throw new TableReadError("File rỗng.");
   if (data.byteLength > MAX_IMPORT_BYTES) throw new TableReadError("File lớn hơn 5 MB.");
   const lower = fileName.toLowerCase();
@@ -211,7 +217,7 @@ export async function readTable(data: Uint8Array, fileName: string): Promise<Tab
   } catch {
     throw new TableReadError("Không đọc được file .xlsx (file hỏng hoặc không phải Excel).");
   }
-  const sheet = workbook.worksheets[0];
+  const sheet = (sheetName ? workbook.getWorksheet(sheetName) : undefined) ?? workbook.worksheets[0];
   if (!sheet) throw new TableReadError("File không có sheet nào.");
   const matrix: string[][] = [];
   sheet.eachRow({ includeEmpty: true }, (row, rowNumber) => {

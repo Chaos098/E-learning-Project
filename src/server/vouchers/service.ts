@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 
 import { type Actor, assertRole } from "@/server/auth/roles";
 import { DuplicateKeyError } from "@/server/data/errors";
-import { type DbContext, runInTransaction, withTransaction } from "@/server/data/client";
+import { type DbContext, withTransaction } from "@/server/data/client";
 import { BusinessError, NotFoundError } from "@/server/errors";
 import * as promotions from "@/server/promotions/repository";
 import type { GrantResult, VoucherRecord } from "@/server/vouchers/dto";
@@ -26,6 +26,7 @@ export async function createVoucher(
   actor: Actor | null,
   input: VoucherInput,
   now: Date = new Date(),
+  tx?: DbContext,
 ): Promise<VoucherRecord> {
   assertRole(actor, "ADMIN");
   const data = voucherSchema.parse(input);
@@ -34,7 +35,7 @@ export async function createVoucher(
   }
   const courseIds = data.scope === "COURSE" ? data.courseIds : [];
   if (courseIds.length > 0) {
-    const known = new Set((await promotions.listCourseOptions()).map((course) => course.id));
+    const known = new Set((await promotions.listCourseOptions(tx)).map((course) => course.id));
     if (courseIds.some((id) => !known.has(id))) {
       throw new BusinessError("Có môn học không tồn tại hoặc đã ngừng.");
     }
@@ -51,7 +52,7 @@ export async function createVoucher(
     validTo: data.validTo,
   };
   try {
-    return await runInTransaction((ctx) => vouchers.createVoucher(ctx, actor.id, fields, courseIds));
+    return await withTransaction(tx, (ctx) => vouchers.createVoucher(ctx, actor.id, fields, courseIds));
   } catch (error) {
     if (error instanceof DuplicateKeyError) {
       throw new BusinessError(`Mã voucher "${fields.code}" đã tồn tại. Hãy đặt mã khác.`);
@@ -61,10 +62,14 @@ export async function createVoucher(
 }
 
 /** US-54: huỷ mẫu voucher chưa ai dùng. Voucher đã tặng mà chưa dùng thì không dùng được nữa (vẫn hiện trong ví). */
-export async function cancelVoucher(actor: Actor | null, voucherId: number | string): Promise<void> {
+export async function cancelVoucher(
+  actor: Actor | null,
+  voucherId: number | string,
+  tx?: DbContext,
+): Promise<void> {
   assertRole(actor, "ADMIN");
   const id = voucherIdSchema.parse(voucherId);
-  await runInTransaction(async (ctx) => {
+  await withTransaction(tx, async (ctx) => {
     await vouchers.lockVoucher(ctx, id);
     const voucher = await vouchers.findVoucher(id, ctx);
     if (!voucher) throw new NotFoundError("Không tìm thấy voucher.");

@@ -4,11 +4,11 @@
 |---|---|
 | Sản phẩm | Ứng dụng web học trực tuyến cho trung tâm đào tạo: môn học, lớp, đăng ký & thanh toán, quiz theo chương, thi cuối kỳ, lương giảng viên |
 | Yêu cầu | [docs/requirement.md](docs/requirement.md) — tài liệu yêu cầu người dùng (URD) v1.3 · câu hỏi ở [docs/QA.md](docs/QA.md) |
-| Sơ đồ CSDL | [So_do_CSDL.drawio](So_do_CSDL.drawio) — ERD v1.2, 35 bảng (PO duyệt Q-91 ngày 05/12) |
+| Sơ đồ CSDL | [So_do_CSDL.drawio](So_do_CSDL.drawio) — ERD v1.3, 36 bảng (PO duyệt ngày 07/12) |
 | Phương pháp | Agile / Scrum; từ 02/12 mỗi sprint **1 ngày** |
 | Hạn nộp | **07/12/2026** (đã qua; ngày 24/12 PO yêu cầu làm nốt việc tồn) (Q-39, PO dời từ 06/12 sang 07/12 ngày 02/12; làm đủ cũ và mới, ưu tiên yêu cầu mới) |
 | Nhóm | 4 thành viên + Claude Code (Planner, Coder, Tester, E2E) |
-| Sprint hiện tại | **Sprint 7** — hoàn thiện và bàn giao (Sprint 2 – 5 đã merge vào `main`; lương và Sprint 6 merge qua PR ngày 24/12) |
+| Sprint hiện tại | **Sprint 7** — hoàn thiện và bàn giao (Sprint 2 – 6 đã merge vào `main`; Sprint 7 trên nhánh `feature/sprint-7-handover`) |
 | Cập nhật lần cuối | 24/12/2026 |
 
 ---
@@ -23,12 +23,12 @@
 | S1 | 23/11 – 25/11 | Tài khoản, môn học & lớp học | 43 | 43 | ✅ Merge vào `main` qua PR #1 ngày 30/11 |
 | — | 26/11 – 02/12 | Không có sprint: PO đưa yêu cầu mới R-1 → R-5, BA hỏi Q-39 → Q-90, PO trả lời | — | — | ✅ |
 | S2 | 02/12 | Kiến trúc 3 lớp (NFR-13), tái cấu trúc mã Sprint 1 | 13 (kỹ thuật) | 13 | ✅ Merge vào `main` qua PR #2 ngày 07/12 |
-| S3 | 05 – 06/12 (kế hoạch cũ 03/12) | Đăng ký, thanh toán, học tập + khuyến mãi theo môn; giao diện theo bản demo | 47 | 47 👀 | 👀 Code xong 06/12, chưa commit (US-18 mới có thanh toán giả lập, chưa có Stripe — TD-02) |
+| S3 | 05 – 06/12 (kế hoạch cũ 03/12) | Đăng ký, thanh toán, học tập + khuyến mãi theo môn; giao diện theo bản demo | 47 | 47 | ✅ Merge vào `main` qua PR #2 ngày 07/12 (US-18 mới có thanh toán giả lập, chưa có Stripe — TD-02) |
 | S4 | 06 – 07/12 (kế hoạch cũ 04/12) | Voucher, thống kê, nhập xuất Excel / PDF (chỉ Must) | 50 | 50 | ✅ Merge vào `main` qua PR #2 ngày 07/12; không phải cắt story nào |
-| S5 | 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 81 👀 | 👀 68 SP merge vào `main` qua PR #3; lương US-45 (+ US-46, US-47 Should) code xong sau khi PO trả lời Q-95, chưa commit |
-| S6 | 07/12 | Các story Should & Could cũ | 29 | 29 👀 | 👀 Code xong 07/12, chưa commit; US-06 để lại (cần email, bảng token — TD-20) |
-| S7 | 07/12 | Hoàn thiện & bàn giao, nộp đồ án | — | — | ⬜ |
-| | | **Tổng** | **259** + 13 | **92** + 13 | |
+| S5 | 07/12 | Câu hỏi, đề thi, làm bài, quiz, lương | 81 | 81 | ✅ 68 SP merge qua PR #3 ngày 07/12; lương US-45 (+ US-46, US-47) merge qua PR #4 ngày 24/12 |
+| S6 | 07/12 | Các story Should & Could cũ | 29 | 29 | ✅ Merge vào `main` qua PR #4 ngày 24/12; US-06 để lại (cần email, bảng token — TD-20) |
+| S7 | 24/12 (kế hoạch cũ 07/12) | Hoàn thiện & bàn giao | — | — | 👀 Phần của Claude Code xong 24/12, chờ PO merge; báo cáo và slide (T-7.5) do nhóm làm |
+| | | **Tổng** | **259** + 13 | **256** + 13 | |
 
 > **Lịch xếp lại ngày 02/12** theo Q-39: hạn nộp **07/12/2026**, PO chọn làm đủ cả yêu cầu cũ lẫn mới và **ưu tiên yêu cầu mới**. Tổng còn lại 221 SP user story + 13 SP việc kỹ thuật trong 5 ngày. Thứ tự: kiến trúc 3 lớp trước (PO chọn tái cấu trúc ngay, Q-80) → đăng ký và thanh toán (nền cho khuyến mãi, voucher, thống kê) cùng khuyến mãi → voucher, thống kê, Excel / PDF → các story Must cũ còn lại (thi, quiz, lương) → Should / Could. **Rủi ro rất cao** (R1): S5 có 81 SP trong một ngày. Khi một sprint trễ, Claude Code báo PO ngay và đề xuất story Should / Could để PO chọn bỏ; không tự bỏ story.
 
@@ -369,14 +369,14 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 
 **Demo cuối sprint:** giảng viên xin không dạy, Admin duyệt và giao lớp cho người khác; giảng viên báo sai sót quiz, Admin điều chỉnh điểm; người dùng đổi mật khẩu (`e2e/sprint6.spec.ts`; báo sai sót kiểm bằng `quizzes/feedback.test.ts`).
 
-### Sprint 7 — Hoàn thiện & bàn giao (07/12)
+### Sprint 7 — Hoàn thiện & bàn giao (24/12, kế hoạch cũ 07/12)
 
 **Mục tiêu:** không thêm tính năng; sản phẩm ổn định trên máy cá nhân, tài liệu đầy đủ, nộp trong ngày 07/12.
 
-- [ ] T-7.1 Rà soát yêu cầu phi chức năng: bảo mật, file tải lên, responsive, hiệu năng, kiến trúc (NFR-13)
-- [ ] T-7.2 Sửa lỗi tồn đọng; `npm audit` (TD-06); chạy ứng dụng bằng Docker Compose (TD-03)
-- [ ] T-7.3 Seed dữ liệu demo đầy đủ (có khuyến mãi, voucher, giao dịch nhiều tháng cho thống kê), viết kịch bản demo
-- [ ] T-7.4 Hoàn thiện tài liệu: README, `docs/` (CSDL, kiến trúc, hướng dẫn sử dụng)
+- [x] T-7.1 Rà soát yêu cầu phi chức năng: bảo mật, file tải lên, responsive, hiệu năng, kiến trúc (NFR-13) → [docs/nfr-review.md](docs/nfr-review.md)
+- [x] T-7.2 Sửa lỗi tồn đọng (TD-13, TD-17); `npm audit` (TD-06); chạy ứng dụng bằng Docker Compose (TD-03)
+- [x] T-7.3 Seed dữ liệu demo đầy đủ (có khuyến mãi, voucher, giao dịch nhiều tháng cho thống kê), viết kịch bản demo → [docs/demo-script.md](docs/demo-script.md)
+- [x] T-7.4 Hoàn thiện tài liệu: README, `docs/` (kiến trúc, hướng dẫn sử dụng, kịch bản demo, rà soát phi chức năng)
 - [ ] T-7.5 **(Thành viên nhóm)** Báo cáo đồ án và slide → `docs/report/`
 
 ---
@@ -384,7 +384,7 @@ Bốn vai trò của Claude Code là bốn agent trong `.claude/agents/` (`plann
 ## 7. Cấu trúc tài liệu
 
 ```text
-So_do_CSDL.drawio            ← ERD v1.1 (chính thức)
+So_do_CSDL.drawio            ← ERD v1.3 (chính thức)
 CLAUDE.md                    ← quy ước cho Claude Code
 .claude/agents/              ← 4 agent: planner, coder, tester, e2e
 docs/
@@ -393,6 +393,9 @@ docs/
 ├── requirement.md           ← tài liệu yêu cầu người dùng (URD) v1.3
 ├── architecture.md          ← cấu trúc hệ thống: thành phần, tầng, phân hệ, luồng xử lý
 ├── database/                ← từ điển dữ liệu (data-dictionary.md)
+├── user-guide.md            ← hướng dẫn sử dụng theo vai trò
+├── demo-script.md           ← kịch bản demo buổi bảo vệ
+├── nfr-review.md            ← rà soát yêu cầu phi chức năng, số liệu đo tải
 ├── ui/                      ← wireframe (wireframes.md), giao diện demo chuẩn (E-Learning_Demo.html, Q-87)
 └── report/                  ← báo cáo, slide đồ án (T-6.5)
 ```
@@ -451,3 +454,4 @@ docs/
 | 07/12/2026 | PR #3 (Sprint 5, 68 SP) merge vào `main`. PO trả lời Q-95 và duyệt ERD v1.3 (`CLASS_SESSION`, sửa `SALARY`); làm US-45 → US-47 trên nhánh `feature/us-45-salary` (13 + 4 SP). PO chọn sửa TD-18 bằng cách đặt phiên kết nối CSDL ở UTC và seed lại CSDL demo. |
 | 07/12/2026 | Push nhánh `feature/us-45-salary`. PO yêu cầu làm Sprint 6: nhánh `feature/sprint-6-should`, 11 story (29 SP) — đề xuất không dạy lớp, theo dõi giao dịch, bảng điểm, xem trước đề, báo sai sót quiz, hồ sơ, tổng quan Admin / giảng viên; bảng `class_decline_request`, `quiz_feedback` theo ERD v1.1. US-06 để lại (TD-20). |
 | 24/12/2026 | PO cho chốt, push và merge Sprint 6 cùng lương (US-45 → US-47). Chạy E2E trên bản production lần đầu, tìm ra và sửa lỗi đăng xuất bị khôi phục phiên (`src/proxy.ts`). Thêm `npm run test:e2e:prod`. PO yêu cầu làm hết việc tồn. |
+| 24/12/2026 | PR #4 merge vào `main`. Sprint 7 trên nhánh `feature/sprint-7-handover`: vá thư viện (TD-06), quy tắc về đúng tầng (TD-13), nạp / xuất Excel đủ 10 loại (TD-17), Docker Compose cho cả hệ thống (TD-03), rà soát phi chức năng (sửa lỗi file trên 1 MB, trang chủ tràn ở 360 px), dữ liệu và kịch bản demo, hướng dẫn sử dụng. |

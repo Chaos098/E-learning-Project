@@ -53,10 +53,10 @@ export default async function HomePage() {
 
   return (
     <main className="flex-1">
-      <section className="bg-brand-gradient grid items-center gap-12 px-4 py-10 text-white md:px-20 md:py-[72px] lg:grid-cols-[minmax(0,1fr)_420px]">
+      <section className="bg-brand-gradient grid grid-cols-[minmax(0,1fr)] items-center gap-12 px-4 py-10 text-white md:px-20 md:py-[72px] lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="grid gap-5">
           <span className="w-fit rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
-            Khai giảng tháng 12/2026
+            {upcoming[0] ? `Khai giảng ${formatDate(upcoming[0].startDate)}` : "Học trực tuyến theo lớp"}
           </span>
           <h1 className="text-[28px] leading-9 font-bold text-white md:text-4xl md:leading-[44px]">
             Học trực tuyến theo lớp, có giảng viên đồng hành
@@ -81,7 +81,7 @@ export default async function HomePage() {
             </button>
           </form>
         </div>
-        <div className="text-body shadow-float grid gap-3 rounded-xl bg-white p-5">
+        <div className="text-body shadow-float grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl bg-white p-5">
           <h2 className="text-ink text-base font-bold">Lớp sắp khai giảng</h2>
           {upcoming.length === 0 ? (
             <p className="text-subtle text-sm">Hiện chưa có lớp nào nhận đăng ký.</p>

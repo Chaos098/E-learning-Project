@@ -8,6 +8,7 @@ export type QuestionRecord = {
   courseId: number;
   teacherId: number;
   teacherName: string;
+  teacherEmail: string;
   type: QuestionType;
   description: string;
   status: QuestionStatus;
